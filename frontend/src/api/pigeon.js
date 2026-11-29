@@ -234,15 +234,17 @@ export const fetchPigeonPersonChat = async (id) => {
 	return data;
 };
 
-// A person's messages across their threads, or one channel's: { items, news, senders, more }.
+// A person's messages across their threads, or one channel's, or one account's
+// (`conversation`: that thread only): { items, news, senders, more }.
 export const fetchPigeonPersonItems = async ({
 	id,
 	connector,
+	conversation,
 	before,
 	limit,
 }) => {
 	const { data } = await axiosInstance.get(`${BASE}/chats/person/${id}/items`, {
-		params: { connector, before, limit },
+		params: { connector, conversation, before, limit },
 	});
 	return data;
 };

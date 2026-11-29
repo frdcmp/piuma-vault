@@ -12,6 +12,22 @@ export const CHANNELS = {
 export const channelLabel = (id) => CHANNELS[id]?.label ?? id;
 export const channelTone = (id) => CHANNELS[id]?.tone ?? "muted";
 
+// One account of a channel, as its chip says it (`others`: the channel's other
+// threads, to tell two that read the same apart). Our own mailbox on Gmail,
+// since that is what picks where a mail goes out; their name on Instagram and
+// WhatsApp, and the number (or the LID) when that name is shared or missing.
+export const accountLabel = (thread, account, others = []) => {
+	if (!thread) return "";
+	const title = (thread.title ?? "").trim();
+	if (thread.connector === "gmail") return account || title;
+	const [local, tail = ""] = (thread.external_id ?? "").split("@");
+	const handle = tail === "lid" ? `${local}@lid` : local;
+	const shared =
+		!!title &&
+		others.some((o) => o.id !== thread.id && (o.title ?? "").trim() === title);
+	return (title && !shared ? title : handle) || account || "";
+};
+
 // What Pigeon may do on its own: a policy (recording, organizing).
 export const POLICY_OPTIONS = [
 	{ value: "off", label: "Off" },

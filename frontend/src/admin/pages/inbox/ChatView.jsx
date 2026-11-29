@@ -34,6 +34,7 @@ import {
 	useMarkPigeonPersonHandled,
 	useMarkPigeonPersonRead,
 	useMarkPigeonRead,
+	usePigeonConnections,
 	usePigeonConversation,
 	usePigeonItems,
 	usePigeonPersonChat,
@@ -54,6 +55,7 @@ import InboxMedia from "./InboxMedia";
 import {
 	ALERT_HINT,
 	ALERT_OPTIONS,
+	accountLabel,
 	bodyText,
 	channelLabel,
 	channelTone,
@@ -445,8 +447,10 @@ export default function ChatView({ id, person }) {
 	const personChat = usePigeonPersonChat(person);
 	const { data, isLoading, error } = person ? personChat : threadChat;
 	const [channel, setChannel] = useState("");
+	const [account, setAccount] = useState("");
+	const connections = usePigeonConnections().data ?? [];
 	const threadItems = usePigeonItems(person ? null : id);
-	const personItems = usePigeonPersonItems(person, channel);
+	const personItems = usePigeonPersonItems(person, channel, account);
 	const items = person ? personItems : threadItems;
 	// what's being sent (./outbox), and the files picked for the next send
 	const [outbox, setOutbox] = useState([]);
@@ -488,14 +492,30 @@ export default function ChatView({ id, person }) {
 	const conv = data?.conversation;
 	const threads = person ? (data?.threads ?? []) : conv ? [conv] : [];
 	const channels = unique(threads.map((t) => t.connector));
-	// where a reply goes: the channel of the last message shown (the chips on
-	// top narrow it to one)
+	// the channel's threads, one per account (a number, a LID, a mailbox)
+	const accounts = (c) => threads.filter((t) => t.connector === c);
+	// our account behind a thread: the mailbox, the number, the Instagram one
+	const our = (t) =>
+		connections.find((c) => c.id === t?.connection_id)?.account;
+	// what tells one of a channel's accounts from another, as its chip says it
+	const nameOf = (t) =>
+		accountLabel(
+			t,
+			our(t),
+			accounts(t?.connector).filter((x) => x.id !== t?.id),
+		);
+	// where a reply goes: the channel shown (the chips on top), the account
+	// chosen in it, else that channel's newest thread (which is how it went when
+	// an account could not be chosen at all)
 	const replyOn =
 		channel ||
 		items.data?.items?.at(-1)?.connector ||
 		conv?.connector ||
 		channels[0];
-	const thread = threads.find((t) => t.connector === replyOn) ?? conv;
+	const thread =
+		accounts(replyOn).find((t) => t.id === account) ??
+		accounts(replyOn)[0] ??
+		conv;
 	const tid = thread?.id;
 	const summary = usePigeonSummary(tid, showSummary);
 	const unread = person
@@ -524,6 +544,7 @@ export default function ChatView({ id, person }) {
 		setText("");
 		setShowSummary(false);
 		setChannel("");
+		setAccount("");
 		setToSend([]);
 		setOutbox([]);
 		stickRef.current = true;
@@ -640,7 +661,26 @@ export default function ChatView({ id, person }) {
 		});
 
 	const needsYou = threads.some((t) => t.attention || t.needs_note);
-	const mixed = person && channels.length > 1;
+	// the chips are worth it when the chat mixes channels, or when a channel has
+	// more than one account (where the accounts are picked)
+	const mixed =
+		person && (channels.length > 1 || threads.length > channels.length);
+	// the channel and account the box writes on, said in its placeholder
+	const writingOn =
+		channel && accounts(channel).length > 1 && thread
+			? `${channelLabel(replyOn)} · ${nameOf(thread)}`
+			: mixed
+				? channelLabel(replyOn)
+				: "";
+	// where a message came: its account when the channel has more than one, else
+	// its channel when the chat mixes them
+	const messageChannel = (item) => {
+		const conn = item.connector ?? conv.connector;
+		const t = threads.find((x) => x.id === item.conversation_id);
+		if (t && accounts(conn).length > 1)
+			return `${channelLabel(conn)} · ${nameOf(t)}`;
+		return mixed && !channel ? channelLabel(conn) : null;
+	};
 	const contact = data.contact;
 	const realName = person ? data.name : null;
 
@@ -765,7 +805,28 @@ export default function ChatView({ id, person }) {
 						value={channel}
 						onChange={(v) => {
 							stickRef.current = true;
+							setAccount("");
 							setChannel(v);
+						}}
+					/>
+				</div>
+			) : null}
+
+			{channel && accounts(channel).length > 1 ? (
+				<div className="inbox-chat-channels inbox-chat-accounts">
+					<PvSegmented
+						size="sm"
+						options={[
+							{ value: "", label: `All ${channelLabel(channel)}` },
+							...accounts(channel).map((t) => ({
+								value: t.id,
+								label: nameOf(t),
+							})),
+						]}
+						value={account}
+						onChange={(v) => {
+							stickRef.current = true;
+							setAccount(v);
 						}}
 					/>
 				</div>
@@ -821,11 +882,7 @@ export default function ChatView({ id, person }) {
 							item={r.item}
 							group={group}
 							senders={senders}
-							channel={
-								mixed && !channel
-									? channelLabel(r.item.connector ?? conv.connector)
-									: null
-							}
+							channel={messageChannel(r.item)}
 							connector={r.item.connector ?? conv.connector}
 							email={(r.item.connector ?? conv.connector) === "gmail"}
 							tail={r.tail}
@@ -843,8 +900,10 @@ export default function ChatView({ id, person }) {
 
 			{thread?.window_until && new Date(thread.window_until) < new Date() ? (
 				<PvAlert type="warning" title="The reply window is closed">
-					{channelLabel(thread.connector)} only takes a reply within its window
-					after their last message.
+					{accounts(thread.connector).length > 1
+						? nameOf(thread)
+						: channelLabel(thread.connector)}{" "}
+					only takes a reply within its window after their last message.
 				</PvAlert>
 			) : null}
 
@@ -875,7 +934,7 @@ export default function ChatView({ id, person }) {
 							onSend();
 						}
 					}}
-					placeholder={`Write to ${data.with}${mixed ? ` on ${channelLabel(replyOn)}` : ""}… (or tell Pigeon what to say, then ✍)`}
+					placeholder={`Write to ${data.with}${writingOn ? ` on ${writingOn}` : ""}… (or tell Pigeon what to say, then ✍)`}
 					aria-label="Your message"
 				/>
 				<PvUpload multiple onFiles={onFiles}>

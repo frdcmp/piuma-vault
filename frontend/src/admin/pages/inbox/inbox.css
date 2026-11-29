@@ -711,6 +711,12 @@ a.inbox-mention:hover {
 	padding: 6px 12px;
 	border-bottom: 1px dashed var(--vp-border);
 }
+/* inside a channel: its accounts, one chip each (they scroll, they don't wrap) */
+.inbox-chat-accounts {
+	padding-top: 0;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
 .inbox-msg-channel {
 	text-transform: uppercase;
 	letter-spacing: 0.04em;

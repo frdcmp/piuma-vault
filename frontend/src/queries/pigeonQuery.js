@@ -89,11 +89,12 @@ export const pigeonKeys = {
 	pairing: (connector) => ["pigeon", "pairing", connector],
 	chats: (params) => ["pigeon", "chats", params ?? {}],
 	person: (id) => ["pigeon", "person", id],
-	personItems: (id, connector) => [
+	personItems: (id, connector, conversation) => [
 		"pigeon",
 		"person-items",
 		id,
 		connector ?? "",
+		conversation ?? "",
 	],
 };
 
@@ -431,14 +432,16 @@ export function usePigeonPersonChat(id) {
 	});
 }
 
-// A person's messages (one channel's when `connector` is set), oldest first.
-export function usePigeonPersonItems(id, connector) {
+// A person's messages (one channel's when `connector` is set, one account's
+// when `conversation` is), oldest first.
+export function usePigeonPersonItems(id, connector, conversation) {
 	return useInfiniteQuery({
-		queryKey: pigeonKeys.personItems(id, connector),
+		queryKey: pigeonKeys.personItems(id, connector, conversation),
 		queryFn: ({ pageParam }) =>
 			fetchPigeonPersonItems({
 				id,
 				connector: connector || undefined,
+				conversation: conversation || undefined,
 				before: pageParam ?? undefined,
 				limit: ITEMS_PAGE,
 			}),

@@ -1377,17 +1377,25 @@ pub struct PersonItemsQuery {
     limit: Option<i64>,
     /// one channel's messages only
     connector: Option<String>,
+    /// one thread's messages only: one of their WhatsApp numbers, their Instagram accounts, one mailbox
+    conversation: Option<Uuid>,
 }
 
-/// A person's messages and news across their threads (or one channel's), oldest first, with
-/// each message's thread and channel.
+/// A person's messages and news across their threads (or one channel's, or one account's),
+/// oldest first, with each message's thread and channel.
 pub async fn person_items(st: web::Data<AppState>, u: InboxReader, path: web::Path<Uuid>, q: web::Query<PersonItemsQuery>) -> HttpResponse {
     let user = &u.0.user_id;
     let id = path.into_inner();
     let r: anyhow::Result<Json> = async {
         people::mine(&st, user, id).await?;
         let connector = q.connector.as_deref().filter(|c| !c.is_empty());
-        let threads: Vec<Uuid> = person_threads(&st, user, id).await?.into_iter().filter(|t| connector.is_none_or(|c| t.connector == c)).map(|t| t.id).collect();
+        let threads: Vec<Uuid> = person_threads(&st, user, id)
+            .await?
+            .into_iter()
+            .filter(|t| connector.is_none_or(|c| t.connector == c))
+            .filter(|t| q.conversation.is_none_or(|c| t.id == c))
+            .map(|t| t.id)
+            .collect();
         let limit = q.limit.unwrap_or(50).clamp(1, 200);
         let mut items: Vec<Json> = sqlx::query_scalar(&format!(
             "SELECT row_to_json(x)::jsonb FROM (SELECT {}, conversation_id, connector FROM db_pigeon_items
