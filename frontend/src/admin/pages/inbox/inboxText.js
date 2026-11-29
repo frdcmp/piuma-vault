@@ -12,20 +12,34 @@ export const CHANNELS = {
 export const channelLabel = (id) => CHANNELS[id]?.label ?? id;
 export const channelTone = (id) => CHANNELS[id]?.tone ?? "muted";
 
-// One account of a channel, as its chip says it (`others`: the channel's other
-// threads, to tell two that read the same apart). Our own mailbox on Gmail,
-// since that is what picks where a mail goes out; their name on Instagram and
-// WhatsApp, and the number (or the LID) when that name is shared or missing.
-export const accountLabel = (thread, account, others = []) => {
-	if (!thread) return "";
-	const title = (thread.title ?? "").trim();
-	if (thread.connector === "gmail") return account || title;
-	const [local, tail = ""] = (thread.external_id ?? "").split("@");
-	const handle = tail === "lid" ? `${local}@lid` : local;
-	const shared =
-		!!title &&
-		others.some((o) => o.id !== thread.id && (o.title ?? "").trim() === title);
-	return (title && !shared ? title : handle) || account || "";
+// A person's accounts on one channel, as [{ key, threads, label }], newest
+// first like `threads`. On WhatsApp and Instagram a thread is one of their
+// accounts (a number, a LID, one of their Instagrams), named by its name, or
+// its number when that name is shared or missing. On Gmail a thread is one
+// email's, so the accounts are our mailboxes (`mailbox(connectionId)`, which
+// picks where a mail goes out), each holding its threads.
+export const accountsOf = (threads, connector, mailbox) => {
+	const out = [];
+	for (const t of threads) {
+		if (t.connector !== connector) continue;
+		const key = connector === "gmail" ? `m${t.connection_id}` : t.id;
+		const had = out.find((a) => a.key === key);
+		if (had) had.threads.push(t);
+		else out.push({ key, threads: [t] });
+	}
+	const titles = out.map((a) => (a.threads[0].title ?? "").trim());
+	for (const [i, a] of out.entries()) {
+		const t = a.threads[0];
+		if (connector === "gmail") {
+			a.label = mailbox(t.connection_id) || titles[i];
+			continue;
+		}
+		const [local, tail = ""] = (t.external_id ?? "").split("@");
+		const handle = tail === "lid" ? `${local}@lid` : local;
+		const shared = titles.filter((x) => x && x === titles[i]).length > 1;
+		a.label = (titles[i] && !shared ? titles[i] : handle) || titles[i];
+	}
+	return out;
 };
 
 // What Pigeon may do on its own: a policy (recording, organizing).

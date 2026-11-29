@@ -55,7 +55,7 @@ import InboxMedia from "./InboxMedia";
 import {
 	ALERT_HINT,
 	ALERT_OPTIONS,
-	accountLabel,
+	accountsOf,
 	bodyText,
 	channelLabel,
 	channelTone,
@@ -449,14 +449,38 @@ export default function ChatView({ id, person }) {
 	const [channel, setChannel] = useState("");
 	const [account, setAccount] = useState("");
 	const connections = usePigeonConnections().data ?? [];
+	const conv = data?.conversation;
+	const threads = person ? (data?.threads ?? []) : conv ? [conv] : [];
+	const channels = unique(threads.map((t) => t.connector));
+	// their accounts on a channel (./inboxText accountsOf): our mailbox behind
+	// a Gmail thread names its account
+	const mailbox = (k) => connections.find((c) => c.id === k)?.account;
+	const accounts = (c) => accountsOf(threads, c, mailbox);
+	const chosen = channel
+		? accounts(channel).find((a) => a.key === account)
+		: undefined;
 	const threadItems = usePigeonItems(person ? null : id);
-	const personItems = usePigeonPersonItems(person, channel, account);
+	// one account is one thread, asked for alone; a Gmail mailbox holds several,
+	// so that channel's messages are narrowed here
+	const personItems = usePigeonPersonItems(
+		person,
+		channel,
+		chosen?.threads.length === 1 ? chosen.threads[0].id : "",
+	);
 	const items = person ? personItems : threadItems;
+	const narrowTo =
+		chosen?.threads.length > 1 ? chosen.threads.map((t) => t.id).join(",") : "";
+	const listed = useMemo(() => {
+		const d = items.data;
+		if (!d || !narrowTo) return d;
+		const ids = new Set(narrowTo.split(","));
+		return { ...d, items: d.items.filter((i) => ids.has(i.conversation_id)) };
+	}, [items.data, narrowTo]);
 	// what's being sent (./outbox), and the files picked for the next send
 	const [outbox, setOutbox] = useState([]);
 	const [toSend, setToSend] = useState([]);
-	const timeline = useTimeline(items.data, outbox);
-	const senders = items.data?.senders;
+	const timeline = useTimeline(listed, outbox);
+	const senders = listed?.senders;
 	const group = useMemo(
 		() =>
 			!person &&
@@ -489,33 +513,19 @@ export default function ChatView({ id, person }) {
 	const scrollRef = useRef(null);
 	const stickRef = useRef(true);
 
-	const conv = data?.conversation;
-	const threads = person ? (data?.threads ?? []) : conv ? [conv] : [];
-	const channels = unique(threads.map((t) => t.connector));
-	// the channel's threads, one per account (a number, a LID, a mailbox)
-	const accounts = (c) => threads.filter((t) => t.connector === c);
-	// our account behind a thread: the mailbox, the number, the Instagram one
-	const our = (t) =>
-		connections.find((c) => c.id === t?.connection_id)?.account;
-	// what tells one of a channel's accounts from another, as its chip says it
+	// which of their accounts a thread is, as its chip says it
 	const nameOf = (t) =>
-		accountLabel(
-			t,
-			our(t),
-			accounts(t?.connector).filter((x) => x.id !== t?.id),
-		);
+		accounts(t?.connector).find((a) => a.threads.includes(t))?.label ?? "";
 	// where a reply goes: the channel shown (the chips on top), the account
 	// chosen in it, else that channel's newest thread (which is how it went when
 	// an account could not be chosen at all)
 	const replyOn =
 		channel ||
-		items.data?.items?.at(-1)?.connector ||
+		listed?.items?.at(-1)?.connector ||
 		conv?.connector ||
 		channels[0];
 	const thread =
-		accounts(replyOn).find((t) => t.id === account) ??
-		accounts(replyOn)[0] ??
-		conv;
+		chosen?.threads[0] ?? threads.find((t) => t.connector === replyOn) ?? conv;
 	const tid = thread?.id;
 	const summary = usePigeonSummary(tid, showSummary);
 	const unread = person
@@ -818,9 +828,9 @@ export default function ChatView({ id, person }) {
 						size="sm"
 						options={[
 							{ value: "", label: `All ${channelLabel(channel)}` },
-							...accounts(channel).map((t) => ({
-								value: t.id,
-								label: nameOf(t),
+							...accounts(channel).map((a) => ({
+								value: a.key,
+								label: a.label,
 							})),
 						]}
 						value={account}
