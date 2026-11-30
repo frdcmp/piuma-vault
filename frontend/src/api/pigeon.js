@@ -124,13 +124,6 @@ export const composePigeonReply = async ({ id, instructions }) => {
 	return data;
 };
 
-export const fetchPigeonSummary = async (id) => {
-	const { data } = await axiosInstance.get(
-		`${BASE}/conversations/${id}/summary`,
-	);
-	return data;
-};
-
 // switches: { reply?: off|ask|auto|inherit, alerts?: all|smart|quiet|off|inherit }
 export const setPigeonConversationSwitches = async ({ id, ...switches }) => {
 	const { data } = await axiosInstance.put(

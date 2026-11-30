@@ -31,7 +31,6 @@ import {
 	fetchPigeonRuleRuns,
 	fetchPigeonRules,
 	fetchPigeonSettings,
-	fetchPigeonSummary,
 	grantPigeonAccess,
 	importPigeonWhatsappNames,
 	judgePigeonFact,
@@ -74,7 +73,6 @@ export const pigeonKeys = {
 	list: (params) => ["pigeon", "conversations", params ?? {}],
 	conversation: (id) => ["pigeon", "conversation", id],
 	items: (id) => ["pigeon", "items", id],
-	summary: (id) => ["pigeon", "summary", id],
 	general: () => ["pigeon", "general"],
 	contacts: (q) => ["pigeon", "contacts", q ?? ""],
 	contact: (id) => ["pigeon", "contact", id],
@@ -236,15 +234,6 @@ export function usePigeonItemHtml(id) {
 		queryFn: () => fetchPigeonItemHtml(id),
 		enabled: !!id,
 		staleTime: 60 * 60 * 1000,
-	});
-}
-
-export function usePigeonSummary(id, enabled) {
-	return useQuery({
-		queryKey: pigeonKeys.summary(id),
-		queryFn: () => fetchPigeonSummary(id),
-		enabled: !!id && !!enabled,
-		staleTime: 5 * 60 * 1000,
 	});
 }
 

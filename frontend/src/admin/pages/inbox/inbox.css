@@ -218,13 +218,6 @@
 	gap: 10px;
 	padding: 12px;
 }
-.inbox-summary {
-	padding: 10px 14px;
-	border-bottom: 1px solid var(--vp-border-soft);
-	background: var(--vp-panel-alt);
-	white-space: pre-wrap;
-	font-size: 10pt;
-}
 
 .inbox-msgs {
 	flex: 1;

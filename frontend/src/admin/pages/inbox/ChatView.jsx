@@ -4,7 +4,6 @@ import {
 	ControlOutlined,
 	EditOutlined,
 	EnvironmentOutlined,
-	FileTextOutlined,
 	MessageOutlined,
 	PaperClipOutlined,
 	PauseOutlined,
@@ -39,7 +38,6 @@ import {
 	usePigeonItems,
 	usePigeonPersonChat,
 	usePigeonPersonItems,
-	usePigeonSummary,
 	useResumePigeonAuto,
 	useResumePigeonPersonAuto,
 	useSendPigeonFile,
@@ -505,7 +503,6 @@ export default function ChatView({ id, person }) {
 	const askPiuma = useChatDockStore((s) => s.askPiuma);
 
 	const [text, setText] = useState("");
-	const [showSummary, setShowSummary] = useState(false);
 	const [switchesOpen, setSwitchesOpen] = useState(false);
 	// what the pill paused: smart or auto, back on play
 	const [pausedFrom, setPausedFrom] = useState(null);
@@ -527,7 +524,6 @@ export default function ChatView({ id, person }) {
 	const thread =
 		chosen?.threads[0] ?? threads.find((t) => t.connector === replyOn) ?? conv;
 	const tid = thread?.id;
-	const summary = usePigeonSummary(tid, showSummary);
 	const unread = person
 		? data?.unread
 		: conv?.last_in_at &&
@@ -552,7 +548,6 @@ export default function ChatView({ id, person }) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when the chat changes
 	useEffect(() => {
 		setText("");
-		setShowSummary(false);
 		setChannel("");
 		setAccount("");
 		setToSend([]);
@@ -744,12 +739,6 @@ export default function ChatView({ id, person }) {
 							}
 						/>
 					) : null}
-					<PvIconButton
-						icon={<FileTextOutlined />}
-						label="What it's about"
-						active={showSummary}
-						onClick={() => setShowSummary((s) => !s)}
-					/>
 					<span ref={switchesRef}>
 						<PvIconButton
 							icon={<ControlOutlined />}
@@ -839,18 +828,6 @@ export default function ChatView({ id, person }) {
 							setAccount(v);
 						}}
 					/>
-				</div>
-			) : null}
-
-			{showSummary ? (
-				<div className="inbox-summary">
-					{summary.isLoading ? (
-						<PvSpin label="Pigeon is reading the chat…" />
-					) : summary.error ? (
-						errorText(summary.error)
-					) : (
-						summary.data?.summary || "Nothing to say yet."
-					)}
 				</div>
 			) : null}
 
