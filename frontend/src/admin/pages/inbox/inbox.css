@@ -625,26 +625,60 @@ a.inbox-mention:hover {
 .inbox-contact-facts {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: var(--vp-space-2);
 }
+.inbox-contact-facts > .vp-btn {
+	align-self: flex-start;
+	padding-left: 0;
+}
+/* a kind's name over its facts */
 .inbox-contact-facts-head {
-	font-size: var(--vp-text-xs);
-	color: var(--vp-muted);
+	margin-top: var(--vp-space-2);
+	padding-bottom: 2px;
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	color: var(--vp-faint);
 	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	margin-bottom: 2px;
+	letter-spacing: 0.5px;
 }
+.inbox-contact-facts > div > div:first-child > .inbox-contact-facts-head {
+	margin-top: 0;
+}
+/* one fact: its words, and the tick and cross at its top right */
 .inbox-contact-fact {
 	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: var(--vp-text-md);
+	align-items: flex-start;
+	gap: var(--vp-space-2);
+	padding: 3px 0;
+	border-top: 1px solid var(--vp-border-soft);
+	font-size: var(--vp-text-sm);
+}
+.inbox-contact-fact-text {
+	flex: 1;
+	min-width: 0;
+	padding-top: 3px;
+	overflow-wrap: anywhere;
+}
+.inbox-contact-fact.is-guess .inbox-contact-fact-text {
+	color: var(--vp-muted);
+}
+.inbox-contact-fact-mark {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 0 4px;
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	color: var(--vp-accent);
+	border: 1px solid var(--vp-accent);
 }
 .inbox-contact-fact-actions {
-	margin-left: auto;
 	display: flex;
-	gap: 2px;
 	flex-shrink: 0;
+	opacity: 0.55;
+}
+.inbox-contact-fact:hover .inbox-contact-fact-actions,
+.inbox-contact-fact:focus-within .inbox-contact-fact-actions {
+	opacity: 1;
 }
 .inbox-contact-styles {
 	display: flex;
@@ -1239,8 +1273,12 @@ a.inbox-mention:hover {
 	text-transform: none;
 	letter-spacing: 0;
 }
+.inbox-person-way > .vp-btn {
+	padding-left: 0;
+}
 .inbox-person-way-text {
-	font-size: var(--vp-text-md);
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
 	white-space: pre-line;
 	display: -webkit-box;
 	-webkit-line-clamp: 3;

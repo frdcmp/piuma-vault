@@ -1,4 +1,9 @@
-import { ArrowLeftOutlined, SearchOutlined } from "@ant-design/icons";
+import {
+	ArrowLeftOutlined,
+	CheckOutlined,
+	CloseOutlined,
+	SearchOutlined,
+} from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -135,28 +140,36 @@ function TheirFacts({ id, facts }) {
 								{head ? (
 									<div className="inbox-contact-facts-head">{head}</div>
 								) : null}
-								<div className="inbox-contact-fact">
-									<span>{f.content}</span>
-									{f.status === "pending" ? <PvTag>guess</PvTag> : null}
+								<div
+									className={`inbox-contact-fact${f.status === "pending" ? " is-guess" : ""}`}
+								>
+									<span className="inbox-contact-fact-text">
+										{f.status === "pending" ? (
+											<span className="inbox-contact-fact-mark" title="A guess">
+												?
+											</span>
+										) : null}
+										{f.content}
+									</span>
 									<span className="inbox-contact-fact-actions">
 										{f.status === "pending" ? (
-											<PvButton
+											<PvIconButton
 												size="sm"
-												variant="text"
+												variant="ghost"
+												icon={<CheckOutlined />}
+												label="Yes, that's right"
 												disabled={busy(f)}
 												onClick={() => act(f.id, "confirm")}
-											>
-												Yes
-											</PvButton>
+											/>
 										) : null}
-										<PvButton
+										<PvIconButton
 											size="sm"
-											variant="text"
+											variant="ghost-danger"
+											icon={<CloseOutlined />}
+											label="Not true"
 											disabled={busy(f)}
 											onClick={() => act(f.id, "reject")}
-										>
-											Not true
-										</PvButton>
+										/>
 									</span>
 								</div>
 							</div>
