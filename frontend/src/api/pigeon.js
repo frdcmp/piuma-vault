@@ -49,6 +49,9 @@ export const sendPigeonFile = async ({
 		`${BASE}/conversations/${id}/send-file`,
 		form,
 		{
+			// not the instance's JSON: axios would turn the form into JSON (the
+			// browser puts the boundary in)
+			headers: { "Content-Type": "multipart/form-data" },
 			timeout: 10 * 60 * 1000,
 			onUploadProgress: (e) =>
 				onProgress?.(e.total ? Math.min(e.loaded / e.total, 1) : 0),
