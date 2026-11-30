@@ -70,6 +70,7 @@ import {
 import EmailActions from "./EmailActions";
 import EmailFrame from "./EmailFrame";
 import InboxMedia from "./InboxMedia";
+import { ContactDrawer } from "./InboxPeople";
 import Instructions from "./Instructions";
 import {
 	ALERT_HINT,
@@ -581,6 +582,7 @@ export default function ChatView({ id, person }) {
 
 	const [text, setText] = useState("");
 	const [switchesOpen, setSwitchesOpen] = useState(false);
+	const [personOpen, setPersonOpen] = useState(false);
 	// what the pill paused: smart or auto, back on play
 	const [pausedFrom, setPausedFrom] = useState(null);
 	// the message being answered: over the box until the answer is sent, or
@@ -664,6 +666,7 @@ export default function ChatView({ id, person }) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when the chat changes
 	useEffect(() => {
 		setText("");
+		setPersonOpen(false);
 		setChannel("");
 		setAccount("");
 		setToSend([]);
@@ -883,6 +886,24 @@ export default function ChatView({ id, person }) {
 	// one person's chat: theirs are all that person's
 	const them = group ? null : data.with;
 	const busyDrafting = draft.isPending || waiting;
+	const face = data.avatar ? (
+		<PvAvatar size={36} src={data.avatar} className="inbox-avatar" />
+	) : (
+		<PvAvatar size={36} tone={channelTone(thread?.connector)}>
+			{initials(realName || data.with)}
+		</PvAvatar>
+	);
+	const who = (
+		<div className="inbox-chat-who">
+			<div className="inbox-chat-name">{data.with}</div>
+			<div className="inbox-chat-sub">
+				{realName && realName !== data.with ? `${realName} · ` : ""}
+				{channels.map(channelLabel).join(", ")}
+				{!person && contact?.slug ? ` · @${contact.slug}` : ""}
+				{contact?.relationship ? ` · ${contact.relationship}` : ""}
+			</div>
+		</div>
+	);
 
 	return (
 		<section className="inbox-chat">
@@ -893,38 +914,45 @@ export default function ChatView({ id, person }) {
 					label="Back to the chats"
 					className="inbox-back"
 				/>
-				{data.avatar_photo ? (
-					<a
-						href={data.avatar_photo}
-						target="_blank"
-						rel="noreferrer"
-						title="Their photo"
+				{person ? (
+					// them, as on the phone: a click opens who they are, to change it
+					<button
+						type="button"
+						className="inbox-chat-person"
+						onClick={() => setPersonOpen(true)}
+						title="Who they are, their notes and switches"
 					>
-						<PvAvatar size={36} src={data.avatar} className="inbox-avatar" />
-					</a>
+						{face}
+						{who}
+					</button>
 				) : (
-					<PvAvatar size={36} tone={channelTone(thread?.connector)}>
-						{initials(realName || data.with)}
-					</PvAvatar>
+					<>
+						{data.avatar_photo ? (
+							<a
+								href={data.avatar_photo}
+								target="_blank"
+								rel="noreferrer"
+								title="Their photo"
+							>
+								{face}
+							</a>
+						) : (
+							face
+						)}
+						{who}
+					</>
 				)}
-				<div className="inbox-chat-who">
-					<div className="inbox-chat-name">{data.with}</div>
-					<div className="inbox-chat-sub">
-						{realName && realName !== data.with ? `${realName} · ` : ""}
-						{channels.map(channelLabel).join(", ")}
-						{!person && contact?.slug ? ` · @${contact.slug}` : ""}
-						{contact?.relationship ? ` · ${contact.relationship}` : ""}
-					</div>
-				</div>
 				<div className="inbox-chat-tools">
-					<span ref={switchesRef}>
-						<PvIconButton
-							icon={<ControlOutlined />}
-							label={person ? "Their switches" : "This chat's switches"}
-							active={switchesOpen}
-							onClick={() => setSwitchesOpen((o) => !o)}
-						/>
-					</span>
+					{person ? null : (
+						<span ref={switchesRef}>
+							<PvIconButton
+								icon={<ControlOutlined />}
+								label="This chat's switches"
+								active={switchesOpen}
+								onClick={() => setSwitchesOpen((o) => !o)}
+							/>
+						</span>
+					)}
 					{autoOn || pausedByMe ? (
 						<AutoPill
 							mode={autoOn ? replies : (pausedFrom ?? "smart")}
@@ -973,6 +1001,14 @@ export default function ChatView({ id, person }) {
 					)}
 				</PvPopover>
 			</header>
+			{person ? (
+				<ContactDrawer
+					id={personOpen ? person : null}
+					onClose={() => setPersonOpen(false)}
+					// merged into someone else: on to their chat
+					onOpen={(other) => navigate(`/inbox/p/${other}`)}
+				/>
+			) : null}
 
 			{mixed ? (
 				<div className="inbox-chat-channels">

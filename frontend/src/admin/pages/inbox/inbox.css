@@ -191,6 +191,28 @@
 	flex: 1;
 	min-width: 0;
 }
+/* a person's photo and name: a click opens who they are */
+.inbox-chat-person {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.inbox-chat-person:hover .inbox-chat-name {
+	color: var(--vp-accent);
+}
+.inbox-chat-person:focus-visible {
+	outline: 2px solid var(--vp-accent);
+	outline-offset: 2px;
+}
 .inbox-chat-name {
 	font-weight: 900;
 	overflow: hidden;

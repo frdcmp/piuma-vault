@@ -531,7 +531,7 @@ const formOf = (c) => ({
 // Pigeon with them, the notes it reads on them, their switches, what Pigeon
 // knows and how you write to them; merge them into who they also are (the one
 // picked stays). onOpen(id): another person in the drawer.
-function ContactDrawer({ id, onClose, onOpen }) {
+export function ContactDrawer({ id, onClose, onOpen }) {
 	const { data: c, isLoading, error } = usePigeonContact(id);
 	const { data: settings } = usePigeonSettings();
 	const save = useSetPigeonContact();
