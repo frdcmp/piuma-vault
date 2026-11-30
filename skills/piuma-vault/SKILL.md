@@ -70,11 +70,10 @@ the transcript.
 ## Note rules
 
 - **Always link every note you created, edited, appended to, moved or restored** in your
-  reply, so the user can open it straight from the chat: `<vault host>/notes/<uuid>`, the
-  host from `VAULT_URL` in `~/.config/piuma-vault/env` (or the host of the MCP server, when
-  connected directly), the UUID from the tool's answer. It's `/notes/`, not `/admin/notes/`
-  (that path is the API). One link per note, next to its title; if you don't know the host,
-  give the title and the id.
+  reply, so the user can open it straight from the chat, one link per note next to its
+  title. The link comes with the note: every note the MCP's notes tools return carries its
+  `url`, and `vault.sh` prints it under the note on every write. Use it as it is; never make
+  one up from the id (the web path is `/notes/`, not `/admin/notes/`, the API).
 - **Read before you write.** `notes_search` first — the vault already has a note for most
   topics, and appending to it beats creating a near-duplicate. `notes_get` before changing a
   note; reuse an existing folder (`notes_find_folders`) verbatim.

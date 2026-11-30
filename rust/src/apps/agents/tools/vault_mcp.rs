@@ -163,7 +163,7 @@ pub fn defs() -> Vec<Tool> {
             "Every tag used on the user's notes (a different set from the tags of tasks and events).",
             json!({ "type": "object", "properties": {} })),
         tool("notes_create", Notes, Write,
-            "Create a note; returns its id. Search first: adding to an existing note beats a near-duplicate. Markdown, at most 1 MB; title at most 500 characters; a folder path starts with / (at most 255).",
+            "Create a note; returns its id and its `url` (link it). Search first: adding to an existing note beats a near-duplicate. Markdown, at most 1 MB; title at most 500 characters; a folder path starts with / (at most 255).",
             json!({ "type": "object", "properties": {
                 "title": s("The note's title"),
                 "content": s("The markdown body; a visible tag goes inline as #tag"),
@@ -728,8 +728,41 @@ fn filter(args: &Json, key: &str) -> Option<String> {
     args.get(key).and_then(Json::as_str).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string)
 }
 
-/// Run a tool as the caller (who holds one of its scopes: the server checked).
+/// Run a tool as the caller (who holds one of its scopes: the server checked). A note in the
+/// answer carries its `url` on the web app, so an assistant links it without knowing the host.
 pub async fn call(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Json) -> Result<Json, String> {
+    let mut out = run(req, user, name, args).await?;
+    if NOTE_TOOLS.contains(&name) {
+        link_notes(&mut out);
+    }
+    Ok(out)
+}
+
+/// The tools whose answer is notes (each with `id` and `title`), not versions or the trash.
+const NOTE_TOOLS: &[&str] = &[
+    "notes_search", "notes_list", "notes_browse", "notes_get", "notes_create", "notes_update",
+    "notes_append", "notes_replace_text", "notes_restore", "notes_version_restore",
+];
+
+/// `url` on every note in an answer: `SITE_URL`/notes/<id>.
+fn link_notes(out: &mut Json) {
+    let site = std::env::var("SITE_URL").unwrap_or_default();
+    fn walk(v: &mut Json, site: &str) {
+        match v {
+            Json::Object(o) => {
+                if let (Some(id), true) = (o.get("id").and_then(Json::as_str).map(str::to_string), o.contains_key("title")) {
+                    o.insert("url".into(), json!(format!("{}/notes/{id}", site.trim_end_matches('/'))));
+                }
+                o.values_mut().for_each(|x| walk(x, site));
+            }
+            Json::Array(a) => a.iter_mut().for_each(|x| walk(x, site)),
+            _ => {}
+        }
+    }
+    walk(out, &site);
+}
+
+async fn run(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Json) -> Result<Json, String> {
     use crate::apps::notes::{handlers as nh, models::{ListNotesQuery, RenameFolderRequest}, versions};
     use crate::apps::recorder::{handlers as rh, models::{AppendRequest, TitleRequest}, session::SessionRegistry};
     use crate::apps::{calendar::handlers as ch, tasks::handlers as th};

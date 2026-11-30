@@ -138,7 +138,7 @@ cmd_new() {
     --argjson tags "$(tags_json "${OPT_TAGS:-}")" \
     '{title:$t, content:$c, folder:$f, tags:$tags}')
   local r; r=$(api POST "/admin/notes" "$payload") || exit 1
-  printf '%s' "$r" | jq -r '"created \(.id)  \(.folder)  \(.title)"'
+  printf '%s' "$r" | jq -r --arg u "$VAULT_URL" '"created \(.id)  \(.folder)  \(.title)\n\($u)/notes/\(.id)"'
 }
 
 cmd_edit() {
@@ -152,7 +152,7 @@ cmd_edit() {
   [ -n "$content" ] && payload=$(printf '%s' "$payload" | jq -c --arg v "$content" '.content=$v')
   [ "$payload" = "{}" ] && die "edit: nothing to change (pass --title/--folder/--tags and/or new content)"
   local r; r=$(api PUT "/admin/notes/$id" "$payload") || exit 1
-  printf '%s' "$r" | jq -r '"updated \(.id)  \(.folder // "/")  \(.title)"'
+  printf '%s' "$r" | jq -r --arg u "$VAULT_URL" '"updated \(.id)  \(.folder // "/")  \(.title)\n\($u)/notes/\(.id)"'
 }
 
 cmd_append() {
@@ -163,7 +163,7 @@ cmd_append() {
   local cur; cur=$(api GET "/admin/notes/$id") || exit 1
   local payload
   payload=$(printf '%s' "$cur" | jq -c --arg add "$add" '{content: (.content + "\n\n" + $add)}')
-  api PUT "/admin/notes/$id" "$payload" | jq -r '"appended to \(.id)  \(.title)"'
+  api PUT "/admin/notes/$id" "$payload" | jq -r --arg u "$VAULT_URL" '"appended to \(.id)  \(.title)\n\($u)/notes/\(.id)"'
 }
 
 cmd_mv() {
@@ -171,7 +171,7 @@ cmd_mv() {
   local id; id=$(resolve_id "$1") || exit 1
   case "$2" in /*) ;; *) die "folder must start with /";; esac
   api PUT "/admin/notes/$id" "$(jq -cn --arg f "$2" '{folder:$f}')" \
-    | jq -r '"moved \(.id) → \(.folder)  (\(.title))"'
+    | jq -r --arg u "$VAULT_URL" '"moved \(.id) → \(.folder)  (\(.title))\n\($u)/notes/\(.id)"'
 }
 
 cmd_mvfolder() {
@@ -189,7 +189,7 @@ cmd_rm() {
 cmd_restore() {
   [ $# -ge 1 ] || die "restore needs a note id (see: vault.sh trash)"
   is_uuid "$1" || die "restore needs the UUID from \`vault.sh trash\` (search can't see trashed notes)"
-  api PUT "/admin/notes/$1/restore" | jq -r '"restored \(.id)"'
+  api PUT "/admin/notes/$1/restore" | jq -r --arg u "$VAULT_URL" '"restored \(.id)\n\($u)/notes/\(.id)"'
 }
 
 cmd_purge() {
@@ -241,7 +241,7 @@ cmd_versions() {
     else printf '%s' "$v" | jq -r '"# \(.title)  (version \(.id), \(.source), \(.created_at))\nfolder: \(.folder // "/")   tags: \(.tags|join(", "))\n\n---\n\n\(.content)"'; fi
   elif [ -n "${OPT_RESTORE:-}" ]; then
     api POST "/admin/notes/$id/versions/$OPT_RESTORE/restore" \
-      | jq -r --arg v "$OPT_RESTORE" '"restored version \($v) into \(.id)  \(.title)"'
+      | jq -r --arg v "$OPT_RESTORE" --arg u "$VAULT_URL" '"restored version \($v) into \(.id)  \(.title)\n\($u)/notes/\(.id)"'
   else
     api GET "/admin/notes/$id/versions" \
       | jq -r '.data[]|"\(.id)  \(.created_at)  \(.source)  \(.content_chars)ch  \(.folder // "/")  \(.title)"'
