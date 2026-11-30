@@ -1157,3 +1157,363 @@ a.inbox-mention:hover {
 .inbox-timing-bad {
 	color: var(--vp-danger);
 }
+
+/* person: the drawer's places, chips, notes Pigeon reads, writing style, merge */
+.inbox-person-where,
+.inbox-person-read,
+.inbox-person-merge {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: stretch;
+}
+.inbox-person-read > .vp-btn {
+	align-self: flex-start;
+}
+.inbox-person-add {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.inbox-person-add > :nth-child(2) {
+	flex: 1;
+	min-width: 140px;
+}
+.inbox-person-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.inbox-contact-styles:has(.inbox-person-way) {
+	flex-direction: column;
+	flex-wrap: nowrap;
+}
+.inbox-person-way {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+.inbox-person-way-head {
+	display: flex;
+	align-self: stretch;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 8.5pt;
+	color: var(--vp-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.inbox-person-way-head a {
+	text-transform: none;
+	letter-spacing: 0;
+}
+.inbox-person-way-text {
+	font-size: 9.5pt;
+	white-space: pre-line;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.inbox-person-way-text.is-open {
+	display: block;
+	-webkit-line-clamp: unset;
+}
+.inbox-person-match {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* chat: replies, reactions, quotes, links and the cards on their message */
+/* the bubble and its hover actions (reply, react) side by side, the actions
+   on the inner side */
+.inbox-msg-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	width: 100%;
+}
+.inbox-msg.is-out .inbox-msg-row {
+	flex-direction: row-reverse;
+}
+.inbox-msg-actions {
+	display: flex;
+	gap: 2px;
+	align-self: center;
+	opacity: 0;
+	transition: opacity 0.1s;
+}
+.inbox-msg:hover .inbox-msg-actions,
+.inbox-msg:focus-within .inbox-msg-actions,
+.inbox-msg-actions.is-open {
+	opacity: 1;
+}
+/* the message a click on its answer showed, lit for a moment */
+.inbox-msg .inbox-bubble {
+	transition: outline-color 0.3s;
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+}
+.inbox-msg.is-lit .inbox-bubble {
+	outline-color: var(--vp-accent);
+}
+/* the emoji to put on a message */
+.inbox-react-bar {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+}
+.inbox-react-emoji {
+	font-size: 14px;
+}
+.inbox-react-other {
+	width: 72px;
+	margin-left: 4px;
+}
+/* the message another one answers: in its bubble, and over the box */
+.inbox-quote {
+	display: flex;
+	align-items: stretch;
+	gap: 6px;
+	width: 100%;
+	min-width: 120px;
+	box-sizing: border-box;
+	margin: 2px 0 4px;
+	padding: 0;
+	border: 0;
+	border-left: 3px solid
+		color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+.inbox-quote.is-mine {
+	border-left-color: var(--vp-accent);
+}
+button.inbox-quote {
+	cursor: pointer;
+}
+button.inbox-quote:hover {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.inbox-quote-words {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 3px 8px;
+}
+.inbox-quote-who {
+	color: color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
+	font-size: 9pt;
+	font-weight: 700;
+}
+.inbox-quote.is-mine .inbox-quote-who {
+	color: var(--vp-accent);
+}
+.inbox-quote-text {
+	color: var(--vp-muted);
+	font-size: 9pt;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.inbox-quote.is-compact .inbox-quote-text {
+	-webkit-line-clamp: 1;
+}
+.inbox-quote-pic {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+}
+.inbox-answering {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px 0;
+	background: var(--vp-panel);
+}
+.inbox-answering .inbox-quote {
+	flex: 1;
+	margin: 0;
+}
+.inbox-answering-mark {
+	color: var(--vp-accent);
+}
+/* a web address in a message's words */
+.inbox-link {
+	color: var(--vp-info);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+/* what a message carries that isn't a file (a sticker, a poll): icon + words */
+.inbox-media-word {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--vp-muted);
+	font-size: 9pt;
+}
+/* Pigeon's cards on the message they're about, and the line for the rest */
+.inbox-msg-cards {
+	align-self: stretch;
+	margin-top: 4px;
+}
+.inbox-msg.is-in .inbox-msg-cards .pigeon-card {
+	align-self: flex-start;
+}
+.inbox-loose {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+}
+.inbox-loose .pigeon-cards {
+	align-self: stretch;
+}
+.inbox-loose-line {
+	color: var(--vp-warning);
+}
+/* a group chat's own instructions, under its switches */
+.inbox-chat-instructions {
+	padding: 0 12px 12px;
+}
+
+/* rail: a preview's icon (a photo, a voice message…) */
+.inbox-row-icon {
+	margin-right: 4px;
+	font-size: 9pt;
+}
+
+/* settings: your instructions for Pigeon */
+.inbox-instructions-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+/* access: the Access page, a group, the grant dialog (InboxSharing, Access*) */
+.access-tab,
+.access-try,
+.access-holder,
+.access-grant,
+.access-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.access-tab {
+	padding-top: 12px;
+}
+.access-tab p,
+.access-try p,
+.access-holder p,
+.access-grant p,
+.access-picker p {
+	margin: 0;
+}
+.access-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.access-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border: 1px solid var(--vp-border-soft);
+	background: var(--vp-panel);
+}
+.access-row-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.access-row-what {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.access-faint {
+	color: var(--vp-faint);
+	font-size: 9pt;
+}
+.access-bad {
+	color: var(--vp-danger);
+}
+.access-clip {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: 9.5pt;
+}
+.access-tags,
+.access-tools,
+.access-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.access-inline {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+.access-inline > .vp-input,
+.access-grow {
+	flex: 1;
+	min-width: 0;
+}
+.vp-btn.access-link {
+	align-self: flex-start;
+	padding-left: 0;
+	padding-right: 0;
+}
+.access-line {
+	font-size: 9.5pt;
+}
+.access-pending {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 9.5pt;
+}
+.access-picker-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 50vh;
+	overflow-y: auto;
+}
+.vp-btn.access-picker-row {
+	justify-content: flex-start;
+	text-align: left;
+}
+.access-grant-foot {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+}

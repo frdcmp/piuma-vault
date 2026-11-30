@@ -915,6 +915,9 @@ pub async fn view(st: &State, user: &str, id: Uuid) -> anyhow::Result<Json> {
         .await?;
     // what Pigeon knows: facts in the vault's memory, and its style notes in their folder
     let (facts, written) = (known::of(&st.pool, id).await?, styles(st, id).await?);
+    // the user's own notes on them that Pigeon reads before writing to them
+    let place = folder::of_person(st, &c).await?;
+    let notes = folder::own_list(st, user, &place, c.note_id).await?;
     let mut out = json!({
         "contact_id": c.id, "slug": slug.map(|s| format!("@{s}")), "name": c.name, "relationship": c.relationship, "language": c.language,
         "note_id": c.note_id, "note": c.note,
@@ -925,7 +928,7 @@ pub async fn view(st: &State, user: &str, id: Uuid) -> anyhow::Result<Json> {
         "memory": (!facts.is_empty()).then(|| known::lines(&facts)), "facts": facts,
         "styles": written.iter().map(|s| (s.connector.clone(), json!(s.profile))).collect::<serde_json::Map<_, _>>(),
         "style_notes": written.iter().map(|s| (s.connector.clone(), json!(s.note_id))).collect::<serde_json::Map<_, _>>(),
-        "folder": folder::of_person(st, &c).await?,
+        "folder": place, "notes": notes,
     });
     crate::apps::pigeon::avatars::Links::new(&st.pool).await.add(&st.pool, c.avatar_key.as_deref(), &mut out).await;
     Ok(out)

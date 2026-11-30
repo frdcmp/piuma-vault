@@ -35,6 +35,7 @@ import {
 import { timeAgo } from "../../../utils/dateTime";
 import { SharingField } from "./InboxSharing";
 import InboxTiming from "./InboxTiming";
+import Instructions from "./Instructions";
 import {
 	ALERT_HINT,
 	ALERT_OPTIONS,
@@ -325,6 +326,20 @@ export default function InboxSettings() {
 					/>
 				</PvField>
 			</PvPanel>
+
+			{/* a vault from before the instructions has no such key */}
+			{s.instructions !== undefined ? (
+				<PvPanel title="Instructions">
+					<Instructions
+						label="Your instructions for Pigeon in every chat"
+						value={s.instructions}
+						onSave={(instructions, opts) => save.mutate({ instructions }, opts)}
+						saving={save.isPending}
+						placeholder="Short and warm, never formal; no emoji"
+						hint="Your own words for Pigeon in every chat: how to write, what to do. A person's (in People) and a group chat's come before these. They never let Pigeon tell more about you: that's Access."
+					/>
+				</PvPanel>
+			) : null}
 
 			{s.timing ? <InboxTiming view={s.timing} /> : null}
 

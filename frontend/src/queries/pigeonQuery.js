@@ -6,12 +6,14 @@ import {
 } from "@tanstack/react-query";
 import {
 	composePigeonReply,
+	deletePigeonAccessGroup,
+	deletePigeonFact,
 	deletePigeonRule,
 	disconnectPigeon,
 	downloadPigeonMedia,
-	draftPigeonReply,
 	endPigeonAway,
 	fetchPigeonAccess,
+	fetchPigeonAccessGroup,
 	fetchPigeonAway,
 	fetchPigeonChats,
 	fetchPigeonConnections,
@@ -20,8 +22,10 @@ import {
 	fetchPigeonContactAccess,
 	fetchPigeonContacts,
 	fetchPigeonConversation,
-	fetchPigeonConversations,
+	fetchPigeonConversationAccess,
+	fetchPigeonFacts,
 	fetchPigeonGeneral,
+	fetchPigeonGroupSuggestion,
 	fetchPigeonItemHtml,
 	fetchPigeonItems,
 	fetchPigeonNoteAccess,
@@ -31,13 +35,11 @@ import {
 	fetchPigeonRuleRuns,
 	fetchPigeonRules,
 	fetchPigeonSettings,
+	fetchPigeonUses,
 	grantPigeonAccess,
 	importPigeonWhatsappNames,
 	judgePigeonFact,
 	learnAllPigeonContacts,
-	learnPigeonContact,
-	markPigeonHandled,
-	markPigeonPersonHandled,
 	markPigeonPersonRead,
 	markPigeonRead,
 	markPigeonReplyWrong,
@@ -45,19 +47,24 @@ import {
 	pausePigeonSharing,
 	pigeonEmailAction,
 	pressPigeonCard,
+	reactToPigeonItem,
 	resumePigeonAuto,
 	resumePigeonPersonAuto,
 	resumePigeonSharing,
 	revokePigeonAccess,
+	savePigeonAccessGroup,
 	sendPigeonFile,
 	sendPigeonMessage,
 	setPigeonAway,
 	setPigeonContact,
 	setPigeonContactNote,
 	setPigeonContactSwitches,
+	setPigeonConversationInstructions,
 	setPigeonConversationSwitches,
 	setPigeonRule,
 	setPigeonSettings,
+	takePigeonComposed,
+	tryPigeonAccess,
 	tryPigeonRule,
 } from "../api/pigeon";
 import usePigeonWorkingStore from "../store/pigeonWorkingStore";
@@ -84,6 +91,8 @@ export const pigeonKeys = {
 	contactAccess: (id) => ["pigeon", "access", "contact", id],
 	noteAccess: (target) => ["pigeon", "access", "notes", target ?? {}],
 	connections: () => ["pigeon", "connections"],
+	composed: (id) => ["pigeon", "composed", id],
+	conversationAccess: (id) => ["pigeon", "access", "conversation", id],
 	pairing: (connector) => ["pigeon", "pairing", connector],
 	chats: (params) => ["pigeon", "chats", params ?? {}],
 	person: (id) => ["pigeon", "person", id],
@@ -157,7 +166,9 @@ const applyPigeonEvent = (qc, kind, id, data) => {
 			if (id) usePigeonWorkingStore.getState().note(id, data);
 			return;
 		case "pigeon_composed":
-			// the words Pigeon wrote for the phone's message box: the phone takes them
+			// the words Pigeon wrote for a chat's message box are ready: the chat
+			// open on that thread takes them (usePigeonComposedReady)
+			if (id) qc.setQueryData(pigeonKeys.composed(id), Date.now());
 			return;
 		default:
 			inv(pigeonKeys.all);
@@ -174,25 +185,6 @@ export function usePigeonLiveUpdates() {
 }
 
 // ── Chats ───────────────────────────────────────────────────────────────────
-
-// params: { filter?: "needs", connector?, q? }
-export function usePigeonConversations(params = {}) {
-	return useInfiniteQuery({
-		queryKey: pigeonKeys.list(params),
-		queryFn: ({ pageParam }) =>
-			fetchPigeonConversations({
-				...params,
-				before: pageParam ?? undefined,
-				limit: LIST_PAGE,
-			}),
-		initialPageParam: null,
-		getNextPageParam: (last) => {
-			const rows = last?.conversations ?? [];
-			return rows.length === LIST_PAGE ? rows.at(-1)?.last_item_at : undefined;
-		},
-		select: (data) => data.pages.flatMap((p) => p.conversations ?? []),
-	});
-}
 
 export function usePigeonConversation(id) {
 	return useQuery({
@@ -260,18 +252,79 @@ const useChatMutation = (fn) => {
 	});
 };
 
+// A send's `replyTo`: the message it answers, where the channel has that.
 export const useSendPigeonMessage = () => useChatMutation(sendPigeonMessage);
 export const useSendPigeonFile = () => useChatMutation(sendPigeonFile);
 export const useResumePigeonAuto = () => useChatMutation(resumePigeonAuto);
-export const useMarkPigeonHandled = () => useChatMutation(markPigeonHandled);
-export const useDraftPigeonReply = () => useChatMutation(draftPigeonReply);
 // A message's file saved on this computer.
 export const useDownloadPigeonMedia = () =>
 	useMutation({ mutationFn: downloadPigeonMedia });
 
-// Pigeon's words for your box; nothing changes on the vault.
+// Pigeon's words for your box; nothing changes on the vault. The asking is
+// answered at once ({ writing }); the words are taken when they're there.
 export const useComposePigeonReply = () =>
 	useMutation({ mutationFn: composePigeonReply });
+export const useTakePigeonComposed = () =>
+	useMutation({ mutationFn: takePigeonComposed });
+// When the live stream last said a thread's words for the box are ready.
+export const usePigeonComposedReady = (id) =>
+	useQuery({
+		queryKey: pigeonKeys.composed(id),
+		queryFn: () => Date.now(),
+		enabled: false,
+	}).data;
+
+// Your emoji on a message (`{ item, emoji }`, "" takes it off): shown on it at
+// once, the chat refetched after.
+export function useReactPigeonItem() {
+	const qc = useQueryClient();
+	const chats = [
+		["pigeon", "items"],
+		["pigeon", "person-items"],
+	];
+	return useMutation({
+		mutationFn: reactToPigeonItem,
+		onMutate: ({ item, emoji }) => {
+			const mark = (i) => {
+				if (i.id !== item) return i;
+				const { me: _, ...theirs } = i.reactions ?? {};
+				return {
+					...i,
+					reactions: emoji ? { ...theirs, me: { emoji, me: true } } : theirs,
+				};
+			};
+			for (const queryKey of chats)
+				qc.setQueriesData({ queryKey }, (d) =>
+					d?.pages
+						? {
+								...d,
+								pages: d.pages.map((p) =>
+									p?.items ? { ...p, items: p.items.map(mark) } : p,
+								),
+							}
+						: d,
+				);
+		},
+		onSettled: () =>
+			Promise.all(chats.map((queryKey) => qc.invalidateQueries({ queryKey }))),
+	});
+}
+
+// A chat's access and your instructions for Pigeon in it (a group chat's).
+export const usePigeonConversationAccess = (id, enabled = true) =>
+	useQuery({
+		queryKey: pigeonKeys.conversationAccess(id),
+		queryFn: () => fetchPigeonConversationAccess(id),
+		enabled: !!id && enabled,
+	});
+export function useSetPigeonConversationInstructions() {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: setPigeonConversationInstructions,
+		onSuccess: (_d, { id }) =>
+			qc.invalidateQueries({ queryKey: pigeonKeys.conversationAccess(id) }),
+	});
+}
 export const useSetPigeonConversationSwitches = () =>
 	useChatMutation(setPigeonConversationSwitches);
 
@@ -327,6 +380,45 @@ export const usePigeonNoteAccess = (target) =>
 export const useGrantPigeonAccess = () => useSharingMutation(grantPigeonAccess);
 export const useRevokePigeonAccess = () =>
 	useSharingMutation(revokePigeonAccess);
+
+// access: groups, what Pigeon knows about you, what was told, a permission
+// tried. Under the access key: any change to who holds what refreshes them.
+const accessKey = (...k) => [...pigeonKeys.access(), ...k];
+export const usePigeonAccessGroup = (id) =>
+	useQuery({
+		queryKey: accessKey("group", id),
+		queryFn: () => fetchPigeonAccessGroup(id),
+		enabled: !!id,
+	});
+export const useSavePigeonAccessGroup = () =>
+	useSharingMutation(savePigeonAccessGroup);
+export const useDeletePigeonAccessGroup = () =>
+	useSharingMutation(deletePigeonAccessGroup);
+// The group Jev would put a person in (asked while `on`): { group_id, group, p } | null.
+export const usePigeonGroupSuggestion = (id, on = true) =>
+	useQuery({
+		queryKey: accessKey("suggest", id),
+		queryFn: () => fetchPigeonGroupSuggestion(id),
+		enabled: !!id && on,
+		select: (d) => d?.suggestion ?? null,
+		staleTime: 10 * 60 * 1000,
+		retry: false,
+	});
+export const usePigeonFacts = () =>
+	useQuery({
+		queryKey: accessKey("facts"),
+		queryFn: fetchPigeonFacts,
+		select: (d) => d?.facts ?? [],
+	});
+export const useDeletePigeonFact = () => useSharingMutation(deletePigeonFact);
+export const usePigeonUses = (params) =>
+	useQuery({
+		queryKey: accessKey("uses", params ?? {}),
+		queryFn: () => fetchPigeonUses(params),
+		select: (d) => d?.uses ?? [],
+	});
+export const useTryPigeonAccess = () =>
+	useMutation({ mutationFn: tryPigeonAccess });
 
 // "This was wrong" on a reply of Pigeon's: the messages again (its mark), and
 // who holds what (the permissions behind it went back to Ask).
@@ -461,8 +553,6 @@ const usePersonMutation = (fn) => {
 
 export const useMarkPigeonPersonRead = () =>
 	usePersonMutation(markPigeonPersonRead);
-export const useMarkPigeonPersonHandled = () =>
-	usePersonMutation(markPigeonPersonHandled);
 export const useResumePigeonPersonAuto = () =>
 	usePersonMutation(resumePigeonPersonAuto);
 
@@ -505,8 +595,6 @@ export const useMergePigeonContacts = () =>
 	usePeopleMutation(mergePigeonContacts);
 export const useSetPigeonContactSwitches = () =>
 	usePeopleMutation(setPigeonContactSwitches);
-export const useLearnPigeonContact = () =>
-	usePeopleMutation(learnPigeonContact);
 export const useJudgePigeonFact = () => usePeopleMutation(judgePigeonFact);
 export const useImportPigeonWhatsappNames = () =>
 	usePeopleMutation(importPigeonWhatsappNames);

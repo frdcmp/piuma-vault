@@ -254,10 +254,15 @@ function PigeonCard({ card, conversationId }) {
 	);
 }
 
-export default function PigeonCards({ cards, conversationId = null }) {
+// `className`: where they sit (a chat pins them under the message they're about).
+export default function PigeonCards({
+	cards,
+	conversationId = null,
+	className = "",
+}) {
 	if (!cards?.length) return null;
 	return (
-		<div className="pigeon-cards">
+		<div className={`pigeon-cards ${className}`.trim()}>
 			{cards.map((c) => (
 				<PigeonCard
 					// a draft re-written by Pigeon is a new card: reset its words

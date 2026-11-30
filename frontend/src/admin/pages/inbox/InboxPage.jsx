@@ -7,12 +7,13 @@ import InboxPeople from "./InboxPeople";
 import InboxRail from "./InboxRail";
 import InboxRules from "./InboxRules";
 import InboxSettings from "./InboxSettings";
+import InboxSharing from "./InboxSharing";
 import "./inbox.css";
 
 // The Inbox's own pages; `/inbox/p/:person` is a person's chat (all their
 // channels), any other `/inbox/:x` a thread (the id the phone's pushes open
 // too; one that is a person's opens their chat).
-const PAGES = new Set(["general", "people", "rules", "settings"]);
+const PAGES = new Set(["general", "people", "rules", "settings", "access"]);
 
 // The Inbox: what people send (WhatsApp, Instagram, Gmail…) as chats, with
 // Pigeon's cards (drafts, suggestions, questions) waiting for a tap. The chat
@@ -45,6 +46,7 @@ export default function InboxPage() {
 					<Route path="people" element={<InboxPeople />} />
 					<Route path="rules" element={<InboxRules />} />
 					<Route path="settings" element={<InboxSettings />} />
+					<Route path="access" element={<InboxSharing />} />
 					<Route path="p/:person" element={<ChatView person={person} />} />
 					<Route path=":id" element={<ChatView id={activeId} />} />
 				</Routes>

@@ -252,12 +252,20 @@ pub async fn of_chat(st: &State, conv: &Conversation) -> anyhow::Result<String> 
     Ok(format!("{ROOT}/{name}"))
 }
 
-/// The user's own notes in someone's folder (and the note linked to them, wherever it is), as
-/// `(title, words)`: whole up to OWN_NOTES characters in all, the newest first past it. Pigeon's
-/// own notes aren't among them. A folder that isn't someone's (not in `/contacts`) isn't read.
-pub async fn own_notes(st: &State, user: &str, folder: &str, linked: Option<Uuid>) -> anyhow::Result<Vec<(String, String)>> {
-    let notes: Vec<(String, String)> = sqlx::query_as(
-        "SELECT n.title, n.content FROM notes n
+/// One of the user's own notes on someone, as Pigeon reads it.
+struct Own {
+    id: Uuid,
+    title: String,
+    updated_at: DateTime<Utc>,
+}
+
+/// The user's own notes in someone's folder (and the note linked to them, wherever it is), with
+/// what they say, newest first and OWN_NOTES_MAX at most: those Pigeon reads, before the cap on
+/// their length. Pigeon's own notes and empty ones aren't among them. A folder that isn't
+/// someone's (not in `/contacts`) isn't read.
+async fn own(st: &State, user: &str, folder: &str, linked: Option<Uuid>) -> anyhow::Result<Vec<(Own, String)>> {
+    let rows: Vec<(Uuid, String, DateTime<Utc>, String)> = sqlx::query_as(
+        "SELECT n.id, n.title, n.updated_at, n.content FROM notes n
           WHERE n.user_id = $1 AND n.deleted_at IS NULL AND length(trim(n.content)) > 0
             AND (($2 AND (n.folder = $3 OR n.folder LIKE $4)) OR n.id = $5)
             AND NOT EXISTS (SELECT 1 FROM db_pigeon_person_notes p WHERE p.note_id = n.id)
@@ -271,25 +279,40 @@ pub async fn own_notes(st: &State, user: &str, folder: &str, linked: Option<Uuid
     .bind(OWN_NOTES_MAX)
     .fetch_all(&st.pool)
     .await?;
-    Ok(within(notes, OWN_NOTES))
+    Ok(rows.into_iter().map(|(id, title, updated_at, content)| (Own { id, title, updated_at }, content)).collect())
 }
 
-/// Notes, newest first, within `cap` characters in all: the one that crosses it is cut there, the
-/// older ones left out.
-fn within(notes: Vec<(String, String)>, cap: usize) -> Vec<(String, String)> {
+/// The user's own notes on someone (see `own`), as `(title, words)`: whole up to OWN_NOTES
+/// characters in all, the newest first past it.
+pub async fn own_notes(st: &State, user: &str, folder: &str, linked: Option<Uuid>) -> anyhow::Result<Vec<(String, String)>> {
+    Ok(within(own(st, user, folder, linked).await?, OWN_NOTES).into_iter().map(|(n, text, _)| (n.title, text)).collect())
+}
+
+/// The same notes as a list, for the Inbox: each one Pigeon reads (those past the cap left out),
+/// `cut` when it reads only its start.
+pub async fn own_list(st: &State, user: &str, folder: &str, linked: Option<Uuid>) -> anyhow::Result<Vec<serde_json::Value>> {
+    Ok(within(own(st, user, folder, linked).await?, OWN_NOTES)
+        .into_iter()
+        .map(|(n, _, cut)| serde_json::json!({ "id": n.id, "title": n.title, "updated_at": n.updated_at, "cut": cut }))
+        .collect())
+}
+
+/// Notes, newest first, within `cap` characters in all: the one that crosses it is cut there
+/// (true with it), the older ones left out.
+fn within<T>(notes: Vec<(T, String)>, cap: usize) -> Vec<(T, String, bool)> {
     let mut out = Vec::new();
     let mut left = cap;
-    for (title, content) in notes {
+    for (note, content) in notes {
         let text = content.trim();
         let n = text.chars().count();
         if n <= left {
             left -= n;
-            out.push((title, text.to_string()));
+            out.push((note, text.to_string(), false));
             continue;
         }
         // a start too short to mean anything isn't worth its place
         if left >= 200 {
-            out.push((title, format!("{}…", text.chars().take(left).collect::<String>())));
+            out.push((note, format!("{}…", text.chars().take(left).collect::<String>()), true));
         }
         break;
     }
@@ -452,7 +475,7 @@ mod tests {
     fn the_users_notes_are_read_whole_up_to_the_cap_newest_first() {
         let note = |t: &str, n: usize| (t.to_string(), "x".repeat(n));
         let read = within(vec![note("new", 300), note("mid", 500), note("old", 400)], 1000);
-        assert_eq!(read.iter().map(|(t, c)| (t.as_str(), c.chars().count())).collect::<Vec<_>>(), vec![("new", 300), ("mid", 500), ("old", 201)]);
+        assert_eq!(read.iter().map(|(t, c, cut)| (t.as_str(), c.chars().count(), *cut)).collect::<Vec<_>>(), vec![("new", 300, false), ("mid", 500, false), ("old", 201, true)]);
         // too little room left: the older one is left out
         let read = within(vec![note("new", 900), note("old", 400)], 1000);
         assert_eq!(read.len(), 1);

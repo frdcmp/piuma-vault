@@ -10,13 +10,6 @@ const BASE = "/admin/pigeon";
 
 // ── Chats ───────────────────────────────────────────────────────────────────
 
-export const fetchPigeonConversations = async (params = {}) => {
-	const { data } = await axiosInstance.get(`${BASE}/conversations`, {
-		params,
-	});
-	return data;
-};
-
 export const fetchPigeonConversation = async (id) => {
 	const { data } = await axiosInstance.get(`${BASE}/conversations/${id}`);
 	return data;
@@ -30,20 +23,28 @@ export const fetchPigeonItems = async ({ id, before, limit }) => {
 	return data;
 };
 
-export const sendPigeonMessage = async ({ id, text }) => {
+// `replyTo`: the message it answers (its id), where the channel has that.
+export const sendPigeonMessage = async ({ id, text, replyTo }) => {
 	const { data } = await axiosInstance.post(
 		`${BASE}/conversations/${id}/send`,
-		{ text },
+		replyTo ? { text, reply_to: replyTo } : { text },
 	);
 	return data;
 };
 
 // A photo, video or file sent as the user's, the caption on it (`onProgress`:
-// 0–1 as it goes up).
-export const sendPigeonFile = async ({ id, file, caption, onProgress }) => {
+// 0–1 as it goes up; `replyTo`: the message it answers).
+export const sendPigeonFile = async ({
+	id,
+	file,
+	caption,
+	replyTo,
+	onProgress,
+}) => {
 	const form = new FormData();
 	form.append("file", file, file.name);
 	if (caption) form.append("caption", caption);
+	if (replyTo) form.append("reply_to", replyTo);
 	const { data } = await axiosInstance.post(
 		`${BASE}/conversations/${id}/send-file`,
 		form,
@@ -100,26 +101,50 @@ export const endPigeonAway = async () => {
 	return data;
 };
 
-export const markPigeonHandled = async (id) => {
-	const { data } = await axiosInstance.post(
-		`${BASE}/conversations/${id}/handled`,
-	);
-	return data;
-};
-
-export const draftPigeonReply = async ({ id, instructions }) => {
-	const { data } = await axiosInstance.post(
-		`${BASE}/conversations/${id}/draft`,
-		{ instructions: instructions || null },
-	);
-	return data;
-};
-
-// A reply's words for your own box (no card): { text }.
+// A reply's words for your own box (no card): Pigeon starts writing
+// ({ writing }) and the words are taken once they're there (takePigeonComposed).
 export const composePigeonReply = async ({ id, instructions }) => {
 	const { data } = await axiosInstance.post(
 		`${BASE}/conversations/${id}/draft`,
-		{ instructions: instructions || null, compose: true },
+		{ instructions: instructions || null, compose: true, later: true },
+	);
+	return data;
+};
+
+// The words Pigeon wrote for the box, taken once: { writing } (still at it),
+// { text }, { error } or {}.
+export const takePigeonComposed = async (id) => {
+	const { data } = await axiosInstance.post(
+		`${BASE}/conversations/${id}/composed`,
+	);
+	return data;
+};
+
+// Your emoji on a message, sent on its channel; "" takes it off.
+export const reactToPigeonItem = async ({ item, emoji }) => {
+	const { data } = await axiosInstance.post(`${BASE}/items/${item}/react`, {
+		emoji,
+	});
+	return data;
+};
+
+// What counts in one chat: { own, effective, instructions } (your instructions
+// for Pigeon in it).
+export const fetchPigeonConversationAccess = async (id) => {
+	const { data } = await axiosInstance.get(
+		`${BASE}/access/conversations/${id}`,
+	);
+	return data;
+};
+
+// Your instructions for Pigeon in one chat ("" clears them).
+export const setPigeonConversationInstructions = async ({
+	id,
+	instructions,
+}) => {
+	const { data } = await axiosInstance.put(
+		`${BASE}/conversations/${id}/instructions`,
+		{ instructions },
 	);
 	return data;
 };
@@ -188,13 +213,6 @@ export const setPigeonContactSwitches = async ({ id, ...switches }) => {
 	return data;
 };
 
-export const learnPigeonContact = async ({ id, days }) => {
-	const { data } = await axiosInstance.post(`${BASE}/contacts/${id}/learn`, {
-		days,
-	});
-	return data;
-};
-
 // The user's word on something Pigeon knows about a person: confirm, reject or delete.
 export const judgePigeonFact = async ({ id, factId, verdict }) => {
 	const { data } = await axiosInstance.post(
@@ -244,13 +262,6 @@ export const fetchPigeonPersonItems = async ({
 
 export const markPigeonPersonRead = async (id) => {
 	const { data } = await axiosInstance.post(`${BASE}/chats/person/${id}/read`);
-	return data;
-};
-
-export const markPigeonPersonHandled = async (id) => {
-	const { data } = await axiosInstance.post(
-		`${BASE}/chats/person/${id}/handled`,
-	);
 	return data;
 };
 
@@ -399,6 +410,60 @@ export const grantPigeonAccess = async (input) => {
 
 export const revokePigeonAccess = async (id) => {
 	const { data } = await axiosInstance.delete(`${BASE}/access/grants/${id}`);
+	return data;
+};
+
+// access: groups, what a chat holds, what Pigeon knows about you, what was told.
+// A group: { group, sits_in, groups, people, permissions, effective }.
+export const fetchPigeonAccessGroup = async (id) => {
+	const { data } = await axiosInstance.get(`${BASE}/access/groups/${id}`);
+	return data;
+};
+
+// { id?, name?, description? }: a new group, or one's name and description: { group }.
+export const savePigeonAccessGroup = async (input) => {
+	const { data } = await axiosInstance.put(`${BASE}/access/groups`, input);
+	return data;
+};
+
+export const deletePigeonAccessGroup = async (id) => {
+	const { data } = await axiosInstance.delete(`${BASE}/access/groups/${id}`);
+	return data;
+};
+
+// The group Jev would put a person in: { suggestion: { group_id, group, p } | null }.
+export const fetchPigeonGroupSuggestion = async (id) => {
+	const { data } = await axiosInstance.get(
+		`${BASE}/access/contacts/${id}/suggest`,
+	);
+	return data;
+};
+
+// What Pigeon knows about you now (your place…): { facts }.
+export const fetchPigeonFacts = async () => {
+	const { data } = await axiosInstance.get(`${BASE}/facts`);
+	return data;
+};
+
+export const deletePigeonFact = async (id) => {
+	const { data } = await axiosInstance.delete(`${BASE}/facts/${id}`);
+	return data;
+};
+
+// The replies that used something, newest first: { uses: [{ action_id,
+// conversation_id, who, status, at, text, used }] }. params: { contact_id?,
+// conversation_id?, limit? }
+export const fetchPigeonUses = async (params = {}) => {
+	const { data } = await axiosInstance.get(`${BASE}/access/uses`, { params });
+	return data;
+};
+
+// What a permission would have done with its holder's past messages (Jev reads
+// them: slow): { checked, answered, asked, messages: [{ who, at, text, p, would }] }.
+export const tryPigeonAccess = async (input) => {
+	const { data } = await axiosInstance.post(`${BASE}/access/try`, input, {
+		timeout: 90000,
+	});
 	return data;
 };
 
