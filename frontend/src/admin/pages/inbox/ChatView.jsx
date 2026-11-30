@@ -1186,55 +1186,61 @@ export default function ChatView({ id, person }) {
 				</div>
 			) : null}
 			<footer className="inbox-composer">
-				<PvTextarea
-					ref={composerRef}
-					autoSize
-					maxHeight={200}
-					rows={1}
-					className="inbox-composer-text"
-					value={text}
-					onChange={(e) => setText(e.target.value)}
-					// a pasted screenshot or file joins the ones picked; text pastes as text
-					onPaste={(e) => {
-						const files = [...e.clipboardData.files];
-						if (!files.length) return;
-						e.preventDefault();
-						onFiles(files);
-					}}
-					onKeyDown={(e) => {
-						if (e.key === "Enter" && !e.shiftKey) {
+				{/* one box: attach, the words, Pigeon's pen, send */}
+				<div className="inbox-composer-box">
+					<PvUpload multiple onFiles={onFiles}>
+						<PvIconButton
+							variant="ghost"
+							icon={<PaperClipOutlined />}
+							label="Photos, videos or files (what you type is the caption)"
+						/>
+					</PvUpload>
+					<PvTextarea
+						ref={composerRef}
+						autoSize
+						maxHeight={200}
+						rows={1}
+						variant="bare"
+						className="inbox-composer-text"
+						value={text}
+						onChange={(e) => setText(e.target.value)}
+						// a pasted screenshot or file joins the ones picked; text pastes as text
+						onPaste={(e) => {
+							const files = [...e.clipboardData.files];
+							if (!files.length) return;
 							e.preventDefault();
-							onSend();
-						} else if (e.key === "Escape" && answering) {
-							setAnswering(null);
-						}
-					}}
-					placeholder={`Write to ${data.with}${writingOn ? ` on ${writingOn}` : ""}… (or tell Pigeon what to say, then ✍)`}
-					aria-label="Your message"
-				/>
-				<PvUpload multiple onFiles={onFiles}>
-					<PvIconButton
-						icon={<PaperClipOutlined />}
-						label="Photos, videos or files (what you type is the caption)"
+							onFiles(files);
+						}}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								onSend();
+							} else if (e.key === "Escape" && answering) {
+								setAnswering(null);
+							}
+						}}
+						placeholder={`Message ${data.with}${writingOn ? ` on ${writingOn}` : ""}…`}
+						aria-label="Your message"
 					/>
-				</PvUpload>
-				<PvIconButton
-					icon={<EditOutlined />}
-					label={
-						text.trim()
-							? "Pigeon drafts it, following what you wrote"
-							: "Pigeon drafts a reply"
-					}
-					disabled={busyDrafting}
-					onClick={onDraft}
-				/>
-				<PvIconButton
-					variant="accent"
-					icon={<SendOutlined />}
-					label="Send, as you"
-					disabled={!text.trim() && !toSend.length}
-					onClick={onSend}
-				/>
+					<PvIconButton
+						variant="ghost"
+						icon={<EditOutlined />}
+						label={
+							text.trim()
+								? "Pigeon writes it, following what you typed"
+								: "Pigeon writes a reply (type what it should say first, if you like)"
+						}
+						disabled={busyDrafting}
+						onClick={onDraft}
+					/>
+					<PvIconButton
+						variant="accent"
+						icon={<SendOutlined />}
+						label="Send, as you"
+						disabled={!text.trim() && !toSend.length}
+						onClick={onSend}
+					/>
+				</div>
 			</footer>
 			{busyDrafting ? (
 				<div className="inbox-writing">🕊 Pigeon is writing…</div>

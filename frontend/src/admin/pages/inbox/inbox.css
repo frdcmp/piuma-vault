@@ -494,26 +494,45 @@ a.inbox-mention:hover {
 
 /* ── The composer ──────────────────────────────────────────────────────── */
 .inbox-composer {
-	display: flex;
-	align-items: flex-end;
-	gap: 6px;
-	padding: 8px 12px;
+	padding: var(--vp-space-2) var(--vp-space-3);
 	border-top: 2px dashed var(--vp-border);
 	background: var(--vp-panel);
 }
-.inbox-composer > :first-child {
-	flex: 1;
+/* one box: attach, the words, Pigeon's pen, send */
+.inbox-composer-box {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	padding: 3px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	transition: border-color 0.1s;
 }
-/* one line until there's more to say (the kit's textarea starts at 96px) */
+.inbox-composer-box:focus-within {
+	border-color: var(--vp-accent);
+}
 .vp-textarea.inbox-composer-text {
-	min-height: 0;
+	flex: 1;
+	min-width: 0;
+	align-self: center;
+	padding: 4px 6px;
+	font-size: var(--vp-text-md);
+	line-height: var(--vp-leading);
 }
-/* its buttons as tall as that one line (13px × 1.6, its padding and border),
-   staying at the bottom as it grows */
-.inbox-composer .pv-icon-btn {
-	width: calc(13px * 1.6 + 20px);
-	height: calc(13px * 1.6 + 20px);
-	font-size: var(--vp-text-lg);
+.inbox-composer-box .pv-icon-btn--accent {
+	box-shadow: none;
+	background: var(--vp-accent);
+	color: var(--vp-on-accent);
+}
+.inbox-composer-box .pv-icon-btn--accent:hover {
+	transform: none;
+	box-shadow: none;
+}
+.inbox-composer-box .pv-icon-btn--accent:disabled {
+	background: transparent;
+	border-color: transparent;
+	color: var(--vp-faint);
+	box-shadow: none;
 }
 .inbox-writing {
 	padding: 0 14px 6px;
