@@ -90,8 +90,8 @@ function Words({ file }) {
 	return <div className="inbox-media-words">{file.transcript}</div>;
 }
 
-// What a photo shows, as Pigeon saw it (it reads this instead of "[image]");
-// "looking" while it's at it.
+// What a photo shows, as Pigeon saw it (it reads this instead of "[image]"):
+// folded under the photo, a click opens it; "looking" while it's at it.
 function Seen({ file }) {
 	if (file.seen_status === "looking")
 		return (
@@ -99,9 +99,10 @@ function Seen({ file }) {
 		);
 	if (!file.seen) return null;
 	return (
-		<div className="inbox-media-words inbox-media-seen" title="What Pigeon saw">
-			{file.seen}
-		</div>
+		<details className="inbox-media-seen">
+			<summary>What Pigeon saw</summary>
+			<div className="inbox-media-words">{file.seen}</div>
+		</details>
 	);
 }
 
