@@ -68,7 +68,7 @@
 }
 .vp-profile-note {
 	opacity: 0.6;
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 }
 .vp-profile-field {
 	margin-bottom: 0;

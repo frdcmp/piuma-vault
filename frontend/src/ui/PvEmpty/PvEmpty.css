@@ -15,7 +15,7 @@
 
 .pv-empty-glyph {
 	color: var(--vp-faint);
-	font-size: 28px;
+	font-size: var(--vp-text-3xl);
 	line-height: 1;
 }
 .pv-empty-box {
@@ -30,7 +30,7 @@
 
 .pv-empty-text {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	letter-spacing: 0.3px;
 }
 

@@ -41,7 +41,7 @@
 
 .shared-note-title {
 	margin: 0 0 8px 0;
-	font-size: 28px;
+	font-size: var(--vp-text-3xl);
 	font-weight: 700;
 	color: var(--vp-text);
 }
@@ -81,14 +81,14 @@
 
 	.shared-note-header .shared-note-title {
 		padding-right: 0;
-		font-size: 22px;
+		font-size: var(--vp-text-2xl);
 		line-height: 1.25;
 		margin-bottom: 6px;
 	}
 
 	.shared-note-meta {
 		gap: 8px;
-		font-size: 11px;
+		font-size: var(--vp-text-xs);
 	}
 
 	/* The access level is noise on a phone; the folder path and date stay. */
@@ -102,20 +102,20 @@
 	}
 
 	.shared-note-body {
-		font-size: 16px;
+		font-size: var(--vp-text-lg);
 		line-height: 1.55;
 	}
 
 	.shared-note-body h1 {
-		font-size: 24px;
+		font-size: var(--vp-text-2xl);
 	}
 
 	.shared-note-body h2 {
-		font-size: 20px;
+		font-size: var(--vp-text-2xl);
 	}
 
 	.shared-note-body h3 {
-		font-size: 17px;
+		font-size: var(--vp-text-xl);
 	}
 
 	.shared-note-body h1,
@@ -136,7 +136,7 @@
 	}
 
 	.shared-note-body pre code {
-		font-size: 12.5px;
+		font-size: var(--vp-text-md);
 	}
 
 	.shared-note-table-wrap {
@@ -156,14 +156,14 @@
 .shared-note-sub {
 	margin: 0 0 16px 0;
 	color: var(--vp-muted);
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 }
 
 .shared-note-meta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 
@@ -183,14 +183,14 @@
 }
 
 .shared-note-tag {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-accent);
 	font-family: var(--vp-font);
 }
 
 .shared-note-body {
 	line-height: 1.6;
-	font-size: 15px;
+	font-size: var(--vp-text-lg);
 	color: var(--vp-text);
 	overflow-wrap: anywhere;
 }
@@ -263,7 +263,7 @@
 	color: inherit;
 	padding: 0;
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.55;
 	white-space: pre;
 }
@@ -293,7 +293,7 @@
 	border-collapse: collapse;
 	width: 100%;
 	margin: 0;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 }
 
 .shared-note-body th,
@@ -313,7 +313,7 @@
 	background: var(--vp-panel);
 	font-weight: 600;
 	color: var(--vp-accent);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	text-transform: uppercase;
 	letter-spacing: 0.4px;
 }
@@ -403,7 +403,7 @@
 }
 
 .attachment-box-icon {
-	font-size: 22px;
+	font-size: var(--vp-text-2xl);
 	line-height: 1;
 }
 
@@ -415,14 +415,14 @@
 
 .attachment-box-name {
 	font-weight: 600;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .attachment-box-hint {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	text-transform: capitalize;
 }
@@ -476,6 +476,6 @@
 }
 .shared-mermaid-error {
 	color: var(--vp-danger);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	white-space: pre-wrap;
 }

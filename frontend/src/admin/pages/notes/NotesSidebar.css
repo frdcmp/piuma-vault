@@ -23,7 +23,7 @@
 	background-size: 8px 8px;
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	line-height: 1.5;
 	image-rendering: pixelated;
 	-webkit-font-smoothing: none;
@@ -168,7 +168,7 @@
 	width: 28px;
 	height: 30px;
 	color: var(--vp-success);
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	font-weight: bold;
 }
 .note-ctl-save.is-saving {
@@ -203,7 +203,7 @@
 	background: transparent;
 	color: var(--vp-text);
 	font-family: inherit;
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	text-align: left;
 	cursor: pointer;
 }
@@ -255,7 +255,7 @@
 .note-search-pop-count {
 	position: absolute;
 	right: 10px;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-muted);
 	pointer-events: none;
 }
@@ -281,7 +281,7 @@
 	background: transparent;
 	color: inherit;
 	font-family: inherit;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	white-space: nowrap;
 	overflow: hidden;
@@ -304,7 +304,7 @@
 	border: 0;
 	background: transparent;
 	color: var(--vp-muted);
-	font-size: 13pt;
+	font-size: var(--vp-text-xl);
 	line-height: 1;
 	cursor: pointer;
 }
@@ -319,7 +319,7 @@
 	justify-content: center;
 	height: 100%;
 	color: var(--vp-muted);
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 }
 
 /* Sidebar Tree */
@@ -361,7 +361,7 @@
 
 .notes-sidebar-title {
 	margin: 0;
-	font-size: 14pt;
+	font-size: var(--vp-text-xl);
 	color: var(--vp-accent);
 	font-weight: 700;
 	letter-spacing: 0.5px;
@@ -389,7 +389,7 @@
 	text-align: center;
 	padding: 24px 16px;
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-style: italic;
 }
 
@@ -414,7 +414,7 @@
 
 .ftree-banner-text {
 	color: var(--vp-success);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 900;
 	letter-spacing: 1.4px;
 	text-transform: uppercase;
@@ -422,7 +422,7 @@
 
 .ftree-banner-hint {
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	letter-spacing: 0.6px;
 }
 
@@ -432,7 +432,7 @@
 	padding: 3px 6px 3px 0;
 	cursor: pointer;
 	color: var(--vp-text);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 22px;
 	border-left: 2px solid transparent;
 	white-space: nowrap;
@@ -484,7 +484,7 @@
 .ftree-prefix {
 	white-space: pre;
 	flex-shrink: 0;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 22px;
 }
 
@@ -522,7 +522,7 @@
 
 .ftree-folder-count {
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	padding: 0 6px;
 	border: 1px solid var(--vp-border-soft);
@@ -576,7 +576,7 @@
 
 .ftree-date {
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	margin-left: 8px;
 	/* Date is secondary: it yields to the name, truncating with an ellipsis
 	   when the row is tight (e.g. deeply nested files) instead of overlapping. */
@@ -607,7 +607,7 @@
 	line-height: inherit;
 	opacity: 0;
 	flex-shrink: 0;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	cursor: pointer;
 }
 
@@ -624,7 +624,7 @@
 .ftree-empty {
 	color: var(--vp-muted);
 	font-style: italic;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .ftree-dog-spinner {
@@ -640,7 +640,7 @@
 
 .ftree-dog-face {
 	display: inline-block;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	line-height: 1;
 	animation: ftree-dog-spin 1s steps(8, end) infinite;
 	transform-origin: 50% 55%;
@@ -671,7 +671,7 @@
 .ftree-dog-label {
 	color: var(--vp-muted);
 	font-style: italic;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	letter-spacing: 0.4px;
 }
 
@@ -708,7 +708,7 @@
 
 .ftree-search-path {
 	color: var(--vp-info);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	margin-top: 3px;
 	opacity: 0.85;
 	padding-left: 18px;
@@ -716,7 +716,7 @@
 
 .ftree-search-headline {
 	color: var(--vp-muted);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	line-height: 1.4em;
 	margin-top: 4px;
 	font-style: italic;
@@ -803,7 +803,7 @@
 .note-mobile-search-count {
 	position: absolute;
 	right: 30px;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-muted);
 	pointer-events: none;
 }
@@ -883,7 +883,7 @@
 
 .scope-pill {
 	font-family: inherit;
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	padding: 4px 8px;
 	border: 1px solid var(--vp-border-soft);
@@ -918,7 +918,7 @@
 
 .folder-match-label {
 	color: var(--vp-success);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 900;
 	letter-spacing: 1.4px;
 	text-transform: uppercase;
@@ -935,7 +935,7 @@
 	border: none;
 	color: var(--vp-text);
 	font-family: inherit;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	cursor: pointer;
 	text-align: left;
 }
@@ -970,7 +970,7 @@
 
 .folder-match-path {
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -978,7 +978,7 @@
 
 .folder-match-count {
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	padding: 0 6px;
 	border: 1px solid var(--vp-border-soft);
@@ -1050,7 +1050,7 @@
 	padding: 0 6px;
 	border: 1px solid var(--vp-border-soft);
 	line-height: 16px;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-text);
 }
 .note-history-badge.src-agent {
@@ -1095,7 +1095,7 @@
 	overflow: auto;
 	white-space: pre-wrap;
 	word-break: break-word;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-text);
 	flex: 1;
 	min-height: 0;

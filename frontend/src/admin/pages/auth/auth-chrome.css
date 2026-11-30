@@ -118,7 +118,7 @@
 }
 
 .vp-auth-brand-name {
-	font-size: 15px;
+	font-size: var(--vp-text-lg);
 	font-weight: 700;
 	letter-spacing: 4px;
 	color: var(--vp-text);
@@ -126,7 +126,7 @@
 }
 
 .vp-auth-brand-tag {
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	letter-spacing: 1.5px;
 	text-transform: uppercase;
 	color: var(--vp-faint);
@@ -164,7 +164,7 @@
 	margin: 26px 0;
 	text-transform: uppercase;
 	letter-spacing: 1.5px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 }
 
 .vp-auth-caret {
@@ -195,7 +195,7 @@
 
 .vp-auth-otp-input {
 	text-align: center;
-	font-size: 18px;
+	font-size: var(--vp-text-xl);
 	letter-spacing: 8px;
 	padding-left: 8px;
 }
@@ -207,7 +207,7 @@
 	padding: 10px 12px;
 	border: 2px solid var(--vp-border-soft);
 	background: var(--vp-bg-soft);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	line-height: 1.9;
 	color: var(--vp-faint);
 }
@@ -225,7 +225,7 @@
 .vp-auth-forgot {
 	text-align: right;
 	margin-bottom: 18px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 /* "Trust this device" opt-in on the 2FA step. The shared PvCheckbox paints the
@@ -234,13 +234,13 @@
 	display: flex;
 	width: 100%;
 	margin-bottom: 16px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .vp-auth-back {
 	text-align: center;
 	margin-top: 14px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .vp-auth-back-btn {
@@ -248,12 +248,12 @@
 	border: none;
 	padding: 0;
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .vp-auth-note {
 	margin: 16px 0 0;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	line-height: 1.8;
 	text-align: center;
 }
@@ -261,7 +261,7 @@
 .vp-auth-foot {
 	margin: 0;
 	text-align: center;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	letter-spacing: 1.5px;
 	text-transform: uppercase;
 	color: var(--vp-faint);

@@ -49,15 +49,15 @@
 	justify-content: space-between;
 	gap: 16px;
 	flex-wrap: wrap;
-	margin-bottom: 24px;
-	padding-bottom: 14px;
+	margin-bottom: var(--vp-space-4);
+	padding-bottom: var(--vp-space-3);
 	border-bottom: 2px dashed var(--vp-border);
 }
 
 .vp-page-title {
 	margin: 0;
 	font-family: var(--vp-font);
-	font-size: 22px;
+	font-size: var(--vp-text-2xl);
 	font-weight: 800;
 	letter-spacing: 1px;
 	text-transform: uppercase;
@@ -67,7 +67,7 @@
 
 .vp-page-subtitle {
 	margin: 6px 0 0;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-muted);
 	letter-spacing: 0.3px;
 }
@@ -88,20 +88,20 @@
 	text-shadow: 3px 3px 0 var(--vp-shadow-color);
 }
 .vp-h2 {
-	font-size: 18px;
+	font-size: var(--vp-text-xl);
 	font-weight: 800;
 	text-shadow: 2px 2px 0 var(--vp-shadow-color);
 }
 .vp-h3 {
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	color: var(--vp-muted);
 }
 
 .vp-text {
 	color: var(--vp-text);
-	font-size: 13px;
-	line-height: 1.7;
+	font-size: var(--vp-text-md);
+	line-height: var(--vp-leading);
 }
 .vp-muted {
 	color: var(--vp-muted);
@@ -151,7 +151,7 @@
 
 .vp-panel-title {
 	margin: 0;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	color: var(--vp-accent);
 	text-transform: uppercase;
@@ -163,7 +163,7 @@
 }
 
 .vp-panel-body {
-	padding: 16px;
+	padding: var(--vp-space-3);
 }
 
 /* ---- Card (compact, hoverable tile) ---------------------------------------- */
@@ -172,7 +172,7 @@
 	background: var(--vp-panel);
 	border: 2px solid var(--vp-border);
 	box-shadow: var(--vp-shadow);
-	padding: 16px;
+	padding: var(--vp-space-3);
 	color: var(--vp-text);
 	text-decoration: none;
 	transition:
@@ -188,14 +188,14 @@ a.vp-card:hover {
 }
 .vp-card-title {
 	margin: 0 0 6px;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	font-weight: 800;
 	letter-spacing: 0.5px;
 	color: var(--vp-text);
 }
 .vp-card-desc {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	line-height: 1.6;
 	color: var(--vp-muted);
 }
@@ -203,7 +203,7 @@ a.vp-card:hover {
 /* Grid helper for laying out cards */
 .vp-grid {
 	display: grid;
-	gap: 16px;
+	gap: var(--vp-space-3);
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
@@ -212,14 +212,17 @@ a.vp-card:hover {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: var(--vp-control-md);
 	background: var(--vp-bg-soft);
 	border: 2px solid var(--vp-border);
 	box-shadow: var(--vp-shadow);
 	color: var(--vp-text);
-	padding: 7px 16px;
+	padding: 2px var(--vp-space-3);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-xs);
+	line-height: var(--vp-leading-tight);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -282,12 +285,13 @@ a.vp-card:hover {
 	border-color: var(--vp-border-soft);
 }
 .vp-btn--text {
+	min-height: 0;
 	padding: 3px 4px;
 	background: none;
 	border: 0;
 	box-shadow: none;
 	color: var(--vp-muted);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	gap: 4px;
 }
 .vp-btn--text:hover {
@@ -310,8 +314,9 @@ a.vp-card:hover {
 	width: 100%;
 }
 .vp-btn--sm {
-	padding: 4px 10px;
-	font-size: 11px;
+	min-height: var(--vp-control-sm);
+	padding: 1px var(--vp-space-2);
+	font-size: var(--vp-text-2xs);
 }
 .vp-btn--loading {
 	pointer-events: none;
@@ -336,11 +341,11 @@ a.vp-card:hover {
 .vp-field {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	margin-bottom: 14px;
+	gap: var(--vp-space-1);
+	margin-bottom: var(--vp-space-3);
 }
 .vp-label {
-	font-size: 11px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -356,8 +361,10 @@ a.vp-card:hover {
 		color-mix(in srgb, var(--vp-highlight) 2%, transparent);
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 13px;
-	padding: 8px 10px;
+	font-size: var(--vp-text-sm);
+	line-height: var(--vp-leading);
+	min-height: var(--vp-control-md);
+	padding: 3px var(--vp-space-2);
 	box-sizing: border-box;
 	outline: none;
 	transition: border-color 0.1s;
@@ -372,9 +379,10 @@ a.vp-card:hover {
 	color: var(--vp-faint);
 }
 .vp-textarea {
-	min-height: 96px;
+	min-height: 64px;
+	padding-top: 6px;
+	padding-bottom: 6px;
 	resize: vertical;
-	line-height: 1.6;
 }
 .vp-textarea--auto {
 	resize: none;
@@ -394,8 +402,9 @@ a.vp-card:hover {
 	box-shadow: none;
 }
 .vp-input--sm {
-	padding: 4px 8px;
-	font-size: 12px;
+	min-height: var(--vp-control-sm);
+	padding: 1px 6px;
+	font-size: var(--vp-text-xs);
 }
 .vp-input.vp-invalid,
 .vp-textarea.vp-invalid,
@@ -403,11 +412,12 @@ a.vp-card:hover {
 	border-color: var(--vp-danger);
 }
 .vp-field-hint {
-	font-size: 11px;
-	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+	line-height: var(--vp-leading);
+	color: var(--vp-muted);
 }
 .vp-field-error {
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-danger);
 }
 
@@ -419,10 +429,11 @@ a.vp-card:hover {
 	background: var(--vp-bg-soft);
 	border: 2px solid var(--vp-border);
 	color: var(--vp-muted);
-	font-size: 11px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
-	padding: 2px 8px;
+	line-height: var(--vp-leading-tight);
+	padding: 2px 6px;
 	text-transform: uppercase;
 }
 .vp-tag--accent {
@@ -463,7 +474,7 @@ a.vp-card:hover {
 .vp-stack {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: var(--vp-space-3);
 }
 .vp-pixelated {
 	image-rendering: pixelated;

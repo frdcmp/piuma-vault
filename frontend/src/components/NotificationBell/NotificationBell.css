@@ -16,7 +16,7 @@
 	align-items: center;
 	justify-content: center;
 	font-family: var(--vp-font);
-	font-size: 9px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	line-height: 1;
 	color: var(--vp-bg);
@@ -39,10 +39,10 @@
 	padding: 28px 0;
 	color: var(--vp-muted);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 .nb-empty-icon {
-	font-size: 28px;
+	font-size: var(--vp-text-3xl);
 	opacity: 0.5;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .nb-item-title {
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	line-height: 1.3;
 	color: var(--vp-text);
@@ -120,7 +120,7 @@
 }
 
 .nb-item-count {
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	color: var(--vp-bg);
 	background: var(--vp-accent);
@@ -129,7 +129,7 @@
 }
 
 .nb-item-text {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	line-height: 1.35;
 	display: -webkit-box;
@@ -140,7 +140,7 @@
 }
 
 .nb-item-time {
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-faint);
 	margin-top: 2px;
 }
@@ -168,12 +168,12 @@
 
 /* ── Detail modal body ── */
 .nb-detail-meta {
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-faint);
 	margin-bottom: 12px;
 }
 .nb-detail-body {
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.55;
 	color: var(--vp-text);
 	word-break: break-word;

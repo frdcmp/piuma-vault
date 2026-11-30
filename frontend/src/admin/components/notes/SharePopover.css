@@ -45,7 +45,7 @@
 }
 
 .share-pop-shares-title {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 
@@ -68,22 +68,22 @@
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 }
 
 .share-pop-lock {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .share-pop-expiry {
 	width: 40px;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-muted);
 	text-align: right;
 }
 
 .share-settings-intro {
 	margin: 0 0 14px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }

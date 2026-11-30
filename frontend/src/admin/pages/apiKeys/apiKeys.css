@@ -14,7 +14,7 @@
 }
 .vp-keys-stat-label {
 	margin: 0 0 8px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -45,7 +45,7 @@
 }
 .vp-keys-code {
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-accent);
 	background: var(--vp-bg-soft);
 	border: 1px solid var(--vp-border);
@@ -90,7 +90,7 @@
 	color: var(--vp-accent);
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 .vp-keys-rawkey {
 	position: relative;
@@ -103,7 +103,7 @@
 }
 .vp-keys-rawkey-code {
 	font-family: var(--vp-font);
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-success);
 }
 .vp-keys-rawkey-copy {

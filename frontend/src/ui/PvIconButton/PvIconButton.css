@@ -3,15 +3,15 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 30px;
-	height: 30px;
+	width: var(--vp-control-md);
+	height: var(--vp-control-md);
 	padding: 0;
 	background: var(--vp-bg-soft);
 	border: 2px solid var(--vp-border);
 	box-shadow: var(--vp-shadow);
 	color: var(--vp-muted);
 	font-family: var(--vp-font);
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	line-height: 1;
 	text-decoration: none;
 	cursor: pointer;
@@ -90,12 +90,12 @@
 }
 
 .pv-icon-btn--sm {
-	width: 24px;
-	height: 24px;
-	font-size: 12px;
+	width: var(--vp-control-sm);
+	height: var(--vp-control-sm);
+	font-size: var(--vp-text-sm);
 }
 .pv-icon-btn--lg {
-	width: 36px;
-	height: 36px;
-	font-size: 16px;
+	width: var(--vp-control-lg);
+	height: var(--vp-control-lg);
+	font-size: var(--vp-text-lg);
 }

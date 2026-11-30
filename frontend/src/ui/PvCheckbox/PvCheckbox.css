@@ -5,7 +5,7 @@
 	cursor: pointer;
 	user-select: none;
 	font-family: inherit;
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	color: var(--vp-muted);
 	line-height: 1;
 }

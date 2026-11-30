@@ -16,7 +16,7 @@
 	border-bottom-color: var(--vp-border);
 	color: var(--vp-muted);
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;

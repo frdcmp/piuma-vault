@@ -23,7 +23,7 @@
 	color: var(--vp-text);
 	padding: 10px 12px;
 	font-family: var(--vp-font);
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	image-rendering: pixelated;
 	cursor: pointer;
 	pointer-events: auto;
@@ -61,7 +61,7 @@
 	justify-content: center;
 	width: 24px;
 	height: 24px;
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	font-weight: 700;
 	background: var(--vp-bg-soft);
 	border: 2px solid var(--vp-border);
@@ -101,7 +101,7 @@
 
 .pv-toast-pct {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	flex: none;
 }
 

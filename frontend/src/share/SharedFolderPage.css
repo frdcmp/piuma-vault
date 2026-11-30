@@ -34,5 +34,5 @@
 
 .sfshare-card h2 {
 	margin: 0;
-	font-size: 13pt;
+	font-size: var(--vp-text-xl);
 }

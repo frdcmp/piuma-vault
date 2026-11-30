@@ -90,7 +90,7 @@
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 2px;
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 }
 
 .storage-crumb {
@@ -201,7 +201,7 @@
 	align-items: center;
 	justify-content: space-between;
 	color: var(--vp-success);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 900;
 	letter-spacing: 1.4px;
 	text-transform: uppercase;
@@ -249,7 +249,7 @@
 }
 
 .storage-tile-glyph {
-	font-size: 26px;
+	font-size: var(--vp-text-3xl);
 	line-height: 1;
 	flex: none;
 }
@@ -261,7 +261,7 @@
 .storage-tile.file .storage-tile-glyph {
 	color: var(--vp-info);
 	/* A small type icon inline with the size/date meta row. */
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1;
 }
 
@@ -278,7 +278,7 @@
 	flex: 1;
 	min-width: 0;
 	color: var(--vp-text);
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	word-break: break-word;
 	overflow: hidden;
@@ -293,7 +293,7 @@
 	gap: 8px;
 	flex-wrap: wrap;
 	color: var(--vp-muted);
-	font-size: 9px;
+	font-size: var(--vp-text-2xs);
 }
 
 .storage-tile-size {
@@ -352,7 +352,7 @@
 	border: 2px solid var(--vp-border);
 	box-shadow: 4px 4px 0 0 var(--vp-shadow-color);
 	color: var(--vp-text);
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	font-weight: 700;
 }
 
@@ -374,7 +374,7 @@
 /* Header brand block in the sidebar (mirrors notes header) */
 .storage-sidebar-sub {
 	color: var(--vp-muted);
-	font-size: 9px;
+	font-size: var(--vp-text-2xs);
 	letter-spacing: 0.4px;
 	margin-top: 2px;
 }
@@ -399,7 +399,7 @@
 }
 
 .fshare-section-label {
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 900;
 	letter-spacing: 1.4px;
 	text-transform: uppercase;
@@ -412,7 +412,7 @@
 .fshare-status {
 	padding: 12px 8px;
 	color: var(--vp-muted);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	text-align: center;
 }
 
@@ -459,7 +459,7 @@
 	border: 0;
 	color: var(--vp-info);
 	font: inherit;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	text-align: left;
 	cursor: pointer;
 }
@@ -472,7 +472,7 @@
 	display: flex;
 	gap: 10px;
 	color: var(--vp-muted);
-	font-size: 9px;
+	font-size: var(--vp-text-2xs);
 }
 
 .fshare-off {
@@ -493,7 +493,7 @@
 	align-items: center;
 	padding: 2px 6px;
 	border: 2px solid var(--vp-border);
-	font-size: 9px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
@@ -527,7 +527,7 @@
 }
 
 .storage-tree-header .notes-sidebar-title {
-	font-size: 12pt;
+	font-size: var(--vp-text-lg);
 }
 
 .storage-tree-header .storage-sidebar-sub {

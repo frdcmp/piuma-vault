@@ -1,4 +1,4 @@
-// Enforces the design system: colours and fonts come only from the --vp-* tokens
+// Enforces the design system: colours, fonts and text sizes come only from the --vp-* tokens
 // (src/theme/tokens.json), UI primitives only from @/ui.
 //
 //   bun scripts/lint-theme.mjs            colour/font violations + var(--x) that nothing defines;
@@ -50,6 +50,10 @@ const stripComments = (text, css) =>
 
 const HEX = /(?<![\w&/-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/;
 const FUNC = /\b(?:rgba?|hsla?)\(/;
+// A text size is a step of the scale (--vp-text-2xs … --vp-text-3xl) or relative (em, %);
+// display art of 30px and up (a clock, a hero number) may be a literal.
+const SIZE_LITERAL =
+	/font-size\s*:\s*(?:[0-2]?\d(?:\.\d+)?px|\d*\.?\d+(?:pt|rem))/;
 const FONT_VALUE_OK = /^\s*(var\(--vp-font|inherit|unset|initial)/;
 
 const violations = [];
@@ -107,7 +111,8 @@ for (const [file, text] of sources) {
 			(FUNC.test(line) && "colour function") ||
 			(font &&
 				!FONT_VALUE_OK.test(fontValue) &&
-				"font-family without --vp-font");
+				"font-family without --vp-font") ||
+			(css && SIZE_LITERAL.test(line) && "font-size off the scale");
 		if (hit)
 			violations.push(`${rel}:${i + 1}  ${hit}  ${line.trim().slice(0, 90)}`);
 	});

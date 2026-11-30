@@ -14,7 +14,7 @@
 	border: 2px dashed var(--vp-border);
 	color: var(--vp-muted);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	text-align: center;
 	cursor: pointer;
 	transition:

@@ -43,11 +43,11 @@
 	color: var(--mem-accent, var(--vp-accent));
 }
 .mem-layer-icon {
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 }
 .mem-layer-tag {
 	font-weight: 800;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	letter-spacing: 1px;
 	text-transform: uppercase;
 }
@@ -60,7 +60,7 @@
 }
 .mem-layer-title {
 	margin-top: 8px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -68,7 +68,7 @@
 }
 .mem-layer-sub {
 	margin-top: 2px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-faint);
 }
 
@@ -115,7 +115,7 @@
 .mem-tag {
 	display: inline-block;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.4px;
 	text-transform: uppercase;
@@ -188,14 +188,14 @@
 	margin-bottom: 8px;
 }
 .mem-gauge-label {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
 	color: var(--vp-text);
 }
 .mem-gauge-num {
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	white-space: nowrap;
 }
@@ -216,7 +216,7 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-text);
 }
 .mem-retrieved-sim {
@@ -235,7 +235,7 @@
 }
 .mem-detail-head {
 	margin: 0 0 8px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -295,7 +295,7 @@
 	bottom: 150%;
 	left: 50%;
 	transform: translateX(-50%) rotate(-45deg);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 	color: var(--vp-text);
@@ -304,7 +304,7 @@
 .mem-track-axis {
 	display: flex;
 	justify-content: space-between;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-variant-numeric: tabular-nums;
 	color: var(--vp-muted);
 }
@@ -314,7 +314,7 @@
 }
 .mem-track-caption {
 	margin: 8px 0 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	line-height: 1.5;
 	color: var(--vp-text);
 }
@@ -324,7 +324,7 @@
 	grid-template-columns: max-content 1fr;
 	gap: 6px 16px;
 	padding: 6px 2px;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 }
 .mem-kv-row {
 	display: contents;
@@ -332,7 +332,7 @@
 .mem-kv-key {
 	color: var(--vp-muted);
 	font-weight: 700;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -370,7 +370,7 @@
 	padding: 10px 12px;
 	background: var(--vp-bg-soft);
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 600;
 	letter-spacing: 0.02em;
 	color: var(--vp-text);
@@ -417,7 +417,7 @@
 }
 .mem-legend-grid h4 {
 	margin: 0 0 8px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--vp-muted);
@@ -428,7 +428,7 @@
 	align-items: start;
 	gap: 8px;
 	margin-bottom: 8px;
-	font-size: 12.5px;
+	font-size: var(--vp-text-md);
 	line-height: 1.45;
 	color: var(--vp-text);
 }
@@ -437,7 +437,7 @@
 }
 .mem-legend-note {
 	margin: 0;
-	font-size: 12.5px;
+	font-size: var(--vp-text-md);
 	line-height: 1.5;
 	color: var(--vp-muted);
 }

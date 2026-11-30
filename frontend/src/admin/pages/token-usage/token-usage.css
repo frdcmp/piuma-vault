@@ -15,14 +15,14 @@
 	display: flex;
 	align-items: baseline;
 	gap: 6px;
-	font-size: 1.6rem;
+	font-size: var(--vp-text-3xl);
 	font-weight: 700;
 	line-height: 1;
 	text-shadow: 2px 2px 0 var(--vp-shadow-color);
 }
 
 .tu-stat-suffix {
-	font-size: 0.75rem;
+	font-size: var(--vp-text-sm);
 	font-weight: 500;
 }
 
@@ -49,5 +49,5 @@
    the tooltip box from <Tooltip contentStyle>. */
 .tu-root .recharts-legend-item-text {
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }

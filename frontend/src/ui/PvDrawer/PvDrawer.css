@@ -46,7 +46,7 @@
 	border: 0;
 	padding: 0 4px;
 	color: var(--vp-muted);
-	font-size: 18px;
+	font-size: var(--vp-text-xl);
 	line-height: 1;
 	cursor: pointer;
 }

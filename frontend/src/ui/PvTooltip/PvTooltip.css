@@ -14,7 +14,7 @@
 	box-shadow: var(--vp-shadow);
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 400;
 	line-height: 1.5;
 	letter-spacing: 0;

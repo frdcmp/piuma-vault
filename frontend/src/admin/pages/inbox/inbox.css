@@ -43,7 +43,7 @@
 	gap: 8px;
 	color: var(--vp-accent);
 	font-weight: 900;
-	font-size: 12pt;
+	font-size: var(--vp-text-lg);
 	letter-spacing: 1px;
 	text-transform: uppercase;
 	text-shadow: 2px 2px 0 var(--vp-shadow-color);
@@ -72,7 +72,7 @@
 .inbox-list-empty {
 	padding: 24px 12px;
 	color: var(--vp-muted);
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 	text-align: center;
 }
 .inbox-row {
@@ -120,19 +120,19 @@
 .inbox-row-time {
 	flex-shrink: 0;
 	color: var(--vp-faint);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 }
 .inbox-row-preview {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	color: var(--vp-muted);
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .inbox-row-channel {
 	margin-right: 6px;
 	color: var(--vp-faint);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
 }
@@ -142,7 +142,7 @@
 	padding: 1px 6px;
 	box-sizing: border-box;
 	text-align: center;
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	color: var(--vp-on-accent);
 	background: var(--vp-info);
@@ -221,7 +221,7 @@
 }
 .inbox-chat-sub {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .inbox-chat-sub a {
 	color: var(--vp-accent);
@@ -245,10 +245,10 @@
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	padding: 12px clamp(10px, 3vw, 28px);
+	padding: var(--vp-space-3) clamp(10px, 3vw, 28px);
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: var(--vp-space-1);
 }
 .inbox-older {
 	display: flex;
@@ -261,7 +261,7 @@
 }
 .inbox-day span {
 	padding: 1px 10px;
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	border: 1px dashed var(--vp-border);
 }
@@ -272,7 +272,7 @@
 	align-items: center;
 	gap: 6px;
 	padding: 3px 10px;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-text);
 	border: 2px solid var(--vp-accent);
 	background: color-mix(in srgb, var(--vp-accent) 8%, transparent);
@@ -296,7 +296,7 @@
 	align-self: center;
 	max-width: 80%;
 	padding: 3px 10px;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	text-align: center;
 	background: color-mix(in srgb, var(--vp-accent) 8%, transparent);
@@ -317,10 +317,9 @@
 }
 .inbox-bubble {
 	max-width: min(72%, 560px);
-	padding: 6px 10px;
-	border: 1px solid var(--vp-border);
+	padding: 5px var(--vp-space-2) 3px;
+	border: 1px solid var(--vp-border-soft);
 	background: var(--vp-panel);
-	box-shadow: 2px 2px 0 var(--vp-shadow-color);
 }
 .inbox-msg.is-out .inbox-bubble {
 	background: color-mix(in srgb, var(--vp-success) 14%, var(--vp-panel));
@@ -333,7 +332,7 @@
    read on the theme's bubbles */
 .inbox-msg-sender {
 	color: color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 }
 .inbox-msg-subject {
@@ -360,13 +359,14 @@ a.inbox-mention:hover {
 	text-decoration: underline;
 }
 .inbox-msg-meta {
-	margin-top: 2px;
+	margin-top: 1px;
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 4px;
+	gap: 3px;
 	color: var(--vp-faint);
-	font-size: 8pt;
+	font-size: var(--vp-text-2xs);
+	line-height: var(--vp-leading-tight);
 }
 /* who sent it (Pigeon's sprite, WhatsApp's logo), as tall as the time */
 .inbox-sent-by {
@@ -380,7 +380,7 @@ a.inbox-mention:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 3px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 }
 
 .inbox-working .inbox-sent-by {
@@ -418,11 +418,11 @@ a.inbox-mention:hover {
 	background: color-mix(in srgb, var(--vp-violet) 6%, var(--vp-panel));
 }
 .pigeon-card-label {
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 .pigeon-card-about {
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	font-weight: 600;
 }
 .pigeon-card-text {
@@ -450,7 +450,7 @@ a.inbox-mention:hover {
 }
 .pigeon-card-time {
 	color: var(--vp-faint);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 
 /* "Allow…" on a 🔑 card: how much, and how */
@@ -467,7 +467,7 @@ a.inbox-mention:hover {
 .inbox-used {
 	align-self: flex-end;
 	color: var(--vp-faint);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 .inbox-used.is-wrong {
 	color: var(--vp-danger);
@@ -489,7 +489,7 @@ a.inbox-mention:hover {
 .inbox-used-how {
 	margin: 0;
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 
 /* ── The composer ──────────────────────────────────────────────────────── */
@@ -513,12 +513,12 @@ a.inbox-mention:hover {
 .inbox-composer .pv-icon-btn {
 	width: calc(13px * 1.6 + 20px);
 	height: calc(13px * 1.6 + 20px);
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 }
 .inbox-writing {
 	padding: 0 14px 6px;
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	background: var(--vp-panel);
 }
 
@@ -541,12 +541,12 @@ a.inbox-mention:hover {
 .inbox-pane-head h1 {
 	flex: 1;
 	margin: 0;
-	font-size: 1.25rem;
+	font-size: var(--vp-text-2xl);
 	letter-spacing: 0.04em;
 }
 .inbox-muted {
 	color: var(--vp-muted);
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .inbox-pane .vp-field + .vp-field {
 	margin-top: 12px;
@@ -579,14 +579,14 @@ a.inbox-mention:hover {
 .inbox-channel-note {
 	margin-top: 4px;
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .inbox-channel-note.is-bad {
 	color: var(--vp-danger);
 }
 .inbox-account-when {
 	color: var(--vp-faint);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .inbox-pairing {
 	display: flex;
@@ -606,8 +606,16 @@ a.inbox-mention:hover {
 .inbox-rule {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	padding: 12px;
+	gap: var(--vp-space-3);
+	padding: var(--vp-space-3);
+}
+/* the column's gap is the space between its fields */
+.inbox-contact > .vp-field,
+.inbox-rule > .vp-field {
+	margin-bottom: 0;
+}
+.inbox-contact > .vp-btn {
+	align-self: flex-start;
 }
 .inbox-contact-handles {
 	display: flex;
@@ -620,7 +628,7 @@ a.inbox-mention:hover {
 	gap: 10px;
 }
 .inbox-contact-facts-head {
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
@@ -630,7 +638,7 @@ a.inbox-mention:hover {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .inbox-contact-fact-actions {
 	margin-left: auto;
@@ -678,7 +686,7 @@ a.inbox-mention:hover {
 .inbox-rule-tried {
 	margin: 0 0 8px;
 	padding-left: 16px;
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 
 /* Narrow: the list and the open page take turns. */
@@ -711,7 +719,7 @@ a.inbox-mention:hover {
 	width: 100%;
 	height: 70vh;
 	border: 0;
-	background: #fff;
+	background: var(--vp-paper);
 }
 
 /* a chat row's real name, beside the @slug it's titled by */
@@ -782,7 +790,7 @@ a.inbox-mention:hover {
 	display: block;
 	max-width: min(360px, 100%);
 	max-height: 360px;
-	background: #000;
+	background: var(--vp-shadow-color);
 }
 .inbox-media-audio {
 	display: flex;
@@ -827,7 +835,7 @@ a.inbox-mention:hover {
 .inbox-media-audio span,
 .inbox-media-file-size {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .inbox-media-file {
 	display: flex;
@@ -849,7 +857,7 @@ a.inbox-mention:hover {
 	align-items: center;
 	gap: 8px;
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .inbox-media-thumb {
 	width: 48px;
@@ -884,13 +892,13 @@ a.inbox-mention:hover {
 	gap: 2px;
 	padding: 1px 6px;
 	border: 1px solid var(--vp-border);
-	background: var(--vp-surface, var(--vp-bg));
-	font-size: 10pt;
+	background: var(--vp-bg);
+	font-size: var(--vp-text-md);
 	cursor: default;
 }
 .inbox-reaction small {
 	color: var(--vp-muted);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 
 /* people's profile pictures: pixel art, kept crisp at any size */
@@ -918,7 +926,7 @@ a.inbox-mention:hover {
 	position: relative;
 	overflow: hidden;
 	margin: 4px 0;
-	background: #fff;
+	background: var(--vp-paper);
 }
 .inbox-email-view iframe {
 	display: block;
@@ -930,7 +938,7 @@ a.inbox-mention:hover {
 	position: absolute;
 	inset: auto 0 0 0;
 	height: 60px;
-	background: linear-gradient(transparent, #fff);
+	background: linear-gradient(transparent, var(--vp-paper));
 	pointer-events: none;
 }
 /* an email loading: the spinner in its place; the page laid out unseen
@@ -1089,7 +1097,7 @@ a.inbox-mention:hover {
 	border-top: 0;
 	color: var(--vp-accent);
 	font-family: var(--vp-font);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 1px;
 	text-transform: uppercase;
@@ -1111,7 +1119,7 @@ a.inbox-mention:hover {
 	gap: 4px;
 	color: var(--vp-faint);
 	font-family: var(--vp-font);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 	letter-spacing: 1px;
 	text-transform: uppercase;
 }
@@ -1124,7 +1132,7 @@ a.inbox-mention:hover {
 	padding: 6px 10px 6px 12px;
 	background: var(--vp-warning);
 	color: var(--vp-bg);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	text-transform: uppercase;
 }
 
@@ -1145,7 +1153,7 @@ a.inbox-mention:hover {
 .inbox-away-help {
 	margin: 0;
 	color: var(--vp-muted);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 }
 
 .inbox-away-reasons {
@@ -1222,7 +1230,7 @@ a.inbox-mention:hover {
 	align-self: stretch;
 	justify-content: space-between;
 	gap: 8px;
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
@@ -1232,7 +1240,7 @@ a.inbox-mention:hover {
 	letter-spacing: 0;
 }
 .inbox-person-way-text {
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 	white-space: pre-line;
 	display: -webkit-box;
 	-webkit-line-clamp: 3;
@@ -1291,7 +1299,7 @@ a.inbox-mention:hover {
 	padding: 4px;
 }
 .inbox-react-emoji {
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 }
 .inbox-react-other {
 	width: 72px;
@@ -1334,7 +1342,7 @@ button.inbox-quote:hover {
 }
 .inbox-quote-who {
 	color: color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 }
 .inbox-quote.is-mine .inbox-quote-who {
@@ -1342,7 +1350,7 @@ button.inbox-quote:hover {
 }
 .inbox-quote-text {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
@@ -1385,7 +1393,7 @@ button.inbox-quote:hover {
 	align-items: center;
 	gap: 5px;
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 /* Pigeon's cards on the message they're about, and the line for the rest */
 .inbox-msg-cards {
@@ -1416,7 +1424,7 @@ button.inbox-quote:hover {
 /* rail: a preview's icon (a photo, a voice message…) */
 .inbox-row-icon {
 	margin-right: 4px;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 
 /* settings: your instructions for Pigeon */
@@ -1478,7 +1486,7 @@ button.inbox-quote:hover {
 }
 .access-faint {
 	color: var(--vp-faint);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 }
 .access-bad {
 	color: var(--vp-danger);
@@ -1488,7 +1496,7 @@ button.inbox-quote:hover {
 	-webkit-line-clamp: 3;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .access-tags,
 .access-tools,
@@ -1514,13 +1522,13 @@ button.inbox-quote:hover {
 	padding-right: 0;
 }
 .access-line {
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .access-pending {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .access-picker-list {
 	display: flex;

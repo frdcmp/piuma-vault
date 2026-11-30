@@ -41,7 +41,7 @@
 }
 
 .vp-svc-result {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 0.3px;
 	overflow: hidden;
@@ -132,16 +132,16 @@
 	margin-top: 16px;
 }
 .vp-svc-note {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	margin-bottom: 16px;
 }
 .vp-svc-warn {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-danger);
 }
 .vp-svc-banner {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	color: var(--vp-danger);
 	border: 2px dashed var(--vp-danger);
@@ -206,7 +206,7 @@
 }
 
 .vp-mcp-target {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -224,7 +224,7 @@
 	border-top: 2px dashed var(--vp-border);
 }
 .vp-mcp-tool {
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	background: var(--vp-bg-soft);
 	border: 1px solid var(--vp-border);

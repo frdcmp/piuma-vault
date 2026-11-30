@@ -3,7 +3,7 @@
 .vp-about-lead {
 	max-width: 680px;
 	margin: 0 0 16px;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	line-height: 1.8;
 }
 
@@ -27,7 +27,7 @@
 	border: 2px solid var(--vp-border);
 	box-shadow: var(--vp-shadow);
 	color: var(--vp-accent);
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 }
 .vp-about-card-title {
 	margin: 0;
@@ -58,7 +58,7 @@
 /* Inline code chips */
 .vp-about-code {
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	background: var(--vp-bg-soft);
 	border: 1px solid var(--vp-border);
 	color: var(--vp-accent);
@@ -77,12 +77,12 @@
 }
 .vp-about-alert-icon {
 	color: var(--vp-info);
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 	line-height: 1.4;
 }
 .vp-about-alert-title {
 	margin: 0 0 4px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 800;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -90,7 +90,7 @@
 }
 .vp-about-alert-desc {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	line-height: 1.6;
 	color: var(--vp-muted);
 }
@@ -103,7 +103,7 @@
 	border: 2px solid var(--vp-border-soft);
 	color: var(--vp-success);
 	font-family: var(--vp-font);
-	font-size: 12.5px;
+	font-size: var(--vp-text-md);
 	line-height: 1.7;
 	white-space: pre;
 	overflow-x: auto;
@@ -111,7 +111,7 @@
 
 .vp-about-footer {
 	text-align: center;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	letter-spacing: 1px;
 	color: var(--vp-faint);
 }

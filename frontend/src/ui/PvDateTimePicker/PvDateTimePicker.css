@@ -65,7 +65,7 @@
 }
 
 .fdt-month {
-	font-size: 0.82rem;
+	font-size: var(--vp-text-md);
 	color: var(--vp-text);
 	letter-spacing: 0.03em;
 }
@@ -94,7 +94,7 @@
 
 .fdt-weekday {
 	text-align: center;
-	font-size: 0.62rem;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-muted);
 	padding: 2px 0;
 }
@@ -107,7 +107,7 @@
 	color: var(--vp-text);
 	cursor: pointer;
 	font: inherit;
-	font-size: 0.74rem;
+	font-size: var(--vp-text-sm);
 }
 
 .fdt-day:hover {
@@ -158,7 +158,7 @@
 	color: var(--vp-text);
 	cursor: pointer;
 	font: inherit;
-	font-size: 0.74rem;
+	font-size: var(--vp-text-sm);
 	padding: 4px 10px;
 }
 
@@ -189,7 +189,7 @@
 	color: var(--vp-info);
 	cursor: pointer;
 	font: inherit;
-	font-size: 0.74rem;
+	font-size: var(--vp-text-sm);
 	padding: 2px 4px;
 }
 

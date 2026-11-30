@@ -14,10 +14,10 @@
 }
 
 .pv-table thead th {
-	padding: 12px 16px;
+	padding: var(--vp-space-2) var(--vp-space-3);
 	background: var(--vp-bg-soft);
 	color: var(--vp-muted);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -27,8 +27,8 @@
 }
 
 .pv-table tbody td {
-	padding: 12px 16px;
-	font-size: 13px;
+	padding: var(--vp-space-2) var(--vp-space-3);
+	font-size: var(--vp-text-sm);
 	color: var(--vp-text);
 	border-bottom: 1px solid var(--vp-border-soft);
 	vertical-align: middle;
@@ -36,11 +36,11 @@
 
 /* Small size */
 .pv-table--sm thead th {
-	padding: 8px 10px;
+	padding: 5px var(--vp-space-2);
 }
 .pv-table--sm tbody td {
-	padding: 7px 10px;
-	font-size: 12px;
+	padding: 5px var(--vp-space-2);
+	font-size: var(--vp-text-xs);
 }
 
 .pv-table tbody tr:last-child td {
@@ -60,7 +60,7 @@
 	padding: 40px 16px;
 	text-align: center;
 	color: var(--vp-faint);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 }
 
 /* Expandable rows */
@@ -99,7 +99,7 @@
 	color: var(--vp-accent);
 }
 .pv-table-sort-mark {
-	font-size: 8px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-faint);
 }
 th[aria-sort] .pv-table-sort-mark {
@@ -117,6 +117,6 @@ th[aria-sort] .pv-table-sort-mark {
 }
 .pv-table-pager-info {
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 }

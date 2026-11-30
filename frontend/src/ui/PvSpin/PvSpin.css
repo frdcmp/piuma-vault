@@ -4,7 +4,7 @@
 	gap: 8px;
 	color: var(--vp-accent);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 .pv-spin--block {
 	display: flex;

@@ -22,7 +22,7 @@
 	background-size: 8px 8px;
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	line-height: 1.5;
 }
 
@@ -42,14 +42,14 @@
 }
 .chat-eyebrow {
 	color: var(--vp-muted);
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 	font-weight: 800;
 	letter-spacing: 1.2px;
 	text-transform: uppercase;
 }
 .chat-name {
 	color: var(--vp-accent);
-	font-size: 10.5pt;
+	font-size: var(--vp-text-md);
 	font-weight: 900;
 }
 /* Streaming status box — same square footprint as the PvIconButtons beside it. */
@@ -82,7 +82,7 @@
 		display: none;
 	}
 	.chat-name {
-		font-size: 11pt;
+		font-size: var(--vp-text-lg);
 	}
 }
 
@@ -134,12 +134,12 @@
 .chat-empty-title {
 	color: var(--vp-accent);
 	font-weight: 900;
-	font-size: 14pt;
+	font-size: var(--vp-text-xl);
 	text-shadow: 2px 2px 0 var(--vp-shadow-color);
 }
 .chat-empty-sub {
 	color: var(--vp-muted);
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 }
 
 .chat-user-row {
@@ -165,7 +165,7 @@
 }
 .chat-role {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	font-weight: 800;
 	letter-spacing: 1.2px;
 	text-transform: uppercase;
@@ -192,7 +192,7 @@
 	max-width: 100%;
 	min-width: 0;
 	padding: 3px 8px;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	border: 1px solid var(--vp-border-soft);
 	background: var(--vp-bg-soft);
 }
@@ -211,7 +211,7 @@
 	max-width: 100%;
 	padding: 3px 8px;
 	font-family: inherit;
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	color: inherit;
 	border: 1px solid var(--vp-border-soft);
 	background: var(--vp-bg-soft);
@@ -222,12 +222,12 @@
 }
 .chat-tools-caret {
 	flex: none;
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 }
 .chat-tools-summary-icon {
 	flex: none;
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 .chat-tools-summary-text {
 	overflow: hidden;
@@ -240,7 +240,7 @@
 }
 .chat-tool-icon {
 	flex: none;
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 .chat-tool-name {
 	font-weight: 800;
@@ -391,7 +391,7 @@
 	overflow-x: auto;
 	border-collapse: collapse;
 	margin: 0.75em 0;
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 	border: 1px solid var(--vp-border);
 }
 .chat-assistant-body thead {
@@ -445,7 +445,7 @@
 .chat-thinking-label {
 	color: var(--vp-muted);
 	font-weight: 800;
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	letter-spacing: 0.4px;
 }
 .chat-thinking-dots {
@@ -543,7 +543,7 @@
 	border: 1px solid var(--vp-border);
 	background: var(--vp-bg-soft);
 	color: var(--vp-text);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	line-height: 1;
 }
@@ -577,7 +577,7 @@ button.chat-context-tag-main {
 }
 .chat-context-tag-icon {
 	color: var(--vp-success);
-	font-size: 7pt;
+	font-size: var(--vp-text-2xs);
 }
 .chat-context-tag-label {
 	overflow: hidden;
@@ -600,7 +600,7 @@ button.chat-context-tag-main {
 	background: transparent;
 	color: var(--vp-muted);
 	font-family: inherit;
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	font-weight: 900;
 	line-height: 1;
 	cursor: pointer;
@@ -623,7 +623,7 @@ button.chat-context-tag-main {
 	min-height: 30px;
 	padding: 5px 6px;
 	font-family: inherit;
-	font-size: 10.5pt;
+	font-size: var(--vp-text-md);
 	line-height: 1.45;
 }
 /* Keep the placeholder on one line — a wrapped placeholder would make the empty
@@ -649,7 +649,7 @@ button.chat-context-tag-main {
 	color: var(--vp-on-accent);
 	font-family: inherit;
 	font-weight: 900;
-	font-size: 13pt;
+	font-size: var(--vp-text-xl);
 	line-height: 1;
 	cursor: pointer;
 }
@@ -669,7 +669,7 @@ button.chat-context-tag-main {
 /* STOP variant of the action button. */
 .chat-send.chat-stop {
 	background: var(--vp-danger);
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 }
 
 /* Pending image chips above the composer — thumbnail + filename + dimensions +
@@ -688,7 +688,7 @@ button.chat-context-tag-main {
 	border: 1px solid var(--vp-border);
 	background: var(--vp-bg-soft);
 	color: var(--vp-text);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	line-height: 1;
 }
@@ -719,7 +719,7 @@ button.chat-context-tag-main {
 .chat-image-tag-dim {
 	color: var(--vp-muted);
 	font-weight: 400;
-	font-size: 8pt;
+	font-size: var(--vp-text-xs);
 }
 .chat-image-tag-spin {
 	width: 12px;
@@ -801,7 +801,7 @@ button.chat-context-tag-main {
 	padding: 7px 12px;
 	cursor: pointer;
 	font-family: inherit;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	transition: background 0.08s steps(2, end);
 }
 .slash-item + .slash-item {
@@ -833,7 +833,7 @@ button.chat-context-tag-main {
 }
 .slash-item-desc {
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 /* Sessions / models picker rows — keyboard + mouse navigable. Pixel-styled to
@@ -850,7 +850,7 @@ button.chat-context-tag-main {
 	border-radius: var(--vp-radius);
 	cursor: pointer;
 	font-family: inherit;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	transition: background 0.08s steps(2, end);
 }
 .picker-item.ellipsis {
@@ -868,7 +868,7 @@ button.chat-context-tag-main {
 }
 .picker-item-meta {
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 /* Marks the model actually in use (the conversation's override, or the default
    when none is set). Fixed-width so model names stay aligned with/without it. */
@@ -876,7 +876,7 @@ button.chat-context-tag-main {
 	display: inline-block;
 	width: 14px;
 	color: var(--vp-success);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 }
 .picker-item.is-current {
 	font-weight: 700;
@@ -958,7 +958,7 @@ button.chat-context-tag-main {
 }
 .picker-title {
 	flex: 1;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 1px;
 	text-transform: uppercase;
@@ -976,7 +976,7 @@ button.chat-context-tag-main {
 .picker-empty {
 	padding: 10px;
 	color: var(--vp-faint);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 /* Mid-turn user injection, rendered inline within the assistant reply at the
@@ -992,7 +992,7 @@ button.chat-context-tag-main {
 }
 .chat-inject-label {
 	flex: none;
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 800;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -1034,7 +1034,7 @@ button.chat-context-tag-main {
 }
 .chat-loading-label {
 	color: var(--vp-muted);
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	letter-spacing: 0.4px;
 }
 
@@ -1079,7 +1079,7 @@ button.chat-context-tag-main {
 }
 .picker-loading-label {
 	color: var(--vp-muted);
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	letter-spacing: 0.4px;
 }
 .picker-list > * {
@@ -1119,7 +1119,7 @@ button.chat-context-tag-main {
 .chatx-msg-model {
 	margin-left: 4px;
 	color: var(--vp-muted);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 	letter-spacing: 0.3px;
 	white-space: nowrap;
 }
@@ -1139,7 +1139,7 @@ button.chat-context-tag-main {
 	align-items: center;
 	gap: 4px;
 	color: var(--vp-muted);
-	font-size: 8.5pt;
+	font-size: var(--vp-text-xs);
 }
 .chatx-branch-count {
 	min-width: 26px;
@@ -1179,7 +1179,7 @@ button.chat-context-tag-main {
 	gap: 6px;
 	margin-left: 6px;
 	color: var(--vp-muted);
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 
 /* Document chips (PDF / sheet / Word / text) share the image-chip shell but
@@ -1192,7 +1192,7 @@ button.chat-context-tag-main {
 	width: 28px;
 	height: 28px;
 	border: 1px solid var(--vp-border);
-	font-size: 13pt;
+	font-size: var(--vp-text-xl);
 	line-height: 1;
 	flex: 0 0 auto;
 }

@@ -11,6 +11,9 @@ import { PvButton, PvField, PvInput, PvModal, pvMessage } from "@/ui";
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>` in features: use the component below. (Exceptions: inputs inside a third-party editor's DOM, and the hidden `<input type="file">` inside `PvUpload`.)
 - No antd. Icons from `@ant-design/icons` are fine.
 - Colours, fonts, radii and shadows only through the `--vp-*` tokens (`src/theme/tokens.json`). `bun run theme:lint` fails on any literal colour outside `src/theme/`.
+- Text sizes only from the scale: `--vp-text-2xs` 10 · `xs` 11 · `sm` 12 · `md` 13 (the body's) · `lg` 15 (reading: a note, a chat answer) · `xl` 18 · `2xl` 22 · `3xl` 28. Relative sizes (`em`) inside content are fine; `theme:lint` fails on a literal `px`/`pt`/`rem` under 30px.
+- Space from `--vp-space-1` … `6` (4 · 8 · 12 · 16 · 24 · 32): 4 inside a control, 8 between controls, 12 inside a panel and between fields, 16 between panels.
+- Every control is one of three heights, `--vp-control-sm` 24 · `md` 28 · `lg` 34: a button, an input, a select, a segmented row and an icon button of the same `size` line up on one row.
 - A component's CSS lives next to it and uses only tokens. Shared looks (`.vp-input`, `.vp-panel`, `.vp-btn` …) live in `src/theme/vault-pixel.css`.
 - Missing a primitive? Add it here (folder + `index.js` + barrel line + a row below), don't inline one in a page.
 

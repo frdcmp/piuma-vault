@@ -29,14 +29,14 @@
 .coming-soon-title {
 	color: var(--vp-accent);
 	font-weight: 700;
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 	letter-spacing: 0.5px;
 	text-shadow: 2px 2px 0 var(--vp-shadow-color);
 }
 
 .coming-soon-quip {
 	color: var(--vp-text);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 20px;
 	text-align: center;
 }
@@ -48,7 +48,7 @@
 
 .coming-soon-sub {
 	color: var(--vp-muted);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	text-align: center;
 }
 

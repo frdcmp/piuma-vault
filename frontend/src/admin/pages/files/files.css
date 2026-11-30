@@ -19,7 +19,7 @@
 }
 .vp-files-stat-label {
 	display: block;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -27,7 +27,7 @@
 }
 .vp-files-stat-value {
 	margin-top: 4px;
-	font-size: 18px;
+	font-size: var(--vp-text-xl);
 	font-weight: 800;
 	letter-spacing: 0.5px;
 	color: var(--vp-text);
@@ -37,7 +37,7 @@
 	display: inline-flex;
 }
 .vp-files-stat-glyph {
-	font-size: 24px;
+	font-size: var(--vp-text-2xl);
 	color: var(--vp-info);
 }
 .vp-files-stat-glyph--green {
@@ -54,7 +54,7 @@
 }
 .vp-files-upload-text {
 	color: var(--vp-text);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 }
 .vp-files-upload-hint {
 	color: var(--vp-muted);
@@ -78,7 +78,7 @@
 	border: none;
 	padding: 2px 4px;
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -159,7 +159,7 @@ button.vp-files-item-main {
 	gap: 6px;
 }
 .vp-files-avatar {
-	font-size: 22px;
+	font-size: var(--vp-text-2xl);
 	color: var(--vp-info);
 }
 .vp-files-avatar--folder {
@@ -174,7 +174,7 @@ button.vp-files-item-main {
 	color: var(--vp-text);
 }
 .vp-files-meta {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	word-break: break-all;
 }
@@ -193,5 +193,5 @@ button.vp-files-item-main {
 .vp-files-shareexpiry {
 	display: block;
 	margin-top: 8px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }

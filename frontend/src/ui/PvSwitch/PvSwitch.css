@@ -7,7 +7,7 @@
 	border: 0;
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	cursor: pointer;
 }
 .pv-switch:disabled {

@@ -10,7 +10,7 @@
 
 .vp-trash-folder {
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 

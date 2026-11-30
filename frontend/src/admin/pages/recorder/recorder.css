@@ -59,7 +59,7 @@
 
 .recorder-hole-label {
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 800;
 	letter-spacing: 2px;
 	text-transform: uppercase;
@@ -149,7 +149,7 @@
 	gap: 3px;
 	overflow: hidden;
 	font-family: var(--vp-font);
-	font-size: 12.5px;
+	font-size: var(--vp-text-md);
 	line-height: 1.5;
 	/* Past lines: plain grey mono. The latest line gets accent color below. */
 	color: var(--vp-muted);
@@ -183,7 +183,7 @@
 }
 
 .recorder-term-speaker {
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 800;
 	letter-spacing: 1px;
 	margin-right: 4px;
@@ -225,7 +225,7 @@
 	transform: translateX(-50%);
 	z-index: 1;
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 800;
 	letter-spacing: 2px;
 	text-transform: uppercase;
@@ -300,7 +300,7 @@
 .recorder-loader-label {
 	margin: 0;
 	font-family: var(--vp-font);
-	font-size: 12.5px;
+	font-size: var(--vp-text-md);
 	letter-spacing: 1px;
 	color: var(--vp-muted);
 	text-align: center;
@@ -313,7 +313,7 @@
 }
 .recorder-poststop-text {
 	margin: 0;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-text);
 }
 .recorder-poststop-actions {
@@ -323,7 +323,7 @@
 }
 .recorder-poststop-hint {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	line-height: 1.5;
 	color: var(--vp-muted);
 }
@@ -360,7 +360,7 @@
 	cursor: default;
 }
 .recorder-poststop-target-title {
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	white-space: nowrap;
 	overflow: hidden;
@@ -368,7 +368,7 @@
 }
 .recorder-poststop-target-meta {
 	flex-shrink: 0;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 }
 
@@ -409,14 +409,14 @@
 }
 
 .recorder-usage-name {
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	color: var(--vp-text);
 	text-transform: capitalize;
 }
 
 .recorder-usage-val {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 
@@ -467,7 +467,7 @@
 	align-items: center;
 	gap: 10px;
 	flex-wrap: wrap;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	color: var(--vp-text);
 }
@@ -485,13 +485,13 @@
 	flex-wrap: wrap;
 	gap: 16px;
 	margin-top: 6px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 }
 
 .recorder-item-preview {
 	margin: 8px 0 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	line-height: 1.6;
 	display: -webkit-box;
@@ -503,7 +503,7 @@
 
 .recorder-item-error {
 	margin: 8px 0 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-danger);
 }
 
@@ -529,7 +529,7 @@
 /* ---- Detail page: summary + transcript -------------------------------------- */
 .recorder-detail-summary {
 	margin: 0;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.7;
 	color: var(--vp-text);
 	white-space: pre-wrap;
@@ -547,21 +547,21 @@
 	display: flex;
 	gap: 10px;
 	align-items: baseline;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.6;
 }
 
 .recorder-seg-time {
 	flex-shrink: 0;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	min-width: 42px;
 }
 
 .recorder-seg-speaker {
 	flex-shrink: 0;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	color: var(--vp-info);
 	text-transform: uppercase;

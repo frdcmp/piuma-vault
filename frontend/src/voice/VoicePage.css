@@ -99,7 +99,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 2px;
 	text-transform: uppercase;
@@ -147,7 +147,7 @@
 
 .voice-line--user {
 	color: var(--vp-muted);
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 }
 
 .voice-line--user::before {
@@ -157,7 +157,7 @@
 
 .voice-line--piuma {
 	color: var(--vp-text);
-	font-size: 17px;
+	font-size: var(--vp-text-xl);
 }
 
 .voice-who {
@@ -168,7 +168,7 @@
 
 .voice-line--error {
 	color: var(--vp-danger);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 }
 
 .voice-tools {
@@ -183,7 +183,7 @@
 	padding: 3px 8px;
 	border: 1px solid var(--vp-border);
 	background: var(--vp-bg-soft);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 }
 
@@ -203,13 +203,13 @@
 /* The start button is the page's call to action — a size up from the kit's md. */
 .vp-btn.voice-start {
 	padding: 12px 24px;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	letter-spacing: 1.5px;
 }
 
 .voice-hint {
 	margin: 0;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-faint);
 	letter-spacing: 0.5px;
 }

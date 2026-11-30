@@ -100,5 +100,5 @@ button.chat-dock-fab {
 	z-index: 900;
 	width: 46px;
 	height: 46px;
-	font-size: 22px;
+	font-size: var(--vp-text-2xl);
 }

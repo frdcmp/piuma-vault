@@ -9,9 +9,14 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 }
 
+/* The app's type: everything inherits it, so a bare element is never the
+   browser's 16px. Sizes only from the scale (--vp-text-2xs … --vp-text-3xl). */
 body {
 	background: var(--vp-bg);
 	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	line-height: var(--vp-leading);
 }
 
 #root {

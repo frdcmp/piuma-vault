@@ -21,7 +21,7 @@
 
 .vp-docs-badge {
 	font-family: var(--vp-font);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	letter-spacing: 2px;
 	text-transform: uppercase;
@@ -56,21 +56,21 @@
 
 .vp-docs-hero-title {
 	font-family: var(--vp-font);
-	font-size: 28px;
+	font-size: var(--vp-text-3xl);
 	font-weight: 800;
 	margin: 0 0 6px;
 	color: var(--vp-text);
 }
 
 .vp-docs-hero-tagline {
-	font-size: 15px;
+	font-size: var(--vp-text-lg);
 	font-weight: 600;
 	color: var(--vp-accent);
 	margin: 0 0 10px;
 }
 
 .vp-docs-hero-desc {
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-muted);
 	max-width: 600px;
 	margin: 0 auto 18px;
@@ -86,7 +86,7 @@
 
 .vp-docs-hero-badge {
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 600;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -134,7 +134,7 @@
 /* ---- Markdown article body ------------------------------------------------ */
 .vp-docs-body {
 	line-height: 1.65;
-	font-size: 15px;
+	font-size: var(--vp-text-lg);
 	color: var(--vp-text);
 	overflow-wrap: anywhere;
 }
@@ -152,7 +152,7 @@
 }
 
 .vp-docs-body h2 {
-	font-size: 19px;
+	font-size: var(--vp-text-xl);
 	font-weight: 800;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -163,13 +163,13 @@
 }
 
 .vp-docs-body h3 {
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 	margin: 24px 0 10px;
 	color: var(--vp-text);
 }
 
 .vp-docs-body h4 {
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	margin: 18px 0 8px;
 	color: var(--vp-muted);
 	text-transform: uppercase;
@@ -237,7 +237,7 @@
 	color: inherit;
 	padding: 0;
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.55;
 }
 
@@ -272,7 +272,7 @@
 	border-collapse: collapse;
 	width: 100%;
 	margin: 16px 0;
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 }
 
 .vp-docs-body th,

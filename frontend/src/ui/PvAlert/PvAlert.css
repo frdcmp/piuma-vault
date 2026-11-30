@@ -9,7 +9,7 @@
 	box-shadow: var(--vp-shadow);
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	line-height: 1.6;
 }
 .pv-alert--success {
@@ -31,7 +31,7 @@
 	height: 18px;
 	background: var(--pv-alert-tone);
 	color: var(--vp-on-accent);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 800;
 }
 
@@ -44,7 +44,7 @@
 	color: var(--pv-alert-tone);
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 }
 
 .pv-alert-close {
@@ -52,7 +52,7 @@
 	border: 0;
 	padding: 0 2px;
 	color: var(--vp-muted);
-	font-size: 16px;
+	font-size: var(--vp-text-lg);
 	line-height: 1;
 	cursor: pointer;
 }

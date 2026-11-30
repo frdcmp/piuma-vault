@@ -5,7 +5,7 @@
 	z-index: 900;
 	color: var(--vp-text);
 	font-family: var(--vp-font);
-	font-size: 10.5pt;
+	font-size: var(--vp-text-md);
 	line-height: 1.5;
 }
 
@@ -44,14 +44,14 @@
 
 .fchat-grip {
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .fchat-bar-title {
 	flex: 1;
 	min-width: 0;
 	color: var(--vp-success);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 1px;
 	text-transform: uppercase;
@@ -69,7 +69,7 @@
 .fchat-status {
 	margin: auto;
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .fchat-pill {

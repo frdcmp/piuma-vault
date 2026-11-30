@@ -21,7 +21,7 @@
 	border: 2px solid var(--vp-accent);
 	color: var(--vp-accent);
 	text-decoration: none;
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	font-weight: 700;
 	box-shadow: 3px 3px 0 0 var(--vp-shadow-color);
 	transition: transform 0.05s ease;
@@ -92,18 +92,18 @@
 }
 .user-menu-name {
 	color: var(--vp-accent);
-	font-size: 11pt;
+	font-size: var(--vp-text-lg);
 	font-weight: 700;
 }
 .user-menu-email {
 	color: var(--vp-muted);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	word-break: break-all;
 	margin-top: 2px;
 }
 .user-menu-role {
 	color: var(--vp-text);
-	font-size: 9pt;
+	font-size: var(--vp-text-sm);
 	margin-top: 4px;
 }
 .user-menu-role-label {
@@ -125,7 +125,7 @@
 	padding: 6px 4px;
 	color: var(--vp-text);
 	font-family: inherit;
-	font-size: 10pt;
+	font-size: var(--vp-text-md);
 	text-decoration: none;
 	cursor: pointer;
 }

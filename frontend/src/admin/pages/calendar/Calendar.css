@@ -38,14 +38,14 @@
 
 .cal-title h1 {
 	margin: 0;
-	font-size: 1.25rem;
+	font-size: var(--vp-text-2xl);
 	letter-spacing: 0.04em;
 	color: var(--vp-text);
 }
 
 .cal-glyph {
 	color: var(--vp-accent);
-	font-size: 1.4rem;
+	font-size: var(--vp-text-2xl);
 }
 
 .cal-nav {
@@ -69,7 +69,7 @@
 
 .cal-weekday {
 	padding: 6px 8px;
-	font-size: 0.7rem;
+	font-size: var(--vp-text-xs);
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: var(--vp-muted);
@@ -100,7 +100,7 @@
 	z-index: 2;
 	margin: 0;
 	padding: 6px 10px;
-	font-size: 0.82rem;
+	font-size: var(--vp-text-md);
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	color: var(--vp-accent);
@@ -168,7 +168,7 @@
 	margin: 5px 0 0 6px;
 	padding: 0 4px;
 	font: inherit;
-	font-size: 0.72rem;
+	font-size: var(--vp-text-sm);
 	line-height: 16px;
 	color: var(--vp-muted);
 	cursor: pointer;
@@ -200,7 +200,7 @@
 	background: none;
 	color: var(--vp-text);
 	font: inherit;
-	font-size: 0.68rem;
+	font-size: var(--vp-text-xs);
 	line-height: 1;
 	text-align: left;
 	white-space: nowrap;
@@ -242,7 +242,7 @@
 .cal-chip-time {
 	flex: 0 0 auto;
 	color: var(--vp-muted);
-	font-size: 0.62rem;
+	font-size: var(--vp-text-2xs);
 }
 
 .cal-chip-label {
@@ -386,7 +386,7 @@
 
 .cal-error {
 	color: var(--vp-danger);
-	font-size: 0.78rem;
+	font-size: var(--vp-text-md);
 	margin: 0;
 }
 

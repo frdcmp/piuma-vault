@@ -10,6 +10,8 @@
 	border-radius: 6px;
 	padding: 12px 16px;
 	min-height: 200px;
+	/* a note is read and written: the reading size, not the controls' */
+	font-size: var(--vp-text-lg);
 }
 
 .pv-milkdown-wrapper .milkdown .editor {
@@ -107,7 +109,7 @@
 	color: inherit;
 	padding: 0;
 	font-family: var(--vp-font);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.55;
 	white-space: pre;
 }
@@ -235,7 +237,7 @@
 	background: var(--vp-bg-soft);
 	font-weight: 600;
 	color: var(--vp-accent);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	text-transform: uppercase;
 	letter-spacing: 0.4px;
 }
@@ -291,7 +293,7 @@
 	background: transparent;
 	border: none;
 	color: var(--vp-muted);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	cursor: pointer;
 }
 .pv-cell-copy-btn:hover {
@@ -322,7 +324,7 @@
 	z-index: 2;
 	padding: 2px 10px;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	text-transform: uppercase;
 	letter-spacing: 1px;
 	color: var(--vp-muted);
@@ -349,7 +351,7 @@
 }
 .pv-mermaid-error {
 	color: var(--vp-accent);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	white-space: pre-wrap;
 	font-family: var(--vp-font);
 }

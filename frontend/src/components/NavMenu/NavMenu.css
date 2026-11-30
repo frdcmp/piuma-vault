@@ -20,7 +20,7 @@
 	white-space: nowrap;
 	padding: 6px 12px;
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	color: var(--vp-muted);
@@ -47,7 +47,7 @@
 }
 
 .nav-menu-link-icon {
-	font-size: 14px;
+	font-size: var(--vp-text-md);
 	display: inline-flex;
 }
 
@@ -74,20 +74,20 @@
 		padding: 6px 9px;
 	}
 	.nav-menu-link-icon {
-		font-size: 16px;
+		font-size: var(--vp-text-lg);
 	}
 }
 
 @media (max-width: 640px) {
 	.nav-menu-link {
 		padding: 5px 8px;
-		font-size: 11px;
+		font-size: var(--vp-text-xs);
 		letter-spacing: 0.3px;
 	}
 	.nav-menu-link-label {
 		display: none;
 	}
 	.nav-menu-link-icon {
-		font-size: 16px;
+		font-size: var(--vp-text-lg);
 	}
 }

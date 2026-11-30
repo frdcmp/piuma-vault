@@ -48,7 +48,7 @@
 }
 .vp-sprite-badge {
 	font-family: var(--vp-font);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	text-transform: uppercase;
 	letter-spacing: 1px;
 	padding: 1px 6px;
@@ -99,7 +99,7 @@
 .vp-gen-meta,
 .vp-gen-prompt {
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	margin: 0;
 }
@@ -136,7 +136,7 @@
 }
 .vp-gen-round-label {
 	font-family: var(--vp-font);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	text-transform: uppercase;
 	letter-spacing: 1px;
 	color: var(--vp-muted);
@@ -240,12 +240,12 @@
 	align-items: center;
 	gap: 6px;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 }
 .vp-hint {
 	font-family: var(--vp-font);
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	color: var(--vp-muted);
 	margin: 8px 0 0;
 	text-align: center;
@@ -260,7 +260,7 @@
 .vp-sprite-editor .vp-h4 {
 	margin: 0 0 10px;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 800;
 	text-transform: uppercase;
 	letter-spacing: 1px;
@@ -328,7 +328,7 @@
 	align-items: center;
 	gap: 8px;
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	letter-spacing: 1px;
 	text-transform: uppercase;
 	color: var(--vp-muted);
@@ -394,7 +394,7 @@
 	background: var(--vp-bg);
 }
 .vp-theme-card-text {
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 .vp-theme-swatches {
 	display: flex;
@@ -424,7 +424,7 @@
 	background: var(--vp-violet);
 }
 .vp-theme-card-foot {
-	font-size: 10px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;

@@ -16,7 +16,7 @@
 }
 .vp-test-loading-text {
 	margin: 16px 0 0;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 /* ---- Descriptions list ----------------------------------------------------- */
@@ -35,7 +35,7 @@
 	background: var(--vp-bg-soft);
 	border-right: 2px solid var(--vp-border);
 	padding: 10px 12px;
-	font-size: 11px;
+	font-size: var(--vp-text-xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -44,7 +44,7 @@
 .vp-test-desc-row dd {
 	margin: 0;
 	padding: 10px 12px;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	color: var(--vp-text);
 	display: flex;
 	align-items: center;
@@ -61,7 +61,7 @@
 
 .vp-test-code {
 	font-family: var(--vp-font);
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-info);
 	background: var(--vp-bg-soft);
 	border: 1px solid var(--vp-border);
@@ -97,7 +97,7 @@
 .vp-test-info-text {
 	max-width: 600px;
 	margin: 0 auto;
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.8;
 	color: var(--vp-muted);
 }

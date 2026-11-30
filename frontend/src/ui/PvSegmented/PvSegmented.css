@@ -6,15 +6,19 @@
 	box-shadow: var(--vp-shadow);
 }
 .pv-segmented-item {
-	padding: 6px 12px;
+	box-sizing: border-box;
+	/* the row's border is the control's: the item is the height less it */
+	min-height: calc(var(--vp-control-md) - 4px);
+	padding: 0 10px;
 	background: transparent;
 	border: 0;
 	border-right: 2px solid var(--vp-border-soft);
 	color: var(--vp-muted);
 	font-family: var(--vp-font);
-	font-size: 11px;
+	font-size: var(--vp-text-2xs);
 	font-weight: 700;
 	letter-spacing: 0.5px;
+	line-height: var(--vp-leading-tight);
 	text-transform: uppercase;
 	cursor: pointer;
 	white-space: nowrap;
@@ -44,6 +48,6 @@
 }
 
 .pv-segmented--sm .pv-segmented-item {
-	padding: 3px 8px;
-	font-size: 10px;
+	min-height: calc(var(--vp-control-sm) - 4px);
+	padding: 0 var(--vp-space-2);
 }

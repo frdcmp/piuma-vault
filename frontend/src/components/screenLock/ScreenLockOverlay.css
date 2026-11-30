@@ -36,7 +36,7 @@
 .vp-lock-title {
 	margin: 0;
 	font-family: var(--vp-font-display);
-	font-size: 18px;
+	font-size: var(--vp-text-xl);
 	line-height: 1.5;
 	font-weight: 400;
 	letter-spacing: 1px;

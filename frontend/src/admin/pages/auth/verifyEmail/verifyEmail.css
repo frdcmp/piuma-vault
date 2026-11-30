@@ -27,7 +27,7 @@
 
 .vp-auth-footnote {
 	margin-top: 18px;
-	font-size: 12px;
+	font-size: var(--vp-text-sm);
 }
 
 .vp-auth-actions {

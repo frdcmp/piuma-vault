@@ -12,7 +12,7 @@
 
 .alerts-chip {
 	font: inherit;
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	padding: 3px 10px;
 	border: 1px solid var(--vp-border-soft);
 	border-radius: 4px;
@@ -59,6 +59,6 @@
 
 .alerts-empty {
 	margin: 0;
-	font-size: 0.78rem;
+	font-size: var(--vp-text-md);
 	opacity: 0.55;
 }

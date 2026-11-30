@@ -37,7 +37,7 @@
 .vp-pixloader-text {
 	margin: 0;
 	font-family: var(--vp-font-display);
-	font-size: 13px;
+	font-size: var(--vp-text-md);
 	line-height: 1.6;
 	letter-spacing: 2px;
 	text-transform: uppercase;

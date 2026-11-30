@@ -32,7 +32,7 @@
 }
 .pigeon-tell-how {
 	color: var(--vp-muted);
-	font-size: 9.5pt;
+	font-size: var(--vp-text-md);
 }
 .pigeon-tell-add {
 	display: flex;

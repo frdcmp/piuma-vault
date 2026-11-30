@@ -30,13 +30,13 @@
 
 .tasks-title h1 {
 	margin: 0;
-	font-size: 1.25rem;
+	font-size: var(--vp-text-2xl);
 	letter-spacing: 0.04em;
 }
 
 .tasks-glyph {
 	color: var(--vp-success);
-	font-size: 1.4rem;
+	font-size: var(--vp-text-2xl);
 }
 
 .tasks-actions {
@@ -83,7 +83,7 @@
 	border-radius: 4px;
 	color: var(--vp-text);
 	font: inherit;
-	font-size: 0.78rem;
+	font-size: var(--vp-text-md);
 }
 
 .tag-search::placeholder {
@@ -116,7 +116,7 @@
 	background: none;
 	color: var(--vp-text);
 	font: inherit;
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	cursor: pointer;
 }
 
@@ -145,7 +145,7 @@
 
 .tag-nav-count {
 	color: var(--vp-muted);
-	font-size: 0.7rem;
+	font-size: var(--vp-text-xs);
 }
 
 .tag-nav-btn.is-active .tag-nav-count {
@@ -174,7 +174,7 @@
 
 .tasks-panel-title {
 	margin: 0 0 8px;
-	font-size: 0.8rem;
+	font-size: var(--vp-text-md);
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: var(--vp-muted);
@@ -235,7 +235,7 @@
 	background: none;
 	border: none;
 	color: var(--task-tint, var(--vp-success));
-	font-size: 1rem;
+	font-size: var(--vp-text-lg);
 	cursor: pointer;
 	padding: 0;
 	line-height: 1;
@@ -247,7 +247,7 @@
 	background: none;
 	border: none;
 	color: var(--vp-muted);
-	font-size: 0.9rem;
+	font-size: var(--vp-text-lg);
 	line-height: 1;
 	padding: 0 2px;
 	cursor: grab;
@@ -307,7 +307,7 @@
 
 .task-title {
 	color: var(--vp-text);
-	font-size: 0.85rem;
+	font-size: var(--vp-text-md);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -324,7 +324,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
-	font-size: 0.68rem;
+	font-size: var(--vp-text-xs);
 	color: var(--vp-muted);
 	align-items: center;
 }
@@ -348,7 +348,7 @@
 }
 .tasks-group-title {
 	margin: 0 0 6px;
-	font-size: 0.72rem;
+	font-size: var(--vp-text-sm);
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
@@ -369,7 +369,7 @@
 /* Bell shown when a task has one or more alerts configured. */
 .task-alert {
 	color: var(--vp-accent);
-	font-size: 0.72rem;
+	font-size: var(--vp-text-sm);
 }
 
 /* Bucket badge — sits to the left of the title (before .task-main). Takes the
@@ -380,7 +380,7 @@
 	padding: 1px 7px;
 	border: 1px solid currentColor;
 	border-radius: 999px;
-	font-size: 0.62rem;
+	font-size: var(--vp-text-2xs);
 	text-transform: uppercase;
 	letter-spacing: 0.03em;
 	white-space: nowrap;
@@ -389,7 +389,7 @@
 
 .task-rrule {
 	color: var(--vp-info);
-	font-size: 0.64rem;
+	font-size: var(--vp-text-2xs);
 }
 
 /* Tags — pushed to the right edge of the row (after the flex:1 title). */
@@ -410,7 +410,7 @@
 	border: none;
 	padding: 0;
 	font: inherit;
-	font-size: 0.68rem;
+	font-size: var(--vp-text-xs);
 	color: var(--task-tint, var(--vp-success));
 	cursor: pointer;
 }
@@ -421,7 +421,7 @@
 
 .tasks-empty {
 	color: var(--vp-muted);
-	font-size: 0.78rem;
+	font-size: var(--vp-text-md);
 	padding: 8px;
 	font-style: italic;
 }
@@ -433,7 +433,7 @@
 .tasks-done summary {
 	cursor: pointer;
 	color: var(--vp-muted);
-	font-size: 0.74rem;
+	font-size: var(--vp-text-sm);
 	margin-bottom: 6px;
 }
 
@@ -471,7 +471,7 @@
 }
 
 .tasks-hint {
-	font-size: 0.72rem;
+	font-size: var(--vp-text-sm);
 	color: var(--vp-muted);
 	margin: 0;
 }
@@ -482,7 +482,7 @@
 
 .tasks-error {
 	color: var(--vp-danger);
-	font-size: 0.78rem;
+	font-size: var(--vp-text-md);
 	margin: 0;
 }
 
@@ -502,7 +502,7 @@
 	border-bottom: 1px solid transparent;
 	padding: 2px 0;
 	font: inherit;
-	font-size: 1.15rem;
+	font-size: var(--vp-text-xl);
 	font-weight: 600;
 	color: var(--vp-text);
 	cursor: text;
@@ -518,7 +518,7 @@
 	padding: 2px 8px;
 	margin: 0 -10px; /* cancel 8px pad + 2px border so the title text stays put */
 	width: auto;
-	font-size: 1.15rem;
+	font-size: var(--vp-text-xl);
 	font-weight: 600;
 }
 
@@ -539,7 +539,7 @@
 	align-items: start;
 }
 .task-view-label {
-	font-size: 0.72rem;
+	font-size: var(--vp-text-sm);
 	letter-spacing: 0.4px;
 	text-transform: uppercase;
 	color: var(--vp-muted);
@@ -557,7 +557,7 @@
 	padding: 4px 8px;
 	width: 100%;
 	font: inherit;
-	font-size: 0.9rem;
+	font-size: var(--vp-text-lg);
 	color: var(--vp-text);
 	cursor: pointer;
 }
@@ -621,7 +621,7 @@
 	background: var(--vp-bg-soft);
 }
 .task-view-md {
-	font-size: 0.9rem;
+	font-size: var(--vp-text-lg);
 	line-height: 1.5;
 }
 .task-view-md > :first-child {
@@ -642,10 +642,10 @@
 .vp-select.task-view-select {
 	min-height: 30px;
 	padding: 4px 8px;
-	font-size: 0.9rem;
+	font-size: var(--vp-text-lg);
 }
 .task-view .vp-textarea.tasks-textarea-auto {
 	padding: 8px;
 	min-height: 48px;
-	font-size: 0.9rem;
+	font-size: var(--vp-text-lg);
 }
