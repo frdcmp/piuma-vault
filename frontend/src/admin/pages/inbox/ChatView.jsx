@@ -938,6 +938,13 @@ export default function ChatView({ id, person }) {
 					className="inbox-composer-text"
 					value={text}
 					onChange={(e) => setText(e.target.value)}
+					// a pasted screenshot or file joins the ones picked; text pastes as text
+					onPaste={(e) => {
+						const files = [...e.clipboardData.files];
+						if (!files.length) return;
+						e.preventDefault();
+						onFiles(files);
+					}}
 					onKeyDown={(e) => {
 						if (e.key === "Enter" && !e.shiftKey) {
 							e.preventDefault();
