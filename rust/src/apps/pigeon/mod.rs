@@ -8,7 +8,8 @@
 //!   - Pigeon (no chat of its own): `triage` (Jev's questions) then `agent` (the responder writes
 //!     the reply, the intaker tasks, events and questions), under the user's `policy` (off / ask /
 //!     auto) and safeguards (`actions`), paced like a person on chats (`pace`); what it leaves for
-//!     the user is `cards`, on the phone by `alerts`
+//!     the user is `cards`, on the phone by `alerts` (a message with a sign-in code has "Copy
+//!     code" there: `code`)
 //!   - what Pigeon may tell the people who write: the catalogue of tools and levels (`offer`), who
 //!     holds which permission, alone or through the user's groups (`access`), what Pigeon knows
 //!     right now (`facts`: the user's place), and the telling itself (`tell`: Jev says
@@ -37,6 +38,7 @@ pub mod alerts;
 pub mod avatars;
 pub mod away;
 pub mod cards;
+pub mod code;
 pub mod composing;
 pub mod config;
 pub mod confirm;

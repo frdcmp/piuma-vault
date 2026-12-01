@@ -24,7 +24,7 @@ use uuid::Uuid;
 
 use crate::apps::notifications::{notify, Channels, NewNotification};
 use crate::apps::pigeon::state::{AppState, State};
-use crate::apps::pigeon::{actions, agent, alerts, conversations, events, rules, slugs, tell};
+use crate::apps::pigeon::{actions, agent, alerts, code, conversations, events, rules, slugs, tell};
 
 /// The agent's tool to ask the user.
 pub const ASK_TOOL: &str = "pigeon_ask_user";
@@ -437,8 +437,9 @@ pub async fn news(st: &State, user: &str, conversation: Option<Uuid>, text: &str
 }
 
 /// A message from someone came in: on the phone by their alert switch (all rings; smart and
-/// quiet arrive silently; off: nothing), with Reply and Mark as read. In a group, who wrote it
-/// heads the text; one that tags the user rings as a person's message does, not as the group's.
+/// quiet arrive silently; off: nothing), with Reply and Mark as read, and Copy code when it
+/// carries one (`code`). In a group, who wrote it heads the text; one that tags the user rings
+/// as a person's message does, not as the group's.
 pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()> {
     let row: Option<(Uuid, Option<String>, Option<String>, String, bool)> = sqlx::query_as(
         "SELECT conversation_id, sender_name, sender, body, COALESCE(raw->'mentions', '[]'::jsonb) @> '[{\"me\": true}]' FROM db_pigeon_items WHERE id = $1",
@@ -454,6 +455,13 @@ pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()
     };
     let conv = conversations::get(&st.pool, conversation).await?.ok_or_else(|| anyhow::anyhow!("no conversation"))?;
     let text = conversations::clip(&body, 300);
+    // a sign-in code in it leads the text (the phone cuts a long one short), and its push has
+    // "Copy code"
+    let code = code::find(&body);
+    let text = match &code {
+        Some(c) => format!("{c} · {text}"),
+        None => text,
+    };
     // a group (no contact): who wrote it
     let group = conv.contact_id.is_none();
     let text = match (group, name.or(sender)) {
@@ -465,7 +473,15 @@ pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()
         (true, true) if !tagged => CH_GROUPS,
         (true, _) => CH_MESSAGES,
     };
-    send(st, user, Some(conversation), json!({ "message": item }), &text, ring, channel, Some("pigeon-message".into())).await;
+    let mut extra = json!({ "message": item });
+    let category = match code {
+        Some(c) => {
+            extra["code"] = json!(c);
+            "pigeon-code"
+        }
+        None => "pigeon-message",
+    };
+    send(st, user, Some(conversation), extra, &text, ring, channel, Some(category.into())).await;
     Ok(())
 }
 
