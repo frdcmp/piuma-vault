@@ -37,7 +37,7 @@ use serde_json::{json, Value as Json};
 use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
 
-use crate::apps::pigeon::connectors::{gmail, whatsapp};
+use crate::apps::pigeon::connectors::{gmail, line, whatsapp};
 use crate::apps::pigeon::state::{self, State};
 use crate::apps::storage::handlers::{download_url, s3_client};
 use crate::db::db::DbPool;
@@ -498,6 +498,11 @@ async fn keep(st: &State, user: &str, item: Uuid, m: &Json) -> Result<i64, Miss>
             o.remove("thumb");
         }
         match whatsapp::media(st, user, &wa).await {
+            Ok(resp) => save(resp, &tmp).await,
+            Err(e) => Err(e),
+        }
+    } else if source["line"].is_object() {
+        match line::media(st, user, &source["line"]).await {
             Ok(resp) => save(resp, &tmp).await,
             Err(e) => Err(e),
         }

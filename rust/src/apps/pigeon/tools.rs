@@ -47,10 +47,10 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
     vec![
         (
             "pigeon_inbox",
-            "The Inbox (Pigeon: the user's WhatsApp, Instagram and Gmail in one place): conversations whose latest messages need a reply (reply), hold something to do (action) or are worth knowing (fyi), most important first, with who, when, a preview and how many cards wait there. Handled ones are left out unless include_handled.",
+            "The Inbox (Pigeon: the user's WhatsApp, LINE, Instagram and Gmail in one place): conversations whose latest messages need a reply (reply), hold something to do (action) or are worth knowing (fyi), most important first, with who, when, a preview and how many cards wait there. Handled ones are left out unless include_handled.",
             json!({ "type": "object", "properties": {
                 "attention": { "type": "string", "enum": ["reply", "action", "fyi"], "description": "Only this kind" },
-                "connector": { "type": "string", "description": "Only this channel (gmail, whatsapp, instagram)" },
+                "connector": { "type": "string", "description": "Only this channel (gmail, whatsapp, line, instagram)" },
                 "include_handled": { "type": "boolean" },
                 "limit": { "type": "integer", "description": "Default 30" },
             }}),
@@ -152,7 +152,7 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
             json!({ "type": "object", "properties": {
                 "rule_id": { "type": "integer", "description": "To change this rule" },
                 "name": { "type": "string", "description": "Short: \"Bank transfers\"" },
-                "connector": { "type": "string", "description": "gmail (the default), whatsapp, instagram, or * for any channel" },
+                "connector": { "type": "string", "description": "gmail (the default), whatsapp, line, instagram, or * for any channel" },
                 "sender": { "type": "string", "description": "A handle: alerts@bank.example, @shop.example for anyone there, a phone number. Optional with contact_id" },
                 "contact_id": { "type": "string", "description": "A person (from pigeon_contacts): their messages on any of their handles" },
                 "recipients": { "type": "object", "description": "Who else the message went to (email), each optional; {} clears: you_are to | cc | any; with: [addresses or @domains]; alone: true | false", "properties": {

@@ -87,6 +87,20 @@ async fn problems(st: &State, user: &str) -> anyhow::Result<Vec<(String, String)
             }
         }
     }
+    // the LINE bridge, when there's an account
+    if conns.iter().any(|(c, ..)| c == "line") {
+        if let Some(line) = connectors::find(st, "line").filter(|c| c.available(st).is_ok()) {
+            let h = line.health(st, user).await;
+            let state = h["server"]["state"].as_str().map(str::to_string).or_else(|| h["server"]["error"].as_str().map(|e| format!("unreachable ({})", clip(e, 120))));
+            match state.as_deref() {
+                Some("connected") => {}
+                // signing in again on its own after a drop: messages wait at LINE meanwhile
+                Some("connecting") => {}
+                Some(s) => out.push(("line:bridge".into(), format!("LINE is {s}: messages aren't reaching Pigeon. Connect it again in the Inbox's settings"))),
+                None => out.push(("line:bridge".into(), "LINE's bridge doesn't answer".into())),
+            }
+        }
+    }
     // an Instagram token about to expire
     let expiring: Vec<(String, i64)> = sqlx::query_as(
         "SELECT account, (settings->>'token_expires_at')::bigint FROM db_pigeon_connections
@@ -127,6 +141,7 @@ fn fixed(key: &str) -> String {
         "gmail" => "Gmail",
         "instagram" => "Instagram",
         "whatsapp" => "WhatsApp",
+        "line" => "LINE",
         c => c,
     }
     .to_string();
@@ -134,6 +149,7 @@ fn fixed(key: &str) -> String {
         "conn" => format!("{} {b} works again", title(a)),
         "stale" => format!("{} {b} syncs again", title(a)),
         "whatsapp" => "WhatsApp is connected again".into(),
+        "line" => "LINE is connected again".into(),
         "token" => format!("{} {b} is connected again", title(a)),
         "triage" => "Triage caught up".into(),
         "part" => format!("{a} works again"),

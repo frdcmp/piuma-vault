@@ -420,6 +420,7 @@ pub fn channel(connector: &str) -> String {
         "whatsapp" => "WhatsApp".to_string(),
         "gmail" => "Gmail".to_string(),
         "instagram" => "Instagram".to_string(),
+        "line" => "LINE".to_string(),
         "telegram" => "Telegram".to_string(),
         c => {
             let mut s = c.to_string();

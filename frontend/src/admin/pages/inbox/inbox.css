@@ -620,6 +620,15 @@ a.inbox-mention:hover {
 	image-rendering: pixelated;
 	background: var(--vp-panel);
 }
+/* LINE's PIN, to type on the phone: big and spaced */
+.inbox-pairing-pin {
+	font-family: var(--vp-font-display);
+	font-size: var(--vp-text-3xl);
+	letter-spacing: 0.3em;
+	padding: var(--vp-space-4) var(--vp-space-5);
+	background: var(--vp-panel);
+	color: var(--vp-accent);
+}
 
 .inbox-contact,
 .inbox-rule {

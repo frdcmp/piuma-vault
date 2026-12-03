@@ -56,6 +56,7 @@ const MEDIA_DAYS = [
 
 // WhatsApp pairs as a linked device: the QR the bridge shows, scanned from the
 // phone (WhatsApp → Linked devices). The code turns over, so it's polled.
+// LINE adds a step: after its QR code, a PIN shown here to type on the phone.
 function PairingModal({ connector, onClose }) {
 	const { data, error } = usePigeonPairing(connector, !!connector);
 	useEffect(() => {
@@ -88,6 +89,11 @@ function PairingModal({ connector, onClose }) {
 						{data.how ||
 							"Scan it from the phone: WhatsApp → Settings → Linked devices → Link a device."}
 					</p>
+				</div>
+			) : data?.state === "pin" ? (
+				<div className="inbox-pairing">
+					<div className="inbox-pairing-pin">{data.pin}</div>
+					<p>{data.how || "Type this PIN on your phone."}</p>
 				</div>
 			) : (
 				<PvSpin block label="Waiting for the code…" />

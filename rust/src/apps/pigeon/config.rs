@@ -12,6 +12,7 @@ pub struct Config {
     pub google: Option<GoogleConf>,
     pub instagram: Option<InstagramConf>,
     pub whatsapp: Option<WhatsappConf>,
+    pub line: Option<LineConf>,
     /// The console channel (dev): messages typed in through the API, to see what Pigeon makes of them.
     pub console: bool,
     /// How long after the last incoming message a conversation is triaged (a burst is one batch).
@@ -50,6 +51,14 @@ pub struct InstagramConf {
 /// where it's reached, and the secret both sides share (its API's bearer, its events' signature).
 #[derive(Clone, Debug)]
 pub struct WhatsappConf {
+    pub bridge_url: String,
+    pub secret: String,
+}
+
+/// The LINE bridge (`line-bridge/`), holding the user's LINE as a LINE Chrome extension session:
+/// where it's reached, and the secret both sides share (its API's bearer, its events' signature).
+#[derive(Clone, Debug)]
+pub struct LineConf {
     pub bridge_url: String,
     pub secret: String,
 }
@@ -95,6 +104,10 @@ impl Config {
             (Some(url), Some(secret)) => Some(WhatsappConf { bridge_url: url.trim_end_matches('/').into(), secret }),
             _ => None,
         };
+        let line = match (var("PIGEON_LINE_BRIDGE_URL"), var("PIGEON_LINE_BRIDGE_SECRET")) {
+            (Some(url), Some(secret)) => Some(LineConf { bridge_url: url.trim_end_matches('/').into(), secret }),
+            _ => None,
+        };
         let public_url: String = var("SITE_URL").unwrap_or_else(|| "http://localhost:8034".into()).trim_end_matches('/').into();
         let scopes = var("MCP_AUTH_SCOPES").unwrap_or_default();
         let mcp_auth = match (var("MCP_AUTH_ISSUER"), scopes.split_whitespace().collect::<Vec<_>>().as_slice()) {
@@ -113,6 +126,7 @@ impl Config {
             google,
             instagram,
             whatsapp,
+            line,
             console: matches!(var("PIGEON_CONSOLE").as_deref(), Some("1" | "true")),
             triage_debounce: secs("PIGEON_TRIAGE_DEBOUNCE_SECS", 20),
             gmail_poll: secs("PIGEON_GMAIL_POLL_SECS", 60),

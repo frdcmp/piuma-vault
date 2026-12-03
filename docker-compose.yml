@@ -95,6 +95,8 @@ services:
       - PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN=${PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
       - PIGEON_WHATSAPP_BRIDGE_URL=${PIGEON_WHATSAPP_BRIDGE_URL:-}
       - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
+      - PIGEON_LINE_BRIDGE_URL=${PIGEON_LINE_BRIDGE_URL:-}
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
       - PIGEON_CONSOLE=${PIGEON_CONSOLE:-0}
       - PIGEON_TRIAGE_DEBOUNCE_SECS=${PIGEON_TRIAGE_DEBOUNCE_SECS:-20}
       - PIGEON_GMAIL_POLL_SECS=${PIGEON_GMAIL_POLL_SECS:-60}
@@ -203,6 +205,8 @@ services:
       - PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN=${PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
       - PIGEON_WHATSAPP_BRIDGE_URL=${PIGEON_WHATSAPP_BRIDGE_URL:-}
       - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
+      - PIGEON_LINE_BRIDGE_URL=${PIGEON_LINE_BRIDGE_URL:-}
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
       - PIGEON_CONSOLE=${PIGEON_CONSOLE:-0}
       - PIGEON_TRIAGE_DEBOUNCE_SECS=${PIGEON_TRIAGE_DEBOUNCE_SECS:-20}
       - PIGEON_GMAIL_POLL_SECS=${PIGEON_GMAIL_POLL_SECS:-60}
@@ -221,6 +225,21 @@ services:
     environment:
       - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
       - PIGEON_WEBHOOK_URL=http://rust:8080/pigeon/webhooks/whatsapp
+    networks:
+      - network
+
+  # LINE for Pigeon: one LINE Chrome extension session per user (line-bridge/). Its
+  # sessions are in a named volume (nothing in the checkout); compose network only.
+  line-bridge:
+    container_name: ${COMPOSE_NAME}-line-bridge
+    build: ./line-bridge
+    restart: unless-stopped
+    profiles: ["line"]
+    volumes:
+      - line_data:/data
+    environment:
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
+      - PIGEON_WEBHOOK_URL=http://rust:8080/pigeon/webhooks/line
     networks:
       - network
 
@@ -279,3 +298,4 @@ networks:
 
 volumes:
   whatsapp_data:
+  line_data:

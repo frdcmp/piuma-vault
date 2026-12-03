@@ -25,6 +25,7 @@ const FILTERS = [
 const CHANNELS = [
 	{ value: "", label: "Every channel" },
 	{ value: "whatsapp", label: "WhatsApp" },
+	{ value: "line", label: "LINE" },
 	{ value: "instagram", label: "Instagram" },
 	{ value: "gmail", label: "Gmail" },
 ];

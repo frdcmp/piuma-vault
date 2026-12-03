@@ -15,7 +15,7 @@ use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::apps::pigeon::connectors::{instagram, whatsapp};
+use crate::apps::pigeon::connectors::{instagram, line, whatsapp};
 use crate::apps::pigeon::state::State;
 use crate::apps::storage::handlers::{download_url, s3_client};
 use crate::db::db::DbPool;
@@ -65,11 +65,18 @@ pub async fn refresh(st: &State, user: &str, contact: Uuid) -> anyhow::Result<bo
             .bind(contact)
             .fetch_all(&st.pool)
             .await?;
-    // WhatsApp's, then Instagram's, then Gravatar's
+    // WhatsApp's, then LINE's, then Instagram's, then Gravatar's
     let mut sources: Vec<String> = Vec::new();
     for (ch, h) in &handles {
         if ch == "whatsapp" && h.starts_with('+') {
             if let Some(u) = whatsapp::picture_url(st, user, h).await {
+                sources.push(u);
+            }
+        }
+    }
+    for (ch, h) in &handles {
+        if ch == "line" {
+            if let Some(u) = line::picture_url(st, user, h).await {
                 sources.push(u);
             }
         }

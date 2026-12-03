@@ -1,4 +1,4 @@
-//! Pigeon: the Inbox. The user's WhatsApp, Instagram and Gmail in one place, and Pigeon, the agent
+//! Pigeon: the Inbox. The user's WhatsApp, LINE, Instagram and Gmail in one place, and Pigeon, the agent
 //! that sorts what comes in and answers for them where they let it. Three roles:
 //!
 //!   - the Inbox (`handlers`, the web and mobile apps): people, chats, cards, the user's own

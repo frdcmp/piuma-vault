@@ -2,6 +2,7 @@
 
 export const CHANNELS = {
 	whatsapp: { label: "WhatsApp", tone: "success" },
+	line: { label: "LINE", tone: "accent" },
 	instagram: { label: "Instagram", tone: "violet" },
 	gmail: { label: "Gmail", tone: "danger" },
 	telegram: { label: "Telegram", tone: "info" },

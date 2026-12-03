@@ -15,6 +15,7 @@
 pub mod console;
 pub mod gmail;
 pub mod instagram;
+pub mod line;
 pub mod vault;
 pub mod whatsapp;
 
@@ -76,6 +77,8 @@ pub struct ActionDef {
 pub enum Pairing {
     /// a QR code to scan (PNG, base64), and how
     Code { png_base64: String, how: String },
+    /// a PIN to type on the phone (LINE, after its QR code), and how
+    Pin { code: String, how: String },
     /// the code is being made
     Waiting,
     /// done: the account
@@ -212,7 +215,7 @@ pub trait Connector: Send + Sync {
 
 /// Every connector Pigeon knows, available or not.
 pub fn all() -> Vec<Arc<dyn Connector>> {
-    vec![Arc::new(console::Console), Arc::new(gmail::Gmail), Arc::new(instagram::Instagram), Arc::new(vault::Vault), Arc::new(whatsapp::Whatsapp)]
+    vec![Arc::new(console::Console), Arc::new(gmail::Gmail), Arc::new(instagram::Instagram), Arc::new(line::Line), Arc::new(vault::Vault), Arc::new(whatsapp::Whatsapp)]
 }
 
 pub fn find(st: &State, id: &str) -> Option<Arc<dyn Connector>> {

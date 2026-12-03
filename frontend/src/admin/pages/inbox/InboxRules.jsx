@@ -28,6 +28,7 @@ import { channelLabel, errorText } from "./inboxText";
 const CONNECTORS = [
 	{ value: "gmail", label: "Gmail" },
 	{ value: "whatsapp", label: "WhatsApp" },
+	{ value: "line", label: "LINE" },
 	{ value: "instagram", label: "Instagram" },
 	{ value: "*", label: "Any channel" },
 ];

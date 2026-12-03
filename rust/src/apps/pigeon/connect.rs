@@ -44,6 +44,7 @@ pub async fn pairing(st: &State, user: &str, connector: &str) -> anyhow::Result<
     c.available(st).map_err(|e| anyhow::anyhow!(e))?;
     Ok(match c.connect_pairing(st, user).await? {
         Pairing::Code { png_base64, how } => json!({ "state": "code", "qr_png": png_base64, "how": how }),
+        Pairing::Pin { code, how } => json!({ "state": "pin", "pin": code, "how": how }),
         Pairing::Waiting => json!({ "state": "waiting" }),
         Pairing::Connected(account) => json!({ "state": "connected", "account": account }),
     })

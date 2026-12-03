@@ -1,6 +1,6 @@
 ---
 name: vault-deploy
-description: Develop and ship Piuma Vault itself — check a change (cargo check and tests, the web build, Biome), deploy to k3s (build the rust, nginx and whatsapp-bridge images, push them tagged by image id, point the manifests at the tags, apply, roll out, health), read production's database and logs, run a hand migration. Use for "deploy", "deploy the vault", "ship it", "is it deployed", "check it builds", "the vault's logs", "run this on prod", "migrate the schema".
+description: Develop and ship Piuma Vault itself — check a change (cargo check and tests, the web build, Biome), deploy to k3s (build the rust, nginx, whatsapp-bridge and line-bridge images, push them tagged by image id, point the manifests at the tags, apply, roll out, health), read production's database and logs, run a hand migration. Use for "deploy", "deploy the vault", "ship it", "is it deployed", "check it builds", "the vault's logs", "run this on prod", "migrate the schema".
 ---
 
 # Piuma Vault: check, deploy, production
@@ -30,25 +30,30 @@ Images are built locally, pushed to the cluster's registry (`REGISTRY_HOST` in `
 docker build -q -f rust/Dockerfile.prod --target runtime -t piuma-vault-rust-prod:latest rust
 (cd frontend && bun run build) && docker build -q -f k8s/nginx.Dockerfile -t piuma-vault-nginx-k8s:latest .
 docker build -q -t piuma-vault-whatsapp-bridge:latest whatsapp-bridge
+docker build -q -t piuma-vault-line-bridge:latest line-bridge
 
 # 2. push, tagged by image id
 REG=$(grep -E '^REGISTRY_HOST=' .env.k8s | cut -d= -f2- | tr -d '"'"'")
-for pair in piuma-vault-rust-prod=piuma-vault-rust piuma-vault-nginx-k8s=piuma-vault-nginx-k8s piuma-vault-whatsapp-bridge=piuma-vault-whatsapp-bridge; do
+for pair in piuma-vault-rust-prod=piuma-vault-rust piuma-vault-nginx-k8s=piuma-vault-nginx-k8s piuma-vault-whatsapp-bridge=piuma-vault-whatsapp-bridge piuma-vault-line-bridge=piuma-vault-line-bridge; do
   src=${pair%%=*}; dst=${pair#*=}; t=$(docker image inspect --format '{{.Id}}' "$src:latest" | cut -c8-19)
   docker tag "$src:latest" "$REG/$dst:$t" && docker push -q "$REG/$dst:$t" >/dev/null && echo "$dst $t"
 done
 ```
 
-3. Put the new tags in `k8s/20-app.yaml` (`piuma-vault-rust:…`: the API and every worker), `k8s/30-nginx.yaml`, `k8s/25-whatsapp.yaml`; commit `deploy(k8s): rust …, nginx … — what`.
+3. Put the new tags in `k8s/20-app.yaml` (`piuma-vault-rust:…`: the API and every worker), `k8s/30-nginx.yaml`, `k8s/25-whatsapp.yaml`, `k8s/26-line.yaml`; commit `deploy(k8s): rust …, nginx … — what`.
 
 4. Apply and wait:
 
 ```bash
 ./k8s/render-config.sh >/dev/null && kubectl apply -f k8s/00-config.yaml -f k8s/.rendered/
-for d in rust cron-worker embedding-worker notification-worker pigeon-worker whatsapp-bridge nginx; do
+for d in rust cron-worker embedding-worker notification-worker pigeon-worker whatsapp-bridge line-bridge nginx; do
   kubectl -n piuma-vault rollout status deploy/$d --timeout=300s | tail -1; done
 curl -s -A vault-check "$VAULT_URL/api/v1/health"     # a 502 for a few seconds while pods swap is normal
 ```
+
+LINE's first deploy needs `PIGEON_LINE_BRIDGE_URL="http://line-bridge:8080"` and a
+`PIGEON_LINE_BRIDGE_SECRET` (32 random characters, made by a script, never printed) in `.env.k8s`
+before rendering; without them the LINE channel is off and the bridge's pod can't start.
 
 A docker build copies its context when it starts: a commit made during a build isn't in it; rebuild.
 

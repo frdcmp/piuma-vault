@@ -646,7 +646,10 @@ fn handle_of(h: &HandleInput) -> anyhow::Result<(String, String)> {
             }
         }
         "whatsapp" => phone_handle(&v).map(|p| (ch, p)).ok_or_else(|| anyhow::anyhow!("whatsapp: a phone number with its country code (+39 333 …), not {:?}", h.handle)),
-        _ => anyhow::bail!("channel: gmail, instagram or whatsapp, not {:?}", h.channel),
+        // LINE's id for them, as their messages carry it: not lowercased, the newer ones are base64
+        "line" if connectors::line::is_person(h.handle.trim()) => Ok((ch, h.handle.trim().to_string())),
+        "line" => anyhow::bail!("line: the person's LINE id (U…, 44 characters), not {:?}", h.handle),
+        _ => anyhow::bail!("channel: gmail, instagram, line or whatsapp, not {:?}", h.channel),
     }
 }
 
