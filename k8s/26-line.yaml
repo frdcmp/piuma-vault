@@ -38,7 +38,7 @@ spec:
         fsGroup: 65532
       containers:
         - name: line-bridge
-          image: __REGISTRY__/piuma-vault-line-bridge:first-deploy
+          image: __REGISTRY__/piuma-vault-line-bridge:2dcad91899c0
           imagePullPolicy: IfNotPresent
           env:
             - name: PIGEON_LINE_BRIDGE_SECRET
