@@ -2,6 +2,7 @@ package session
 
 import (
 	"context"
+	"log"
 	"strings"
 	"sync"
 	"time"
@@ -112,6 +113,7 @@ func (s *Session) GroupName(ctx context.Context, chat string) string {
 	}
 	res, err := callValue(s, ctx, func(c *line.Client) (*line.GetChatsResponse, error) { return c.GetChats([]string{chat}, false, false) })
 	if err != nil {
+		log.Printf("group name of %s…: %v", chat[:min(len(chat), 6)], err)
 		return c.name
 	}
 	name := ""
@@ -119,6 +121,9 @@ func (s *Session) GroupName(ctx context.Context, chat string) string {
 		if g.ChatMid == chat {
 			name = g.ChatName
 		}
+	}
+	if name == "" {
+		log.Printf("group name of %s…: LINE gave none (%d chat(s) back)", chat[:min(len(chat), 6)], len(res.Chats))
 	}
 	s.names.mu.Lock()
 	s.names.groups[chat] = cachedName{name, time.Now()}

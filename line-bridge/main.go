@@ -305,12 +305,20 @@ func (u *user) history(ctx context.Context, sess *session.Session) {
 	n := 0
 	for _, c := range chats {
 		msgs, err := sess.Recent(ctx, c.ID, u.b.historyPerChat)
-		if err != nil || len(msgs) == 0 {
+		if err != nil {
+			log.Printf("%s: history of %s…: %v", u.id, c.ID[:min(len(c.ID), 6)], err)
+			continue
+		}
+		if len(msgs) == 0 {
 			continue
 		}
 		out := make([]outMessage, 0, len(msgs))
 		for _, m := range msgs {
-			out = append(out, u.message(ctx, sess, m))
+			o := u.message(ctx, sess, m)
+			if o.ChatName == "" {
+				o.ChatName = c.Name
+			}
+			out = append(out, o)
 		}
 		u.emitWait(map[string]any{"type": "history", "messages": out})
 		n += len(out)

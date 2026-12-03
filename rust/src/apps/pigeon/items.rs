@@ -176,6 +176,16 @@ pub async fn ingest(pool: &DbPool, inc: &Incoming, debounce: Duration) -> anyhow
     .await?;
     let Some(item_id) = item_id else {
         tx.rollback().await?;
+        // stored already: still a name for a chat that had none (a group's, brought in again)
+        if let Some(title) = inc.thread_title.as_deref().filter(|t| !t.trim().is_empty()) {
+            sqlx::query("UPDATE db_pigeon_conversations SET title = $3 WHERE user_id = $1 AND connector = $2 AND external_id = $4 AND title IS NULL")
+                .bind(&inc.user_id)
+                .bind(inc.connector)
+                .bind(title)
+                .bind(&inc.thread)
+                .execute(pool)
+                .await?;
+        }
         return Ok(None);
     };
 
