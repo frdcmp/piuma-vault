@@ -72,6 +72,96 @@ func contentOf(msg *line.Message, body string) ([]string, []File) {
 	return []string{fmt.Sprintf("LINE message of type %d", msg.ContentType)}, nil
 }
 
+// richText is the words of a message LINE draws itself, as beeper/line's connector reads them
+// (handlers/flex.go): a Flex card's texts and buttons, each with its link; else, for one Pigeon
+// has nothing better for, the preview LINE sends with it (ALT_TEXT). "" for the kinds contentOf takes.
+func richText(msg *line.Message) string {
+	switch msg.ContentType {
+	case ContentImage, ContentVideo, ContentAudio, ContentFile, ContentSticker, ContentLocation, ContentContact, ContentCall:
+		return ""
+	case ContentFlex:
+		var root flexPart
+		if json.Unmarshal([]byte(msg.ContentMetadata["FLEX_JSON"]), &root) == nil {
+			if lines := root.lines(nil); len(lines) > 0 {
+				return strings.Join(lines, "\n")
+			}
+		}
+	}
+	return strings.TrimSpace(msg.ContentMetadata["ALT_TEXT"])
+}
+
+// flexPart is one box, text or button of a Flex card.
+type flexPart struct {
+	Type     string          `json:"type"`
+	Text     string          `json:"text"`
+	Contents json.RawMessage `json:"contents"`
+	Header   *flexPart       `json:"header"`
+	Hero     *flexPart       `json:"hero"`
+	Body     *flexPart       `json:"body"`
+	Footer   *flexPart       `json:"footer"`
+	Action   *struct {
+		Type  string `json:"type"`
+		Label string `json:"label"`
+		URI   string `json:"uri"`
+	} `json:"action"`
+}
+
+func (p *flexPart) children() []*flexPart {
+	var list []*flexPart
+	if json.Unmarshal(p.Contents, &list) == nil {
+		return list
+	}
+	var one flexPart
+	if json.Unmarshal(p.Contents, &one) == nil {
+		return []*flexPart{&one}
+	}
+	return nil
+}
+
+// lines: the card's words in order, a web link after its text ("Book now: https://…").
+func (p *flexPart) lines(out []string) []string {
+	if p == nil {
+		return out
+	}
+	link := func(text string) string {
+		if p.Action != nil && p.Action.Type == "uri" && p.Action.URI != text {
+			if u := strings.ToLower(p.Action.URI); strings.HasPrefix(u, "https://") || strings.HasPrefix(u, "http://") {
+				return text + ": " + p.Action.URI
+			}
+		}
+		return text
+	}
+	switch p.Type {
+	case "text":
+		text := p.Text
+		if text == "" {
+			var spans strings.Builder
+			for _, span := range p.children() {
+				if span != nil {
+					spans.WriteString(span.Text)
+				}
+			}
+			text = spans.String()
+		}
+		if text = strings.TrimSpace(text); text != "" {
+			out = append(out, link(text))
+		}
+		return out
+	case "button":
+		if p.Action != nil && strings.TrimSpace(p.Action.Label) != "" {
+			out = append(out, link(strings.TrimSpace(p.Action.Label)))
+		}
+		return out
+	}
+	for _, part := range []*flexPart{p.Header, p.Hero, p.Body, p.Footer} {
+		out = part.lines(out)
+	}
+	for _, child := range p.children() {
+		out = child.lines(out)
+	}
+	return out
+}
+
 func labelOf(contentType int, name string) string {
 	switch contentType {
 	case ContentImage:

@@ -136,6 +136,7 @@ func main() {
 	mux.HandleFunc("GET /u/{user}/contacts", b.auth((*user).contacts))
 	mux.HandleFunc("POST /u/{user}/media", b.auth((*user).media))
 	mux.HandleFunc("GET /u/{user}/avatar", b.auth((*user).avatar))
+	mux.HandleFunc("POST /u/{user}/history", b.auth((*user).historyAgain))
 	addr := env("LINE_BIND", ":8080")
 	log.Printf("listening on %s, events to %s", addr, b.webhook)
 	log.Fatal(http.ListenAndServe(addr, mux))
@@ -317,6 +318,21 @@ func (u *user) history(ctx context.Context, sess *session.Session) {
 	log.Printf("%s: history, %d messages of %d chats", u.id, n, len(chats))
 }
 
+// historyAgain sends the latest chats' messages again, as at sign-in, in the background: Pigeon
+// keeps what it has and takes what it lacks (a chat's name, a message it couldn't read before).
+func (u *user) historyAgain(w http.ResponseWriter, _ *http.Request) {
+	sess := u.session(w)
+	if sess == nil {
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer cancel()
+		u.history(ctx, sess)
+	}()
+	reply(w, http.StatusAccepted, map[string]any{"started": true})
+}
+
 // ── what goes to the vault ───────────────────────────────────────────────
 
 type outMessage struct {
@@ -338,7 +354,7 @@ type outMessage struct {
 
 func (u *user) message(ctx context.Context, sess *session.Session, m session.Message) outMessage {
 	out := outMessage{
-		ID: m.ID, Chat: m.Chat, Group: strings.HasPrefix(m.Chat, "c") || strings.HasPrefix(m.Chat, "r"),
+		ID: m.ID, Chat: m.Chat, Group: session.IsGroup(m.Chat),
 		FromMe: m.FromMe, Sender: m.From, Text: m.Text, At: m.At.UnixMilli(),
 		Kinds: m.Kinds, Files: m.Files, ReplyTo: m.ReplyTo, Unreadable: m.Unreadable,
 	}

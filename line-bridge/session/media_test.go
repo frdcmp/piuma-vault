@@ -97,3 +97,23 @@ func TestAChatsKind(t *testing.T) {
 		}
 	}
 }
+
+func TestACardsWords(t *testing.T) {
+	card := `{"type":"bubble","hero":{"type":"image","url":"https://x/y.png"},
+		"body":{"type":"box","contents":[{"type":"text","text":"A NEW STANDARD"},{"type":"text","contents":[{"type":"span","text":"Two "},{"type":"span","text":"bedrooms"}]}]},
+		"footer":{"type":"box","contents":[{"type":"button","action":{"type":"uri","label":"See more","uri":"https://example.com/a"}},{"type":"button","action":{"type":"postback","label":"Later"}}]}}`
+	m := &line.Message{ContentType: ContentFlex, ContentMetadata: map[string]string{"FLEX_JSON": card, "ALT_TEXT": "preview"}}
+	if got, want := richText(m), "A NEW STANDARD\nTwo bedrooms\nSee more: https://example.com/a\nLater"; got != want {
+		t.Errorf("richText = %q, want %q", got, want)
+	}
+	m.ContentMetadata["FLEX_JSON"] = "{"
+	if got := richText(m); got != "preview" {
+		t.Errorf("a broken card: %q, want its preview", got)
+	}
+	if got := richText(&line.Message{ContentType: ContentSticker, ContentMetadata: map[string]string{"ALT_TEXT": "x"}}); got != "" {
+		t.Errorf("a sticker has no rich text: %q", got)
+	}
+	if !IsGroup("CAbc") || !IsGroup("c01") || !IsGroup("R01") || IsGroup("UAbc") {
+		t.Error("IsGroup")
+	}
+}

@@ -36,6 +36,7 @@ const (
 	ContentFile     = 14
 	ContentLocation = 15
 	ContentSystem   = 18
+	ContentFlex     = 22 // a card an official account draws (Flex Message)
 )
 
 // LINE's chat kinds, by the first letter of a chat's id: u… a person, c… a group, r… a room
@@ -45,6 +46,9 @@ const (
 	toRoom  = 1
 	toGroup = 2
 )
+
+// IsGroup: the chat is a group or a room, not a person (either id form, any case).
+func IsGroup(chat string) bool { return toTypeOf(chat) != toUser }
 
 func toTypeOf(mid string) int {
 	switch strings.ToLower(mid[:min(1, len(mid))]) {
@@ -371,8 +375,10 @@ func (s *Session) read(ctx context.Context, msg *line.Message, op int) Message {
 		}
 	}
 	if msg.ContentType != ContentText {
-		out.Text = ""
-		out.Kinds, out.Files = contentOf(msg, body)
+		out.Text = richText(msg)
+		if out.Text == "" {
+			out.Kinds, out.Files = contentOf(msg, body)
+		}
 	}
 	return out
 }

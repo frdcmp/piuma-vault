@@ -99,7 +99,8 @@ pub async fn ingest(pool: &DbPool, inc: &Incoming, debounce: Duration) -> anyhow
 
     if contact_id.is_none() {
         if let Some((handle, name)) = &inc.counterpart {
-            let handle = handle.trim().to_lowercase();
+            // LINE's ids are base64: their case is part of them
+            let handle = if inc.connector == "line" { handle.trim().to_string() } else { handle.trim().to_lowercase() };
             let found: Option<Uuid> = sqlx::query_scalar("SELECT contact_id FROM db_pigeon_contact_handles WHERE user_id = $3 AND connector = $1 AND handle = $2")
                 .bind(inc.connector)
                 .bind(&handle)

@@ -83,11 +83,13 @@ export const withInherit = (options, inherited) => [
 ];
 
 export const initials = (name) =>
-	(name || "?")
+	(name || "")
 		.split(/\s+/)
+		// each word's first letter or digit: "(ขุนทอง)" gives ข, an emoji nothing
+		.map((w) => w.match(/[\p{L}\p{N}]/u)?.[0])
 		.filter(Boolean)
 		.slice(0, 2)
-		.map((w) => w[0]?.toUpperCase())
+		.map((c) => c.toUpperCase())
 		.join("") || "?";
 
 // A message's attachments, as labels: a file's own ("image", "voice message"),

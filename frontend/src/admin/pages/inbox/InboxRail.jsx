@@ -7,7 +7,14 @@ import {
 } from "@ant-design/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { PvAvatar, PvIconButton, PvInput, PvSegmented, PvSpin } from "@/ui";
+import {
+	PvAvatar,
+	PvIconButton,
+	PvInput,
+	PvSegmented,
+	PvSelect,
+	PvSpin,
+} from "@/ui";
 import { usePigeonChats, usePigeonGeneral } from "../../../queries";
 import { timeAgo } from "../../../utils/dateTime";
 import { previewOf } from "./chatText";
@@ -186,12 +193,13 @@ export default function InboxRail({ activeKey, page }) {
 					value={filter}
 					onChange={setFilter}
 				/>
-				<PvSegmented
+				{/* a list, not a row of buttons: the channels don't fit in the rail side by side */}
+				<PvSelect
 					size="sm"
-					block
+					aria-label="Channel"
 					options={CHANNELS}
 					value={channel}
-					onChange={setChannel}
+					onChange={(v) => setChannel(v ?? "")}
 				/>
 			</div>
 
