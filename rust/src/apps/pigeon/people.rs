@@ -107,9 +107,10 @@ fn writes(m: &str) -> bool {
 }
 
 /// The user's own latest messages in a conversation, newest first (words, not attachments).
-async fn mine_in(st: &State, conversation: Uuid, n: i64) -> anyhow::Result<Vec<String>> {
-    Ok(sqlx::query_scalar(&format!(
-        "SELECT i.body FROM db_pigeon_items i WHERE i.conversation_id = $1 AND i.author = 'me' AND {WORDS_ONLY}
+async fn mine_in(st: &State, conversation: Uuid, n: i64) -> anyhow::Result<Vec<Mine>> {
+    Ok(sqlx::query_as(&format!(
+        "SELECT i.body, i.opens FROM (SELECT i.*, {OPENS} FROM db_pigeon_items i WHERE i.conversation_id = $1 AND i.direction = 'out') i
+          WHERE i.author = 'me' AND {WORDS_ONLY}
           ORDER BY i.at DESC LIMIT $2"
     ))
     .bind(conversation)
@@ -117,15 +118,30 @@ async fn mine_in(st: &State, conversation: Uuid, n: i64) -> anyhow::Result<Vec<S
     .fetch_all(&st.pool)
     .await?
     .into_iter()
-    .filter(|m: &String| writes(m))
+    .filter(|m: &Mine| writes(&m.0))
     .collect())
 }
 
+/// One of the user's messages, and whether it opened the chat: the first their side wrote there
+/// after a while (`greeting::GOING_HOURS`), not a reply in a chat that was going.
+type Mine = (String, bool);
+
+/// Whether an out item opened its chat, as `opens`: nothing from the user's side before it there
+/// for a while.
+const OPENS: &str = "COALESCE(LAG(i.at) OVER (PARTITION BY i.conversation_id ORDER BY i.at) < i.at - make_interval(hours => 3), true) AS opens";
+
+/// The bodies alone.
+fn bodies(mine: &[Mine]) -> Vec<String> {
+    mine.iter().map(|m| m.0.clone()).collect()
+}
+
 /// The user's own latest messages to a person on a channel, newest first (words, not attachments).
-async fn mine_to(st: &State, contact: Uuid, connector: &str, n: i64) -> anyhow::Result<Vec<String>> {
-    Ok(sqlx::query_scalar(&format!(
-        "SELECT i.body FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id
-          WHERE c.contact_id = $1 AND i.connector = $2 AND i.author = 'me' AND {WORDS_ONLY}
+async fn mine_to(st: &State, contact: Uuid, connector: &str, n: i64) -> anyhow::Result<Vec<Mine>> {
+    Ok(sqlx::query_as(&format!(
+        "SELECT i.body, i.opens FROM (
+            SELECT i.*, {OPENS} FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id
+             WHERE c.contact_id = $1 AND i.connector = $2 AND i.direction = 'out') i
+          WHERE i.author = 'me' AND {WORDS_ONLY}
           ORDER BY i.at DESC LIMIT $3"
     ))
     .bind(contact)
@@ -134,7 +150,7 @@ async fn mine_to(st: &State, contact: Uuid, connector: &str, n: i64) -> anyhow::
     .fetch_all(&st.pool)
     .await?
     .into_iter()
-    .filter(|m: &String| writes(m))
+    .filter(|m: &Mine| writes(&m.0))
     .collect())
 }
 
@@ -245,12 +261,17 @@ fn base(me: &str, what: &str, before: Option<&Kept>, text: &str) -> String {
 
 /// Write a style: the description and the picks from the LLM, the length and the samples
 /// themselves from the messages. `to`: "to Marta on whatsapp", "in the group \"…\" on whatsapp".
-async fn write_style(st: &State, me: &Owner, system: &str, to: &str, mine: &[String], before: Option<&Kept>) -> anyhow::Result<String> {
+async fn write_style(st: &State, me: &Owner, system: &str, to: &str, with_opens: &[Mine], before: Option<&Kept>) -> anyhow::Result<String> {
     let name = &me.name;
     let so_far = before.map(|b| samples_of(b.body())).unwrap_or_default();
-    let mut prompt = format!("Messages {name} wrote {to} (newest first):\n");
-    for (i, m) in mine.iter().enumerate() {
-        prompt.push_str(&format!("{}. {}\n", i + 1, conversations::clip(m, 500)));
+    let mine = &bodies(with_opens);
+    let mut prompt = format!(
+        "Messages {name} wrote {to} (newest first; \"(opens)\" marks the first {name} wrote there after a while, the \
+         others answer in a chat that was going):\n"
+    );
+    for (i, (m, opens)) in with_opens.iter().enumerate() {
+        let mark = if *opens { "(opens) " } else { "" };
+        prompt.push_str(&format!("{}. {mark}{}\n", i + 1, conversations::clip(m, 500)));
     }
     if !so_far.is_empty() {
         prompt.push_str("\nThe samples kept so far:\n");
@@ -263,9 +284,11 @@ async fn write_style(st: &State, me: &Owner, system: &str, to: &str, mine: &[Str
         &st.pool,
         "style",
         &format!(
-            "{system} Describe; don't quote whole messages.\n\
+            "{system} Describe; don't quote whole messages. Say how a message starts when it opens a chat and when it answers \
+             in one that's going (a greeting usually opens a chat only: say so when it does).\n\
              Then, on a last line, write SAMPLES: and the numbers of up to {SAMPLES} of the messages given that best show \
-             how they write there (typical ones, of different kinds: a greeting, an answer, a question, a thanks), separated by \
+             how they write there (typical ones, of different kinds, most of them answers in a chat that was going, as \
+             that's what a reply is: an answer, a question, a thanks, and one that opens a chat), separated by \
              commas. Keep the samples kept so far (S1, S2, …) that still show it; take a newer message in place of one only \
              when it shows it better."
         ),
@@ -1011,7 +1034,7 @@ pub async fn to_notes(st: &State) -> anyhow::Result<Json> {
     for (id, connector, profile, messages, at) in rows {
         let Some(c) = conversations::contact(&st.pool, Some(id)).await? else { continue };
         let me = owner::get(&st.pool, &c.user_id).await;
-        let mine = mine_to(st, id, &connector, STYLE_FROM).await?;
+        let mine = bodies(&mine_to(st, id, &connector, STYLE_FROM).await?);
         let text = style_text(&me.name, &profile, usual_length(&mine), &picked("", &[], &mine).1);
         let (title, place) = (folder::style_title(Some(&connector)), folder::of_person(st, &c).await?);
         let note = folder::Note {
@@ -1038,7 +1061,7 @@ pub async fn to_notes(st: &State) -> anyhow::Result<Json> {
     for (id, profile, messages, at) in rows {
         let Some(conv) = conversations::get(&st.pool, id).await? else { continue };
         let me = owner::get(&st.pool, &conv.user_id).await;
-        let mine = mine_in(st, id, STYLE_FROM).await?;
+        let mine = bodies(&mine_in(st, id, STYLE_FROM).await?);
         let text = style_text(&me.name, &profile, usual_length(&mine), &picked("", &[], &mine).1);
         let (title, place) = (folder::style_title(None), folder::of_chat(st, &conv).await?);
         let note = folder::Note { user: &conv.user_id, whose: Whose::Chat(id), kind: folder::STYLE, connector: None, title: &title, folder: &place, items: messages as i64, at: Some(at) };

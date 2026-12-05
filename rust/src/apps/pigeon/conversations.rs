@@ -49,6 +49,13 @@ pub async fn unread_count(pool: &DbPool, user: &str) -> anyhow::Result<i64> {
 pub const CONVERSATION_COLS: &str = "id, user_id, connection_id, connector, external_id, contact_id, title, last_in_at, last_out_at, last_item_at, \
      window_until, attention, needs_note, importance, kind, triaged_at, handled_at, read_at, summary, summary_at, instructions";
 
+fn as_client_name<S: serde::Serializer>(by: &Option<String>, s: S) -> Result<S::Ok, S::Error> {
+    match by {
+        Some(b) => s.serialize_some(&crate::apps::pigeon::oauth::client_name(b)),
+        None => s.serialize_none(),
+    }
+}
+
 #[derive(Debug, Clone, Serialize, FromRow)]
 pub struct Item {
     pub id: Uuid,
@@ -73,7 +80,9 @@ pub struct Item {
     /// the user's sent from the Inbox: "inbox" (they wrote it), "assistant" (an assistant wrote
     /// it on their word: `via_by`); None: from the channel's own app
     pub via: Option<String>,
-    /// the assistant that sent it ("Piuma", an API key's name)
+    /// the assistant that sent it ("Piuma", an API key's name, "Claude"); one stored as its OAuth
+    /// client's URL is shown by its name
+    #[serde(serialize_with = "as_client_name")]
     pub via_by: Option<String>,
     /// an email that came in, out of its inbox (archived, in Gmail or from the Inbox)
     pub archived: bool,

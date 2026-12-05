@@ -114,7 +114,27 @@ pub async fn caller(pool: &DbPool, conf: &McpAuthConf, token: &str) -> Result<(A
         groups: vec![],
         via_api_key: false,
     };
-    Ok((user, claims.client_id.filter(|c| !c.trim().is_empty()).unwrap_or_else(|| "an assistant".into())))
+    Ok((user, claims.client_id.as_deref().map(client_name).filter(|c| !c.is_empty()).unwrap_or_else(|| "an assistant".into())))
+}
+
+/// An OAuth client as a person reads it. A client that names itself by a URL (its metadata
+/// document, "https://claude.ai/oauth/…") is its site: "Claude" for claude.ai, else the site's
+/// name ("Example" for example.com); any other id stays as it is.
+pub fn client_name(id: &str) -> String {
+    let id = id.trim();
+    let Ok(url) = reqwest::Url::parse(id) else { return id.to_string() };
+    let Some(host) = url.host_str() else { return id.to_string() };
+    let host = host.trim_start_matches("www.");
+    match host {
+        "claude.ai" | "claude.com" | "anthropic.com" => "Claude".into(),
+        "chatgpt.com" | "openai.com" => "ChatGPT".into(),
+        _ => {
+            let labels: Vec<&str> = host.split('.').collect();
+            let site = if labels.len() >= 2 { labels[labels.len() - 2] } else { host };
+            let mut c = site.chars();
+            c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
+        }
+    }
 }
 
 fn check(token: &str, key: &DecodingKey, conf: &McpAuthConf) -> Result<Claims, Refused> {
@@ -225,6 +245,15 @@ fn keys_from(set: &Json) -> HashMap<String, DecodingKey> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn client_names() {
+        use super::client_name;
+        assert_eq!(client_name("https://claude.ai/oauth/claude-code-client-metadata"), "Claude");
+        assert_eq!(client_name("https://www.example.com/client.json"), "Example");
+        assert_eq!(client_name("claude"), "claude");
+        assert_eq!(client_name("a-client"), "a-client");
+    }
+
     use super::*;
     use jsonwebtoken::{encode, EncodingKey, Header};
 

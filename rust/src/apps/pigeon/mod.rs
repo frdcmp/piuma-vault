@@ -7,7 +7,8 @@
 //!     someone is always a draft; a big change waits for the user's tap (`confirm`)
 //!   - Pigeon (no chat of its own): `triage` (Jev's questions) then `agent` (the responder writes
 //!     the reply, the intaker tasks, events and questions), under the user's `policy` (off / ask /
-//!     auto) and safeguards (`actions`), paced like a person on chats (`pace`); what it leaves for
+//!     auto) and safeguards (`actions`), paced like a person on chats (`pace`), with no greeting in
+//!     a chat that's going (`greeting`); what it leaves for
 //!     the user is `cards`, on the phone by `alerts` (a message with a sign-in code has "Copy
 //!     code" there: `code`)
 //!   - what Pigeon may tell the people who write: the catalogue of tools and levels (`offer`), who
@@ -49,6 +50,7 @@ pub mod conversations;
 pub mod events;
 pub mod facts;
 pub mod folder;
+pub mod greeting;
 pub mod handlers;
 pub mod health;
 pub mod instructions;

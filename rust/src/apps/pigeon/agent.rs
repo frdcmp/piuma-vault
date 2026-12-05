@@ -38,6 +38,7 @@ use crate::apps::pigeon::connectors::{self, ActionDef, Connector, Kind};
 use crate::apps::pigeon::conversations::{self, Contact, Conversation};
 use crate::apps::pigeon::facts;
 use crate::apps::pigeon::folder;
+use crate::apps::pigeon::greeting;
 use crate::apps::pigeon::instructions;
 use crate::apps::pigeon::owner::{self, Owner};
 use crate::apps::pigeon::people;
@@ -293,7 +294,9 @@ async fn run(st: &State, id: Uuid, mode: Mode<'_>) -> anyhow::Result<Vec<Outcome
     // their replies off: the user answers them, so Pigeon never asks what to tell them
     let replies_off = policy::resolve(&st.pool, &conv.user_id, Kind::Reply, conv.contact_id, Some(conv.id)).await? == Policy::Off;
     let system = system_prompt(&me, &mode, asking, replies_off, pin.is_some());
-    let user = context(st, &me, &conv, contact.as_ref(), &mode, replies_off).await?;
+    // a chat the user's side wrote in lately: a reply continues it, with no greeting
+    let going = if away_mode { None } else { greeting::going(st, &conv).await };
+    let user = context(st, &me, &conv, contact.as_ref(), &mode, replies_off, going).await?;
     // the drafter (the user asked for a reply) may read the vault first; the auto responder and
     // the intaker never do: what they write can go out on its own
     let reply = if drafting {
@@ -316,7 +319,7 @@ async fn run(st: &State, id: Uuid, mode: Mode<'_>) -> anyhow::Result<Vec<Outcome
     // one reply a round: a second is the same answer again
     let mut replied = false;
     let mut asked = false;
-    for call in reply.tool_calls.into_iter().take(MAX_PROPOSALS + 1) {
+    for mut call in reply.tool_calls.into_iter().take(MAX_PROPOSALS + 1) {
         if asking && call.name == ASK_TOOL {
             let question = call.args["question"].as_str().unwrap_or_default().trim().to_string();
             if question.is_empty() || asked {
@@ -340,6 +343,13 @@ async fn run(st: &State, id: Uuid, mode: Mode<'_>) -> anyhow::Result<Vec<Outcome
                 continue;
             }
             replied = true;
+            // a greeting in front of a reply in a going chat comes off, whatever the model wrote
+            if going.is_some() {
+                if let Some(text) = call.args["text"].as_str() {
+                    let them = contact.as_ref().and_then(|c| c.name.as_deref());
+                    call.args["text"] = json!(greeting::strip(text, them));
+                }
+            }
         }
         if let Mode::Draft { compose: true, .. } = mode {
             if let Some(text) = call.args["text"].as_str().map(str::trim).filter(|t| !t.is_empty()) {
@@ -542,7 +552,7 @@ fn system_prompt(me: &Owner, mode: &Mode<'_>, asking: bool, replies_off: bool, p
     );
     let replying = format!(
         "\n- A reply is written as {name}, in the first person, to this person (or this group): match the language, \
-         dialect, length, tone, greetings and emoji use of {name}'s own messages there (the style and its samples below, \
+         dialect, length, tone, greetings (only to open a chat, never in the middle of one) and emoji use of {name}'s own messages there (the style and its samples below, \
          and {name}'s messages in the conversation), and follow {name}'s instructions for Pigeon below, when there are some, above all. One reply at most.\n\
          - Write it the way {name} would, not better: as long as {name}'s messages there usually are (the usual length \
          in the style below; never twice it, but for an answer from one of {name}'s notes, as listed below), one thing only, the answer to the newest messages. No joke, pun or callback added on top, \
@@ -684,7 +694,16 @@ fn system_prompt(me: &Owner, mode: &Mode<'_>, asking: bool, replies_off: bool, p
     s
 }
 
-async fn context(st: &State, me: &Owner, conv: &Conversation, contact: Option<&Contact>, mode: &Mode<'_>, replies_off: bool) -> anyhow::Result<String> {
+#[allow(clippy::too_many_arguments)]
+async fn context(
+    st: &State,
+    me: &Owner,
+    conv: &Conversation,
+    contact: Option<&Contact>,
+    mode: &Mode<'_>,
+    replies_off: bool,
+    going: Option<chrono::Duration>,
+) -> anyhow::Result<String> {
     let name = &me.name;
     let them = conversations::who(contact, conv);
     let handles = conversations::my_handles(&st.pool, &conv.user_id).await?;
@@ -760,6 +779,21 @@ async fn context(st: &State, me: &Owner, conv: &Conversation, contact: Option<&C
         s.push_str(&format!("\nThe channel accepts replies until {}.\n", me.local(w).format("%Y-%m-%d %H:%M")));
     }
     s.push_str(&format!("\nThe conversation (oldest first):\n{}", conversations::transcript(&items, &them, (name, &handles), 2000)));
+    // a greeting opens a chat: in one that's going, a reply goes straight to the answer
+    if !away_mode && conv.connector != "gmail" {
+        match going {
+            Some(since) => s.push_str(&format!(
+                "\nThis chat is going: {name}'s side wrote here {} ago. A reply continues it, as {name}'s own replies in a \
+                 chat do: no greeting at all (no 'Hello', 'Hi', 'Hey', nor {name}'s stretched ones like 'Hellooo' or 'Hiii', \
+                 even when the style below says {name} opens with one), start with the answer itself.\n",
+                greeting::ago(since)
+            )),
+            None => s.push_str(&format!(
+                "\nA reply here opens the chat again after a while: a greeting only if {name} opens chats with one (the style \
+                 below), and only at the start.\n"
+            )),
+        }
+    }
     // what the user told Pigeon here lately: decided, never asked again
     let answers: Vec<(String, String, chrono::DateTime<chrono::Utc>)> = sqlx::query_as(
         "SELECT question, answer, answered_at FROM db_pigeon_questions
