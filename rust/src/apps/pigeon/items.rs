@@ -322,6 +322,24 @@ pub async fn mark_sent(pool: &DbPool, user: &str, conversation: Uuid, text: &str
     Ok(())
 }
 
+/// The messages an action of the user's just sent (`result`: its `message_ids`, else its
+/// `message_id`: the channel's ids), stored as Pigeon's, made theirs ([`mark_mine`]): how many.
+pub async fn mark_sent_ids(pool: &DbPool, conversation: Uuid, result: &serde_json::Value, by: Option<&str>) -> anyhow::Result<usize> {
+    let ids: Vec<String> = match result["message_ids"].as_array() {
+        Some(a) => a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
+        None => result["message_id"].as_str().map(|s| vec![s.to_string()]).unwrap_or_default(),
+    };
+    let items: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM db_pigeon_items WHERE conversation_id = $1 AND external_id = ANY($2) AND author = 'pigeon'")
+        .bind(conversation)
+        .bind(&ids)
+        .fetch_all(pool)
+        .await?;
+    for item in &items {
+        mark_mine(pool, *item, by).await?;
+    }
+    Ok(items.len())
+}
+
 /// They're still writing (a channel that tells, WhatsApp): the triage waiting on the conversation
 /// waits for them to finish, a debounce from now.
 pub async fn still_writing(pool: &DbPool, user: &str, connector: &str, thread: &str, debounce: Duration) -> anyhow::Result<()> {

@@ -153,6 +153,25 @@ async fn send_file(st: &State, user: &str, chat: &str, args: &Json, quoted: Opti
     Ok(json!({ "sent": true, "to": handle_of_chat(chat), "message_id": id }))
 }
 
+/// The user's uploads in `chat`, one message each, `words` as the first one's caption (and the
+/// answer to `quoted`): every message's id. One failing after the first is reported, not an
+/// error: those sent would go again on a second try.
+async fn send_files(st: &State, user: &str, chat: &str, words: &str, files: &[&Json], quoted: Option<&Quoted>) -> anyhow::Result<Json> {
+    let mut ids = Vec::new();
+    for (i, f) in files.iter().enumerate() {
+        let one = json!({ "file": f, "caption": if i == 0 { words } else { "" } });
+        match send_file(st, user, chat, &one, if i == 0 { quoted } else { None }).await {
+            Ok(sent) => ids.push(sent["message_id"].clone()),
+            Err(e) if !ids.is_empty() => {
+                log::warn!("whatsapp: file {} of {} to {chat}: {e:#}", i + 1, files.len());
+                return Ok(json!({ "sent": true, "to": handle_of_chat(chat), "message_id": ids[0], "message_ids": ids, "files": format!("{} of {} sent: {e:#}", i, files.len()) }));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(json!({ "sent": true, "to": handle_of_chat(chat), "message_id": ids[0], "message_ids": ids }))
+}
+
 /// The message a sent one answers, as the bridge takes it (`reply`): its id, whose it is, and
 /// what it said: its words (a file's caption), and for a file what it is.
 fn reply_of(q: &Quoted) -> Json {
@@ -596,10 +615,13 @@ impl Connector for Whatsapp {
         vec![ActionDef {
             name: "send_reply",
             kind: Kind::Reply,
-            description: "Reply in this WhatsApp chat, from the user's number (in a group: to the whole group). Plain text.",
+            description: "Reply in this WhatsApp chat, from the user's number (in a group: to the whole group). Plain text; with `files` (the user's uploads) each file is its own message, the text the first one's caption.",
             params: json!({
                 "type": "object",
-                "properties": { "text": { "type": "string", "description": "The reply's text, as the user (plain text)" } },
+                "properties": {
+                    "text": { "type": "string", "description": "The reply's text, as the user (plain text)" },
+                    "files": { "type": "array", "items": { "type": "object" }, "description": "Files the user uploaded, as the upload returned them" },
+                },
                 "required": ["text"],
             }),
             on_conversation: true,
@@ -619,6 +641,15 @@ impl Connector for Whatsapp {
         let quoted = super::quoted(st, args, conv).await?;
         if action == "send_file" {
             return send_file(st, user, &chat, args, quoted.as_ref()).await;
+        }
+        // files ride along (`args.files`, the user's uploads): each its own message, the words
+        // the first one's caption
+        let files = media::own_files(user, args)?;
+        if !files.is_empty() {
+            if place_of(args)?.is_some() {
+                anyhow::bail!("a place or files on one reply, not both");
+            }
+            return send_files(st, user, &chat, need_str(args, "text")?, &files, quoted.as_ref()).await;
         }
         // a place rides along (`args.place`): the words first, when there are any, then the pin
         let place = place_of(args)?;

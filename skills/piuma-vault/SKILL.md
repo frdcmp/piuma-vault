@@ -205,13 +205,15 @@ description says what it takes.
   else (a PDF, a video, a voice note, a big image) as what it is and its size, with a `note`
   that it can't be shown there. Only a `stored` file can be had: `expired` and `gone` ones are
   no longer kept. Without MCP, `pigeon.py file` saves it to disk.
-- **Files on an email**: `files` on `pigeon_draft_email`, or on `pigeon_draft_reply` and
-  `pigeon_send_reply` in an email conversation, takes the `file` objects an upload returned:
+- **Files on an email or a WhatsApp reply**: `files` on `pigeon_draft_email`, or on
+  `pigeon_draft_reply` and `pigeon_send_reply` in an email or WhatsApp conversation, takes the
+  `file` objects an upload returned:
   `pigeon_upload` (`name`, `mime_type`, `data` in base64; one file a call, at most 25 MB;
   returns `{ "file": {…} }`), or without MCP `pigeon.py upload <path>` (`POST
-  /admin/pigeon/files`, multipart `file`). At most 10 files and 25 MB in all; email only
-  (WhatsApp and Instagram replies take none); a draft's card in the Inbox lists them, so say
-  which files go when you show the text.
+  /admin/pigeon/files`, multipart `file`). At most 10 files and 25 MB in all. On WhatsApp
+  each file goes as its own message, the text as the first one's caption (one photo with its
+  own caption: one reply each); LINE and Instagram replies take none. A draft's card in the
+  Inbox lists them, so say which files go when you show the text.
 - When someone asks for something they hold no permission for, the user gets a 🔑 card in
   the Inbox (answer this once, allow, no); with `ask` the answer is a draft that says what it
   uses; with `auto` it goes out only when Jev is sure they asked, for themselves and nothing

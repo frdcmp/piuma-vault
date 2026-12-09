@@ -395,19 +395,7 @@ pub async fn send_file(st: web::Data<AppState>, u: InboxWriter, path: web::Path<
         };
         // the connector stored it as Pigeon's: it's the user's
         let result = row.result.clone().unwrap_or(Json::Null);
-        let ids: Vec<String> = match result["message_ids"].as_array() {
-            Some(a) => a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
-            None => result["message_id"].as_str().map(|s| vec![s.to_string()]).unwrap_or_default(),
-        };
-        let items: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM db_pigeon_items WHERE conversation_id = $1 AND external_id = ANY($2) AND author = 'pigeon'")
-            .bind(id)
-            .bind(&ids)
-            .fetch_all(&st.pool)
-            .await?;
-        let by = assistant(&u.0);
-        for item in items {
-            items::mark_mine(&st.pool, item, by.as_deref()).await?;
-        }
+        items::mark_sent_ids(&st.pool, id, &result, assistant(&u.0).as_deref()).await?;
         Ok(actions::view(&row))
     }
     .await;

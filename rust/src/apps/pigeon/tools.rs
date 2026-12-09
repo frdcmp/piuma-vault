@@ -33,12 +33,13 @@ fn id(d: &str) -> Json {
     json!({ "type": "string", "description": d })
 }
 
-/// Files an email attaches: each one the user (or their assistant, for them) uploaded.
+/// Files a message attaches (an email, a WhatsApp reply): each one the user (or their
+/// assistant, for them) uploaded.
 fn files_param() -> Json {
     json!({
         "type": "array",
         "items": { "type": "object" },
-        "description": "Files to attach (email only): each the `file` object the upload returned (POST /admin/pigeon/files, or `pigeon.py upload <path>`), as it is. At most 10, 25 MB in all.",
+        "description": "Files to attach (email and WhatsApp): each the `file` object the upload returned (vault_pigeon_upload, POST /admin/pigeon/files, or `pigeon.py upload <path>`), as it is. At most 10, 25 MB in all. On WhatsApp each file is its own message, the text the first one's caption.",
     })
 }
 
@@ -668,12 +669,17 @@ pub async fn run(st: &AppState, user: &str, name: &str, args: &Json) -> anyhow::
             let conv = own_conversation(st, user, id).await?;
             let words = text(args, "text").ok_or_else(|| anyhow::anyhow!("`text` is required: the exact words the user saw"))?;
             let files = attached(user, &conv, args)?;
+            let with_files = files.is_some();
             let by = CALLER.try_with(String::clone).unwrap_or_else(|_| "an assistant".into());
             let aid = actions::queue(st, user, &conv.connector, "send_reply", with_attached(json!({ "text": words }), files), Some(id), &format!("sent by {by}, on the user's word")).await?;
             let row = actions::approve(st, aid, None, BY).await?;
-            // the user's words, an assistant's hand: theirs, marked as its
+            // the user's words, an assistant's hand: theirs, marked as its (a file's caption is
+            // not the words alone: by the messages' ids)
             if row.status == "done" {
-                items::mark_sent(&st.pool, user, id, words.trim(), Some(&by)).await?;
+                let result = row.result.clone().unwrap_or(Json::Null);
+                if !with_files || items::mark_sent_ids(&st.pool, id, &result, Some(&by)).await? == 0 {
+                    items::mark_sent(&st.pool, user, id, words.trim(), Some(&by)).await?;
+                }
             }
             Ok(actions::view(&row))
         }
@@ -959,14 +965,14 @@ pub async fn run(st: &AppState, user: &str, name: &str, args: &Json) -> anyhow::
     }
 }
 
-/// The files a reply attaches (`args.files`): only on an email conversation, only the user's own
-/// uploads. None: no files.
+/// The files a reply attaches (`args.files`): only on an email or WhatsApp conversation, only
+/// the user's own uploads. None: no files.
 fn attached(user: &str, conv: &Conversation, args: &Json) -> anyhow::Result<Option<Json>> {
     if media::own_files(user, args)?.is_empty() {
         return Ok(None);
     }
-    if conv.connector != "gmail" {
-        anyhow::bail!("files go only on email: this is a {} conversation", conv.connector);
+    if !matches!(conv.connector.as_str(), "gmail" | "whatsapp") {
+        anyhow::bail!("files go only on email and WhatsApp: this is a {} conversation", conv.connector);
     }
     Ok(args.get("files").cloned())
 }

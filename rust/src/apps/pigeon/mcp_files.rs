@@ -7,7 +7,7 @@
 //! most `TEXT_MAX`, saying when cut), anything else as what it is, its size and that it can't be
 //! shown here. Every answer carries `download_url`: the file itself, at a link storage signs for
 //! `LINK_SECS`, for an assistant that can fetch one (a PDF, a spreadsheet, a video). `pigeon_upload` (`inbox.write`, as `POST /admin/pigeon/files`): a file sent up in
-//! base64, stored as the user's to attach to an email: the `file` object the draft tools take.
+//! base64, stored as the user's to attach to an email or a WhatsApp reply: the `file` object the draft and send tools take.
 
 use base64::Engine;
 use serde_json::{json, Value as Json};
@@ -60,7 +60,7 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
         ),
         (
             "pigeon_upload",
-            "Store a file to attach to an email, sent here in base64: it is stored as the user's, not sent. Returns `file`: pass it as it is, in `files`, to pigeon_draft_email, or to pigeon_draft_reply or pigeon_send_reply in an email conversation. One file a call, at most 25 MB; one email takes at most 10 files and 25 MB in all.",
+            "Store a file to attach to an email or a WhatsApp reply, sent here in base64: it is stored as the user's, not sent. Returns `file`: pass it as it is, in `files`, to pigeon_draft_email, or to pigeon_draft_reply or pigeon_send_reply in an email or WhatsApp conversation (on WhatsApp each file is its own message, the text the first one's caption). One file a call, at most 25 MB; one message takes at most 10 files and 25 MB in all.",
             json!({ "type": "object", "properties": {
                 "name": { "type": "string", "description": "The file's name, as the email shows it, e.g. invoice.pdf" },
                 "mime_type": { "type": "string", "description": "Its type, e.g. application/pdf, image/jpeg" },
