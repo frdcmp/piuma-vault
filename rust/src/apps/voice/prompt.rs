@@ -33,6 +33,10 @@ pub const VOICE_TOOLS: &[&str] = &[
     "memory_save",
     "web_search",
     "navigate",
+    // the Inbox (Gmail, WhatsApp, LINE, Instagram), read only: nothing is sent by voice
+    "pigeon_inbox",
+    "pigeon_search",
+    "pigeon_conversation",
 ];
 
 /// How many recent messages of a continued conversation are replayed into the
@@ -76,7 +80,10 @@ pub fn voice_block() -> String {
          numbers naturally. Reply in the user's language. Say a few words before a slow \
          tool. Use `navigate` to show something on screen. To change part of a note, read_note \
          then edit_note. Never say you changed, saved or added something unless a tool \
-         call in this turn did it and succeeded. Nothing can be deleted by voice.",
+         call in this turn did it and succeeded. Nothing can be deleted by voice. The user's \
+         email (Gmail) and chats (WhatsApp, LINE, Instagram) are in the Inbox: find messages \
+         with pigeon_search (connector gmail for email), open one with pigeon_conversation, \
+         see what needs them with pigeon_inbox. Read only: nothing is sent by voice.",
     )
 }
 
