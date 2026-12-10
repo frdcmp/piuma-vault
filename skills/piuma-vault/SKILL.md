@@ -162,9 +162,10 @@ description says what it takes.
 ## Inbox rules
 
 - **A message goes only on the user's word.** By default it's a **draft** the user sends from
-  the Inbox (`pigeon_draft_reply`, `pigeon_draft_email`, `pigeon_edit_draft`). When they say
-  send it: show them the exact text first, then `pigeon_send_reply` (new words) or
-  `pigeon_approve` (a waiting draft).
+  the Inbox (`pigeon_draft_reply`, `pigeon_draft_email`, `pigeon_edit_draft`). When they ask
+  to send it ("send", "manda", "yes send"): send at once with `pigeon_send_reply` (new words)
+  or `pigeon_approve` (a waiting draft). If the exact text hasn't been shown yet, show it in
+  the chat first; once the user says send, don't ask again. "Draft" or "bozza" means draft only.
 - **Never set a policy to `auto`** (`pigeon_set_policy`, `pigeon_set_auto`) unless the user
   asks for it.
 - Big changes (merging two people, deleting a rule, switching auto) don't run: they come
