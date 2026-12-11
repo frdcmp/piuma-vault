@@ -13,7 +13,9 @@ use crate::apps::auth::models::AuthenticatedUser;
 use crate::apps::storage::handlers::{download_url, s3_client};
 use crate::db::db::DbPool;
 
-use super::models::{Clip, ClipsQuery, Day, DaysQuery, PutClipQuery};
+use crate::apps::telemetry::{Event, Severity};
+
+use super::models::{Clip, ClipsQuery, Day, DaysQuery, EventBatch, PutClipQuery};
 
 const READ: &str = "recorder.read";
 const WRITE: &str = "recorder.write";
@@ -40,6 +42,9 @@ const FORMATS: &[(&str, &str)] = &[
 const MAX_NAME: usize = 255;
 /// How long a clip's audio link holds.
 const AUDIO_LINK_SECS: i64 = 3600;
+
+/// Engine events taken in one batch.
+const MAX_EVENTS: usize = 1000;
 
 const FIELDS: &str = "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at";
 
@@ -305,4 +310,33 @@ pub async fn delete_clip(
         Ok(_) => HttpResponse::NoContent().finish(),
         Err(e) => failed(e),
     }
+}
+
+/// POST /lifelog/events — the phone's engine log: each event (a clip opened or closed, rest
+/// entered or left and why, a minute's loudness and noise floor, the phone moved, the screen…)
+/// goes to clicklog, category `lifelog`, its fields in the attributes. Nothing is stored here.
+pub async fn events(user: AuthenticatedUser, body: web::Json<EventBatch>) -> HttpResponse {
+    if !check_permission(&user, WRITE) {
+        return forbidden(WRITE);
+    }
+    let EventBatch { app_version, events } = body.into_inner();
+    if events.len() > MAX_EVENTS {
+        return bad(format!("{MAX_EVENTS} events at most in a batch"));
+    }
+    let n = events.len();
+    for ev in events {
+        let Some(at) = chrono::DateTime::from_timestamp_millis(ev.ts) else {
+            continue;
+        };
+        let mut event = Event::new("lifelog", &ev.kind.chars().take(64).collect::<String>(), Severity::Info)
+            .source("mobile")
+            .user(&user)
+            .attrs(serde_json::Value::Object(ev.attrs));
+        event.ts = at.format("%Y-%m-%d %H:%M:%S%.3f").to_string();
+        if !app_version.is_empty() {
+            event.app_version = app_version.chars().take(32).collect();
+        }
+        event.emit();
+    }
+    HttpResponse::Ok().json(json!({ "taken": n }))
 }

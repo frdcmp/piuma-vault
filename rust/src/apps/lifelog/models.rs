@@ -1,5 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -51,4 +52,24 @@ pub struct DaysQuery {
 pub struct ClipsQuery {
     pub day: NaiveDate,
     pub tz: Option<String>,
+}
+
+/// `POST /lifelog/events`: what the phone's engine did and why, a batch at a time.
+#[derive(Debug, Deserialize)]
+pub struct EventBatch {
+    /// The app's version, on every event of the batch.
+    #[serde(default)]
+    pub app_version: String,
+    pub events: Vec<EngineEvent>,
+}
+
+/// One engine event: when (epoch ms) and what (`type`: clip_open, rest_enter, minute…), the
+/// rest (the reason, loudness, the noise floor, battery…) kept as it came.
+#[derive(Debug, Deserialize)]
+pub struct EngineEvent {
+    pub ts: i64,
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(flatten)]
+    pub attrs: Map<String, Value>,
 }
