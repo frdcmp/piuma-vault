@@ -171,6 +171,7 @@ async fn main() -> io::Result<()> {
             .configure(apps::settings::routes::configure_routes)
             .configure(apps::email::routes::configure_routes)
             .configure(apps::recorder::routes::configure_routes)
+            .configure(apps::lifelog::routes::configure_routes)
             .configure(apps::sprites::routes::configure_routes)
             .configure(apps::db_dump::routes::configure_routes)
             .configure(apps::image_gen::routes::configure_routes)

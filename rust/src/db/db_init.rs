@@ -879,6 +879,27 @@ const TABLES: &[TableDefinition] = &[
             "CREATE INDEX IF NOT EXISTS idx_recording_sessions_user ON db_recording_sessions USING btree (user_id, created_at DESC)",
         ],
     },
+    // The lifelog: what the phone heard through the day, one row per clip of sound (the
+    // phone leaves the silence out). The id is the phone's, so an upload sent twice is
+    // one clip; the audio is in S3 at `storage_key` (see apps::lifelog).
+    TableDefinition {
+        name: "db_lifelog_clips",
+        sql: r#"
+            CREATE TABLE db_lifelog_clips (
+                id UUID PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES db_users(id) ON DELETE CASCADE,
+                started_at TIMESTAMPTZ NOT NULL,
+                duration_ms INTEGER NOT NULL CHECK (duration_ms > 0),
+                bytes INTEGER NOT NULL,
+                mime TEXT NOT NULL,
+                storage_key TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        "#,
+        indices: &[
+            "CREATE INDEX IF NOT EXISTS idx_lifelog_clips_user ON db_lifelog_clips USING btree (user_id, started_at)",
+        ],
+    },
     // Scheduled autonomous agent jobs. Recurrence reuses RRULE (expanded by
     // apps::agenda::recurrence) + `dtstart` for the time-of-day, exactly like
     // calendar/tasks — no cron crate. The cron-worker polls `next_run_at`.

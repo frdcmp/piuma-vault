@@ -20,6 +20,7 @@ pub mod settings;
 pub mod sprites;
 pub mod transcription;
 pub mod recorder;
+pub mod lifelog;
 pub mod web_search;
 pub mod web_page;
 pub mod db_dump;
