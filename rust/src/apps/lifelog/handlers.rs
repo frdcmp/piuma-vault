@@ -17,8 +17,8 @@ use crate::apps::telemetry::{Event, Severity};
 
 use super::models::{Clip, ClipsQuery, Day, DaysQuery, EventBatch, PutClipQuery};
 
-const READ: &str = "recorder.read";
-const WRITE: &str = "recorder.write";
+pub(super) const READ: &str = "recorder.read";
+pub(super) const WRITE: &str = "recorder.write";
 
 /// The phone's own clips are ten minutes at most (about 2.4 MB); a file from a folder, a call
 /// recording, can be hours.
@@ -48,20 +48,20 @@ const MAX_EVENTS: usize = 1000;
 
 const FIELDS: &str = "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at";
 
-fn forbidden(scope: &str) -> HttpResponse {
+pub(super) fn forbidden(scope: &str) -> HttpResponse {
     HttpResponse::Forbidden().json(json!({ "error": format!("{scope} permission required") }))
 }
 
-fn bad(msg: impl Into<String>) -> HttpResponse {
+pub(super) fn bad(msg: impl Into<String>) -> HttpResponse {
     HttpResponse::BadRequest().json(json!({ "error": msg.into() }))
 }
 
-fn failed(msg: impl std::fmt::Display) -> HttpResponse {
+pub(super) fn failed(msg: impl std::fmt::Display) -> HttpResponse {
     log::error!("lifelog: {msg}");
     HttpResponse::InternalServerError().json(json!({ "error": msg.to_string() }))
 }
 
-fn zone(tz: Option<&str>) -> Result<Tz, HttpResponse> {
+pub(super) fn zone(tz: Option<&str>) -> Result<Tz, HttpResponse> {
     match tz {
         None => Ok(Tz::UTC),
         Some(name) => name.parse().map_err(|_| bad(format!("unknown time zone: {name}"))),
@@ -177,8 +177,9 @@ pub async fn put_clip(
     HttpResponse::Created().json(json!({ "id": id, "stored": true }))
 }
 
-/// GET /lifelog/days?tz=Asia/Bangkok&limit=60 — the days with clips, newest first: how many,
-/// how long in all, the first and the last.
+/// GET /lifelog/days?tz=Asia/Bangkok&limit=60 — the days with something in them, newest first:
+/// the clips (how many, how long in all), the photos from the phone's folders, and (when the user
+/// keeps them in, `db_lifelog_settings.chat_photos`) the Inbox's photos; the first and the last.
 pub async fn days(
     user: AuthenticatedUser,
     pool: web::Data<DbPool>,
@@ -192,13 +193,19 @@ pub async fn days(
         Err(r) => return r,
     };
     let limit = query.limit.unwrap_or(60).clamp(1, 366);
-    match sqlx::query_as::<_, Day>(
-        "SELECT (started_at AT TIME ZONE $2)::date AS day, COUNT(*) AS clips, \
-                SUM(duration_ms)::bigint AS duration_ms, SUM(bytes)::bigint AS bytes, \
-                MIN(started_at) AS first_at, MAX(started_at) AS last_at \
-         FROM db_lifelog_clips WHERE user_id = $1 \
-         GROUP BY 1 ORDER BY 1 DESC LIMIT $3",
-    )
+    match sqlx::query_as::<_, Day>(&format!(
+        "WITH chat AS (SELECT COALESCE((SELECT chat_photos FROM db_lifelog_settings WHERE user_id = $1), FALSE) AS shown), \
+         ev AS ( \
+           SELECT started_at AS at, 1 AS clip, duration_ms::bigint AS ms, bytes::bigint AS bytes, 0 AS photo, 0 AS chat \
+             FROM db_lifelog_clips WHERE user_id = $1 \
+           UNION ALL SELECT taken_at, 0, 0, bytes, 1, 0 FROM db_lifelog_photos WHERE user_id = $1 \
+           UNION ALL SELECT i.at, 0, 0, 0, 0, 1 FROM {CHAT_PHOTOS_FROM} CROSS JOIN chat WHERE chat.shown AND {CHAT_PHOTOS_WHERE} \
+         ) \
+         SELECT (at AT TIME ZONE $2)::date AS day, SUM(clip)::bigint AS clips, SUM(ms)::bigint AS duration_ms, \
+                SUM(bytes)::bigint AS bytes, SUM(photo)::bigint AS photos, SUM(chat)::bigint AS chat_photos, \
+                MIN(at) AS first_at, MAX(at) AS last_at \
+         FROM ev GROUP BY 1 ORDER BY 1 DESC LIMIT $3"
+    ))
     .bind(&user.user_id)
     .bind(tz.name())
     .bind(limit)
@@ -209,6 +216,14 @@ pub async fn days(
         Err(e) => failed(e),
     }
 }
+
+/// The Inbox's photos of user `$1` (sent and received, not Gmail's: a mail's pictures are mostly
+/// logos), one row each: `i` the message, `c` its chat, `m` the photo's entry in its `media`.
+pub(super) const CHAT_PHOTOS_FROM: &str = "db_pigeon_items i \
+    JOIN db_pigeon_conversations c ON c.id = i.conversation_id \
+    CROSS JOIN LATERAL jsonb_array_elements(i.media) m";
+pub(super) const CHAT_PHOTOS_WHERE: &str =
+    "c.user_id = $1 AND c.connector <> 'gmail' AND m->>'kind' = 'image' AND m->>'status' = 'stored'";
 
 /// GET /lifelog/clips?day=2026-12-12&tz=Asia/Bangkok — one day's clips, in the order they
 /// were recorded.

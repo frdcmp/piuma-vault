@@ -2,10 +2,14 @@
 //! out, as clips of a few seconds to ten minutes; it also brings the audio files that appear in
 //! the folders the user chose (the phone's call recordings). Each one is uploaded here
 //! (`handlers::put_clip`), its audio stored in S3 under `lifelog/{user}/{day}/{id}.{ext}` and its
-//! row in `db_lifelog_clips`, then read back by day. Nothing is transcribed yet.
+//! row in `db_lifelog_clips`, then read back by day. Photos too (`photos`): the ones from the
+//! phone's folders, described by a model that sees images, and the Inbox's chats' (as Pigeon saw
+//! them) when the user keeps them in. The phone's engine log goes on to clicklog (`events`).
+//! Nothing is transcribed yet.
 //!
 //! Reads need `recorder.read`, the rest `recorder.write` (`admin_access` passes both).
 
 pub mod handlers;
 pub mod models;
+pub mod photos;
 pub mod routes;

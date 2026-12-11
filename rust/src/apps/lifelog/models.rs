@@ -26,6 +26,8 @@ pub struct Day {
     pub clips: i64,
     pub duration_ms: i64,
     pub bytes: i64,
+    pub photos: i64,
+    pub chat_photos: i64,
     pub first_at: DateTime<Utc>,
     pub last_at: DateTime<Utc>,
 }

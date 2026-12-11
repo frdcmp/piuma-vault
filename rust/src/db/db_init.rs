@@ -905,6 +905,49 @@ const TABLES: &[TableDefinition] = &[
             "CREATE INDEX IF NOT EXISTS idx_lifelog_clips_user ON db_lifelog_clips USING btree (user_id, started_at)",
         ],
     },
+    // The lifelog's photos: the ones that appear in the folders the user chose on the phone (the
+    // camera, screenshots), made smaller there and sent here, described by a model that sees
+    // images (`seen`), with when and, when the photo says it, where it was taken. The id is the
+    // phone's; the image is in S3 at `storage_key` (see apps::lifelog::photos).
+    TableDefinition {
+        name: "db_lifelog_photos",
+        sql: r#"
+            CREATE TABLE db_lifelog_photos (
+                id UUID PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES db_users(id) ON DELETE CASCADE,
+                taken_at TIMESTAMPTZ NOT NULL,
+                folder TEXT,
+                name TEXT,
+                width INTEGER,
+                height INTEGER,
+                bytes INTEGER NOT NULL,
+                storage_key TEXT NOT NULL,
+                lat DOUBLE PRECISION,
+                lon DOUBLE PRECISION,
+                seen TEXT,
+                seen_status TEXT NOT NULL DEFAULT 'looking'
+                    CHECK (seen_status IN ('looking', 'done', 'failed', 'skipped')),
+                seen_error TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        "#,
+        indices: &[
+            "CREATE INDEX IF NOT EXISTS idx_lifelog_photos_user ON db_lifelog_photos USING btree (user_id, taken_at)",
+        ],
+    },
+    // The lifelog's choices kept in the vault (the phone's own are kept on the phone):
+    // `chat_photos`, the Inbox's photos (sent and received, as Pigeon saw them) in the days.
+    TableDefinition {
+        name: "db_lifelog_settings",
+        sql: r#"
+            CREATE TABLE db_lifelog_settings (
+                user_id TEXT PRIMARY KEY REFERENCES db_users(id) ON DELETE CASCADE,
+                chat_photos BOOLEAN NOT NULL DEFAULT FALSE,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        "#,
+        indices: &[],
+    },
     // Scheduled autonomous agent jobs. Recurrence reuses RRULE (expanded by
     // apps::agenda::recurrence) + `dtstart` for the time-of-day, exactly like
     // calendar/tasks — no cron crate. The cron-worker polls `next_run_at`.
