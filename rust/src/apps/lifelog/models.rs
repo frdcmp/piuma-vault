@@ -10,6 +10,11 @@ pub struct Clip {
     pub duration_ms: i32,
     pub bytes: i32,
     pub mime: String,
+    /// `mic`: the lifelog's own recording; `file`: a file from one of the user's folders.
+    pub source: String,
+    /// For a file: the name of the folder it came from, and its own.
+    pub folder: Option<String>,
+    pub name: Option<String>,
     pub created_at: DateTime<Utc>,
 }
 
@@ -24,11 +29,14 @@ pub struct Day {
     pub last_at: DateTime<Utc>,
 }
 
-/// `PUT /lifelog/clips/{id}`: when the clip began and how long it is; the body is the audio.
+/// `PUT /lifelog/clips/{id}`: when the clip began and how long it is, and for a file from one
+/// of the user's folders that folder's name and its own; the body is the audio.
 #[derive(Debug, Deserialize)]
 pub struct PutClipQuery {
     pub started_at: DateTime<Utc>,
     pub duration_ms: i32,
+    pub folder: Option<String>,
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

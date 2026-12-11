@@ -18,14 +18,30 @@ use super::models::{Clip, ClipsQuery, Day, DaysQuery, PutClipQuery};
 const READ: &str = "recorder.read";
 const WRITE: &str = "recorder.write";
 
-/// The phone closes a clip at ten minutes (about 2.4 MB at 32 kbps): room to spare.
-pub const MAX_CLIP_BYTES: usize = 20 * 1024 * 1024;
-/// The one format the phone records in: AAC in an MP4 container.
-const MIME: &str = "audio/mp4";
+/// The phone's own clips are ten minutes at most (about 2.4 MB); a file from a folder, a call
+/// recording, can be hours.
+pub const MAX_CLIP_BYTES: usize = 100 * 1024 * 1024;
+/// The audio taken, with the extension it's stored under: the lifelog records AAC in MP4; a
+/// file from a folder is whatever the app that made it wrote.
+const FORMATS: &[(&str, &str)] = &[
+    ("audio/mp4", "m4a"),
+    ("audio/aac", "aac"),
+    ("audio/mpeg", "mp3"),
+    ("audio/ogg", "ogg"),
+    ("audio/opus", "opus"),
+    ("audio/wav", "wav"),
+    ("audio/x-wav", "wav"),
+    ("audio/webm", "webm"),
+    ("audio/amr", "amr"),
+    ("audio/3gpp", "3gp"),
+    ("audio/flac", "flac"),
+];
+/// The longest folder or file name kept.
+const MAX_NAME: usize = 255;
 /// How long a clip's audio link holds.
 const AUDIO_LINK_SECS: i64 = 3600;
 
-const FIELDS: &str = "id, started_at, duration_ms, bytes, mime, created_at";
+const FIELDS: &str = "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at";
 
 fn forbidden(scope: &str) -> HttpResponse {
     HttpResponse::Forbidden().json(json!({ "error": format!("{scope} permission required") }))
@@ -47,9 +63,10 @@ fn zone(tz: Option<&str>) -> Result<Tz, HttpResponse> {
     }
 }
 
-/// PUT /lifelog/clips/{id}?started_at=…&duration_ms=… — one clip, the audio as the body
-/// (`Content-Type: audio/mp4`). The id is the phone's: sent again, the clip is already here
-/// and nothing changes.
+/// PUT /lifelog/clips/{id}?started_at=…&duration_ms=…[&folder=…&name=…] — one clip, the audio
+/// as the body (`Content-Type` one of `FORMATS`). With `folder` it's a file from one of the
+/// user's folders (`source` file), else the lifelog's own recording. The id is the phone's:
+/// sent again, the clip is already here and nothing changes.
 pub async fn put_clip(
     user: AuthenticatedUser,
     pool: web::Data<DbPool>,
@@ -63,16 +80,24 @@ pub async fn put_clip(
     }
     let pool = pool.get_ref();
     let id = path.into_inner();
-    let PutClipQuery { started_at, duration_ms } = query.into_inner();
+    let PutClipQuery { started_at, duration_ms, folder, name } = query.into_inner();
 
     let mime = req
         .headers()
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .unwrap_or_default();
-    if mime != MIME {
-        return bad(format!("the audio must be {MIME}, not {mime:?}"));
+    let Some(&(mime, ext)) = FORMATS.iter().find(|(m, _)| *m == mime) else {
+        return bad(format!("not an audio format taken here: {mime:?}"));
+    };
+    let folder = folder.map(|f| f.trim().to_string()).filter(|f| !f.is_empty());
+    let name = name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+    if folder.as_ref().is_some_and(|f| f.chars().count() > MAX_NAME)
+        || name.as_ref().is_some_and(|n| n.chars().count() > MAX_NAME)
+    {
+        return bad(format!("folder and name are {MAX_NAME} characters at most"));
     }
+    let source = if folder.is_some() { "file" } else { "mic" };
     if body.is_empty() {
         return bad("the audio is empty");
     }
@@ -103,7 +128,7 @@ pub async fn put_clip(
     }
 
     let key = format!(
-        "lifelog/{}/{}/{id}.m4a",
+        "lifelog/{}/{}/{id}.{ext}",
         user.user_id,
         started_at.format("%Y-%m-%d")
     );
@@ -117,7 +142,7 @@ pub async fn put_clip(
         .bucket(&bucket)
         .key(&key)
         .body(ByteStream::from(body.to_vec()))
-        .content_type(MIME)
+        .content_type(mime)
         .send()
         .await
     {
@@ -125,16 +150,20 @@ pub async fn put_clip(
     }
 
     if let Err(e) = sqlx::query(
-        "INSERT INTO db_lifelog_clips (id, user_id, started_at, duration_ms, bytes, mime, storage_key) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING",
+        "INSERT INTO db_lifelog_clips \
+         (id, user_id, started_at, duration_ms, bytes, mime, storage_key, source, folder, name) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING",
     )
     .bind(id)
     .bind(&user.user_id)
     .bind(started_at)
     .bind(duration_ms)
     .bind(bytes)
-    .bind(MIME)
+    .bind(mime)
     .bind(&key)
+    .bind(source)
+    .bind(&folder)
+    .bind(&name)
     .execute(pool)
     .await
     {

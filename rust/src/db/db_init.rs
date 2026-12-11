@@ -880,8 +880,10 @@ const TABLES: &[TableDefinition] = &[
         ],
     },
     // The lifelog: what the phone heard through the day, one row per clip of sound (the
-    // phone leaves the silence out). The id is the phone's, so an upload sent twice is
-    // one clip; the audio is in S3 at `storage_key` (see apps::lifelog).
+    // phone leaves the silence out, `source` mic), and the audio files it found in the
+    // folders the user chose (`source` file: a call recording, with its `folder` and file
+    // `name`). The id is the phone's, so an upload sent twice is one clip; the audio is in
+    // S3 at `storage_key` (see apps::lifelog).
     TableDefinition {
         name: "db_lifelog_clips",
         sql: r#"
@@ -893,6 +895,9 @@ const TABLES: &[TableDefinition] = &[
                 bytes INTEGER NOT NULL,
                 mime TEXT NOT NULL,
                 storage_key TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'mic' CHECK (source IN ('mic', 'file')),
+                folder TEXT,
+                name TEXT,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         "#,

@@ -1,7 +1,8 @@
 //! The lifelog: the phone records all day and keeps only what it heard, leaving the silence
-//! out, as clips of a few seconds to ten minutes. Each clip is uploaded here (`handlers::put_clip`),
-//! its audio stored in S3 under `lifelog/{user}/{day}/{id}.m4a` and its row in `db_lifelog_clips`,
-//! then read back by day. The clips are not transcribed yet.
+//! out, as clips of a few seconds to ten minutes; it also brings the audio files that appear in
+//! the folders the user chose (the phone's call recordings). Each one is uploaded here
+//! (`handlers::put_clip`), its audio stored in S3 under `lifelog/{user}/{day}/{id}.{ext}` and its
+//! row in `db_lifelog_clips`, then read back by day. Nothing is transcribed yet.
 //!
 //! Reads need `recorder.read`, the rest `recorder.write` (`admin_access` passes both).
 
