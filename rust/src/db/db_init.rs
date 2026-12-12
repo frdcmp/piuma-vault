@@ -883,7 +883,9 @@ const TABLES: &[TableDefinition] = &[
     // phone leaves the silence out, `source` mic), and the audio files it found in the
     // folders the user chose (`source` file: a call recording, with its `folder` and file
     // `name`). The id is the phone's, so an upload sent twice is one clip; the audio is in
-    // S3 at `storage_key` (see apps::lifelog).
+    // S3 at `storage_key` (see apps::lifelog). Its transcript (`transcript`, JSON, its format
+    // in apps::lifelog::transcribe) is written at night: `waiting` until then, `no_speech` when
+    // it held only noise.
     TableDefinition {
         name: "db_lifelog_clips",
         sql: r#"
@@ -898,11 +900,18 @@ const TABLES: &[TableDefinition] = &[
                 source TEXT NOT NULL DEFAULT 'mic' CHECK (source IN ('mic', 'file')),
                 folder TEXT,
                 name TEXT,
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                transcript_status TEXT NOT NULL DEFAULT 'waiting'
+                    CHECK (transcript_status IN ('waiting', 'done', 'no_speech', 'failed')),
+                transcript JSONB,
+                transcript_error TEXT,
+                transcribed_at TIMESTAMPTZ
             )
         "#,
         indices: &[
             "CREATE INDEX IF NOT EXISTS idx_lifelog_clips_user ON db_lifelog_clips USING btree (user_id, started_at)",
+            "CREATE INDEX IF NOT EXISTS idx_lifelog_clips_waiting ON db_lifelog_clips USING btree (started_at) WHERE transcript_status = 'waiting'",
+            "CREATE INDEX IF NOT EXISTS idx_lifelog_clips_transcript_fts ON db_lifelog_clips USING gin (to_tsvector('simple', COALESCE(transcript->>'text', '')))",
         ],
     },
     // The lifelog's photos: the ones that appear in the folders the user chose on the phone (the

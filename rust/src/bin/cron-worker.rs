@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use backend::apps::agents::runner::{run_turn, RunOptions};
 use backend::apps::cron::models::{compute_next_run, CronJobRow};
+use backend::apps::lifelog;
 use backend::apps::notifications::{notify, Channels, NewNotification};
 use backend::db;
 use backend::db::db::DbPool;
@@ -45,11 +46,29 @@ fn main() {
         let poll_interval = Duration::from_secs(30);
         let prune_interval = Duration::from_secs(3600);
         let mut last_prune: Option<std::time::Instant> = None;
+        // The lifelog's transcripts: a sweep at a time, never two at once.
+        let transcribing = std::rc::Rc::new(std::cell::Cell::new(false));
+        let transcribe_interval = Duration::from_secs(300);
+        let mut last_transcribe: Option<std::time::Instant> = None;
         loop {
             // Hourly: prune note version history down to the retention tiers.
             if last_prune.is_none_or(|t| t.elapsed() >= prune_interval) {
                 prune_note_versions(&pool).await;
                 last_prune = Some(std::time::Instant::now());
+            }
+
+            // Every 5 minutes, in the hours set for it (apps::lifelog::transcribe).
+            if !transcribing.get() && last_transcribe.is_none_or(|t| t.elapsed() >= transcribe_interval) {
+                last_transcribe = Some(std::time::Instant::now());
+                transcribing.set(true);
+                let (pool, busy) = (pool.clone(), transcribing.clone());
+                tokio::task::spawn_local(async move {
+                    let n = lifelog::transcribe::sweep(&pool).await;
+                    if n > 0 {
+                        log::info!("[lifelog] {n} clip(s) transcribed");
+                    }
+                    busy.set(false);
+                });
             }
 
             let claimed = claim_due(&pool).await;

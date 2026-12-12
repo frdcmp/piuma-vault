@@ -5,7 +5,7 @@
 //! row in `db_lifelog_clips`, then read back by day. Photos too (`photos`): the ones from the
 //! phone's folders, described by a model that sees images, and the Inbox's chats' (as Pigeon saw
 //! them) when the user keeps them in. The phone's engine log goes on to clicklog (`events`).
-//! Nothing is transcribed yet.
+//! Each clip is transcribed at night, by the cron-worker (`transcribe`), onto its own row.
 //!
 //! Reads need `recorder.read`, the rest `recorder.write` (`admin_access` passes both).
 
@@ -13,3 +13,4 @@ pub mod handlers;
 pub mod models;
 pub mod photos;
 pub mod routes;
+pub mod transcribe;

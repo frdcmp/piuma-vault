@@ -17,6 +17,10 @@ pub struct Clip {
     pub folder: Option<String>,
     pub name: Option<String>,
     pub created_at: DateTime<Utc>,
+    /// `waiting`, `done`, `no_speech` or `failed` (see `transcribe`).
+    pub transcript_status: String,
+    /// What was said, as JSON (its format in `transcribe`); null until `done`.
+    pub transcript: Option<Value>,
 }
 
 /// One day of the lifelog, in the caller's time zone.
