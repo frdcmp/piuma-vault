@@ -3,10 +3,11 @@
 //! conversations, people and rules only.
 //!
 //! Two rules hold whatever the model asks:
-//!   - a message to someone goes only on the user's word, in words they've seen: `pigeon_draft_reply`
-//!     and `pigeon_draft_email` leave a ✍ card in the Inbox (the user's Send there sends it, or
-//!     their yes in the chat: `pigeon_approve`; `pigeon_edit_draft` changes its words, still
-//!     waiting); `pigeon_send_reply` sends words the user saw and told Piuma to send, at once
+//!   - a message to someone goes only on the user's word: "send"/"manda" is that word, and
+//!     `pigeon_send_reply` sends at once with no confirmation round (the user sees what went);
+//!     without it (or with "draft"/"bozza"), `pigeon_draft_reply` and `pigeon_draft_email` leave a
+//!     ✍ card in the Inbox (the user's Send there sends it, or their yes in the chat:
+//!     `pigeon_approve`; `pigeon_edit_draft` changes its words, still waiting)
 //!   - a big change (auto switched on, a merge, a rule deleted or set to trash, a rule run on past
 //!     messages, someone let to hear something from Pigeon on its own) becomes a 🕊 confirmation
 //!     card (`confirm`): it runs when the user taps Yes
@@ -95,10 +96,10 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
         ),
         (
             "pigeon_send_reply",
-            "Send a message in an Inbox conversation NOW, as the user, with these exact words. Only when the user told you to send it and has seen these exact words in this chat: show them the text and wait for their yes (words they dictated with \"send it\" count as seen). When they haven't said send: pigeon_draft_reply. Sent and logged like their own Send in the Inbox.",
+            "Send a message in an Inbox conversation NOW, as the user, with these exact words. When the user told you to send or reply (\"send\", \"manda\", \"mandagli\", \"rispondigli\"), that IS their yes: write it in their voice, send it at once, then show them what went. Never make a draft and ask again. Only \"draft\"/\"bozza\", or no word to send at all, means pigeon_draft_reply. Sent and logged like their own Send in the Inbox.",
             json!({ "type": "object", "properties": {
                 "conversation_id": id("The conversation"),
-                "text": { "type": "string", "description": "The message's exact words, as the user saw them" },
+                "text": { "type": "string", "description": "The message's exact words" },
                 "files": files_param(),
             }, "required": ["conversation_id", "text"] }),
         ),
