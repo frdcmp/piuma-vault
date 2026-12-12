@@ -43,31 +43,16 @@ pub const VOICE_TOOLS: &[&str] = &[
 /// system instruction, so the voice model knows what was said before.
 const HISTORY_MESSAGES: i64 = 20;
 
-/// Wake-phrase mode: Piuma stays silent until addressed by name, so a voice
-/// session can stay open in a room without answering the TV or other people.
-/// It is an instruction to the model (gemini-3.8-live's proactive audio lets it
-/// choose not to respond), not a hard gate: everything the mic picks up is
-/// still sent. Set to false to answer every utterance again.
-pub const REQUIRE_WAKE_PHRASE: bool = true;
-/// The phrase that addresses Piuma in wake-phrase mode (shown in the clients).
+/// The wake word. The clients listen for it themselves (openWakeWord on the
+/// device: the phone's native-voice WakeWord, the web's wakeWord.js) and send
+/// the model nothing until they hear it, so the model is never asked to stay
+/// silent; they go back to sleep after a quiet stretch. Sent to the clients as
+/// a hint ("say OK Piuma").
 pub const WAKE_PHRASE: &str = "OK Piuma";
 
-/// The wake phrase in effect for new sessions, if any.
+/// The wake word, for the clients.
 pub fn wake_phrase() -> Option<&'static str> {
-    REQUIRE_WAKE_PHRASE.then_some(WAKE_PHRASE)
-}
-
-/// The wake-phrase rule, when enabled. Placed last so it wins over the rest.
-pub fn wake_block() -> Option<String> {
-    let phrase = wake_phrase()?;
-    Some(format!(
-        "# STRICT RULE — only answer when called by name\n\n\
-         The mic is always open; most of what you hear is not for you. Respond ONLY to \
-         utterances containing your name (\"{phrase}\", \"Piuma\"; transcripts may write \
-         \"Puma\"), follow-ups included. Anything else — even assistant-like questions — \
-         gets no reply, no filler, no tool calls. If unsure, stay silent. Never repeat the \
-         wake phrase."
-    ))
+    Some(WAKE_PHRASE)
 }
 
 /// Spoken-style rules. Placed after the personality so it wins over any
@@ -83,7 +68,9 @@ pub fn voice_block() -> String {
          call in this turn did it and succeeded. Nothing can be deleted by voice. The user's \
          email (Gmail) and chats (WhatsApp, LINE, Instagram) are in the Inbox: find messages \
          with pigeon_search (connector gmail for email), open one with pigeon_conversation, \
-         see what needs them with pigeon_inbox. Read only: nothing is sent by voice.",
+         see what needs them with pigeon_inbox. Read only: nothing is sent by voice. The user \
+         wakes you with \"OK Piuma\": when what you hear starts with it, it is only the wake \
+         word, not part of the request; never repeat it.",
     )
 }
 

@@ -24,8 +24,8 @@ pub struct StartSessionResp {
     pub model: String,
     pub ws_url: String,
     pub setup: Value,
-    /// When set, Piuma only answers when addressed with this phrase (see
-    /// `prompt::REQUIRE_WAKE_PHRASE`); clients show it as a hint.
+    /// The wake word the clients listen for before sending any audio
+    /// (`prompt::WAKE_PHRASE`); they show it as a hint.
     pub wake_phrase: Option<String>,
 }
 

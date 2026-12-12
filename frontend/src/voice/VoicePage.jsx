@@ -99,6 +99,7 @@ export default function VoicePage() {
 	const error = useVoiceStore((s) => s.error);
 	const muted = useVoiceStore((s) => s.muted);
 	const wakePhrase = useVoiceStore((s) => s.wakePhrase);
+	const asleep = useVoiceStore((s) => s.asleep);
 	const micLevel = useVoiceStore((s) => s.micLevel);
 	const outLevel = useVoiceStore((s) => s.outLevel);
 	const userText = useVoiceStore((s) => s.userText);
@@ -106,25 +107,32 @@ export default function VoicePage() {
 	const tools = useVoiceStore((s) => s.tools);
 
 	const active = status !== "idle" && status !== "error";
-	// The equalizer bounces with whoever is talking.
+	const sleeping = active && asleep;
+	// The equalizer bounces with whoever is talking (not while asleep).
 	const level =
-		status === "speaking" ? outLevel : status === "listening" ? micLevel : 0;
+		status === "speaking"
+			? outLevel
+			: status === "listening" && !asleep
+				? micLevel
+				: 0;
 
 	return (
 		<div className="voice-page">
 			<Starfield />
 
-			<div className={`voice-stage is-${status}`}>
+			<div
+				className={`voice-stage is-${status}${sleeping ? " is-asleep" : ""}`}
+			>
 				<TalkingPiuma status={status} outLevel={outLevel} />
 				<PixelEqualizer status={status} level={level} />
 			</div>
 
-			<div className={`voice-status is-${status}`}>
+			<div className={`voice-status is-${sleeping ? "asleep" : status}`}>
 				<span className="voice-status-dot" aria-hidden="true" />
 				{muted && active
 					? "muted"
-					: status === "listening" && wakePhrase
-						? `listening · say “${wakePhrase}”`
+					: sleeping
+						? `asleep · say “${wakePhrase || "OK Piuma"}”`
 						: STATUS_LABEL[status]}
 			</div>
 
@@ -156,6 +164,14 @@ export default function VoicePage() {
 			<div className="voice-controls">
 				{active ? (
 					<>
+						{sleeping && (
+							<PvButton
+								variant="primary"
+								onClick={() => voiceEngine.wake("click")}
+							>
+								WAKE
+							</PvButton>
+						)}
 						<PvButton onClick={() => voiceEngine.setMuted(!muted)}>
 							{muted ? "UNMUTE" : "MUTE"}
 						</PvButton>

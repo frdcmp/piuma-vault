@@ -10,11 +10,19 @@ import useVoiceStore from "./voiceStore";
 // The audio goes straight to the provider (Gemini Live); the backend only mints
 // the short-lived session (`ws_url` + the `setup` message), runs every tool
 // call, and stores each finished turn in the conversation.
+//
+// Asleep until "OK Piuma": the mic stays open but nothing goes to the model;
+// the browser listens for the wake word itself (wakeWord.js). When it hears
+// it, the last ~2 s (the wake word and what follows it) go first, then the
+// live mic. After AWAKE_IDLE_MS of quiet, it goes back to sleep. Clicking Piuma
+// wakes it too. The same on the phone (piuma-vault-mobile src/voice).
 
 const BASE = import.meta.env.BASE_URL;
 const IN_RATE = 16000; // mic → model: PCM16 mono
 const OUT_RATE = 24000; // model → speaker: PCM16 mono
 const CHUNK_SAMPLES = 640; // 40 ms of mic audio per WebSocket message
+const PREROLL_SAMPLES = IN_RATE * 2; // the last 2 s, sent when woken
+const AWAKE_IDLE_MS = 20000; // quiet this long (nobody speaking) → asleep again
 
 const decoder = new TextDecoder();
 
@@ -98,6 +106,13 @@ class VoiceEngine {
 	toolsInFlight = 0;
 	spokeSinceTool = true;
 	saveChain = Promise.resolve();
+	// Wake word: awake = the mic goes to the model. preRoll holds the last
+	// samples while asleep.
+	wakeWord = null;
+	awake = true;
+	preRoll = [];
+	lastActivity = 0;
+	idleTimer = null;
 
 	// { startSession, runTool, saveTurn, navigate, focusConversation }
 	setDeps(deps) {
@@ -120,13 +135,71 @@ class VoiceEngine {
 		patch({ status: "connecting" });
 		try {
 			await this.openAudio();
+			await this.startWakeWord();
 			await this.connect();
 		} catch (err) {
 			this.fail(describeError(err));
 		}
 	}
 
+	// Asleep, listening for "OK Piuma"; without the models (they didn't load),
+	// awake from the start as before.
+	async startWakeWord() {
+		try {
+			// onnxruntime and the models load on the first voice session only.
+			const { default: WakeWord } = await import("./wakeWord");
+			const ww = new WakeWord((score) => this.wake("wake_word", score));
+			await ww.ready();
+			this.wakeWord = ww;
+			this.sleep();
+		} catch (err) {
+			report("wake_word_unavailable", describeError(err), {}, "warn");
+			this.wakeWord = null;
+			this.wake("no_wake_word");
+		}
+	}
+
+	// "OK Piuma" heard (or Piuma clicked): the conversation can start.
+	wake(how = "click", score = null) {
+		if (this.awake && how === "click") return;
+		this.awake = true;
+		this.touch();
+		const pre = Int16Array.from(this.preRoll);
+		this.preRoll = [];
+		this.queueMic(pre);
+		patch({ asleep: false });
+		if (how === "wake_word")
+			report("wake", `heard (${score?.toFixed(2)})`, { score }, "info");
+		clearInterval(this.idleTimer);
+		this.idleTimer = setInterval(() => this.maybeSleep(), 1000);
+	}
+
+	// Back to waiting for "OK Piuma"; the model hears nothing until then.
+	sleep() {
+		this.awake = false;
+		this.pending = [];
+		this.preRoll = [];
+		clearInterval(this.idleTimer);
+		this.idleTimer = null;
+		this.wakeWord?.reset();
+		if (this.ready) this.send({ realtimeInput: { audioStreamEnd: true } });
+		patch({ asleep: !!this.wakeWord });
+	}
+
+	touch() {
+		this.lastActivity = Date.now();
+	}
+
+	maybeSleep() {
+		if (!this.awake || !this.wakeWord || !this.active) return;
+		if (store().status !== "listening" || this.toolsInFlight > 0) return;
+		if (Date.now() - this.lastActivity >= AWAKE_IDLE_MS) this.sleep();
+	}
+
 	stop() {
+		clearInterval(this.idleTimer);
+		this.idleTimer = null;
+		this.wakeWord = null;
 		this.closeSocket();
 		this.closeAudio();
 		this.saveTurn();
@@ -140,6 +213,9 @@ class VoiceEngine {
 	}
 
 	fail(message, attributes = {}) {
+		clearInterval(this.idleTimer);
+		this.idleTimer = null;
+		this.wakeWord = null;
 		report("session_failed", message, {
 			status: store().status,
 			...attributes,
@@ -209,8 +285,22 @@ class VoiceEngine {
 	}
 
 	onMicSamples(samples) {
-		if (!this.ready || store().muted) return;
+		if (store().muted) return;
+		if (!this.awake) {
+			// Asleep: keep the last 2 s, and listen for "OK Piuma".
+			for (let i = 0; i < samples.length; i++) this.preRoll.push(samples[i]);
+			if (this.preRoll.length > PREROLL_SAMPLES)
+				this.preRoll.splice(0, this.preRoll.length - PREROLL_SAMPLES);
+			this.wakeWord?.feed(samples);
+			return;
+		}
+		this.queueMic(samples);
+	}
+
+	// Awake: to the model, in 40 ms messages; held while (re)connecting.
+	queueMic(samples) {
 		for (let i = 0; i < samples.length; i++) this.pending.push(samples[i]);
+		if (!this.ready) return;
 		while (this.pending.length >= CHUNK_SAMPLES) {
 			const chunk = Int16Array.from(this.pending.splice(0, CHUNK_SAMPLES));
 			this.send({
@@ -228,6 +318,7 @@ class VoiceEngine {
 		if (msg.type === "level") {
 			patch({ outLevel: msg.rms });
 		} else if (msg.type === "drained") {
+			this.touch();
 			patch({ outLevel: 0 });
 			if (store().status === "speaking") patch({ status: "listening" });
 		}
@@ -279,6 +370,8 @@ class VoiceEngine {
 				if (msg.setupComplete) {
 					this.setupDone = true;
 					patch({ status: "listening" });
+					// What the mic caught while connecting (awake).
+					if (this.awake) this.queueMic(new Int16Array(0));
 					resolve();
 					return;
 				}
@@ -360,6 +453,8 @@ class VoiceEngine {
 		const sc = msg.serverContent;
 		if (!sc) return;
 
+		if (sc.inputTranscription?.text || sc.outputTranscription?.text)
+			this.touch();
 		if (sc.inputTranscription?.text) {
 			// You started a new exchange: clear the previous one off the screen.
 			if (this.turnFinished) {
@@ -386,6 +481,7 @@ class VoiceEngine {
 			const audio = part.inlineData;
 			if (audio?.data && audio.mimeType?.startsWith("audio/pcm")) {
 				this.player?.port.postMessage(base64ToFloat32(audio.data));
+				this.touch();
 				if (this.speechEndedAt !== null) {
 					if (this.turn.latencyMs === null)
 						this.turn.latencyMs = Math.round(

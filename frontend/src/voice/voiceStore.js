@@ -8,8 +8,10 @@ const useVoiceStore = create((set) => ({
 	status: "idle",
 	error: null,
 	conversationId: null,
-	// Set when Piuma only answers once addressed ("OK Piuma"); shown as a hint.
+	// The wake word ("OK Piuma"), from the session; shown as a hint.
 	wakePhrase: null,
+	// Waiting for the wake word: the mic is open, the model hears nothing.
+	asleep: false,
 	muted: false,
 	// 0..1 loudness, ~20 Hz: the mic while you talk, Piuma's voice while it talks.
 	micLevel: 0,
@@ -26,6 +28,7 @@ const useVoiceStore = create((set) => ({
 		set({
 			status: "idle",
 			error: null,
+			asleep: false,
 			muted: false,
 			micLevel: 0,
 			outLevel: 0,

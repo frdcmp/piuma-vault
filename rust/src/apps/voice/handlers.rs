@@ -152,9 +152,6 @@ pub async fn start_session(
     if !history.is_empty() {
         blocks.push(history);
     }
-    if let Some(wake) = prompt::wake_block() {
-        blocks.push(wake);
-    }
     let system = blocks.join("\n\n");
 
     let spec = providers::SessionSpec {

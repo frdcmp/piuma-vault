@@ -29,6 +29,11 @@
 	padding-top: 24px;
 }
 
+/* Waiting for "OK Piuma": dimmed. */
+.voice-stage.is-asleep {
+	opacity: 0.55;
+}
+
 .voice-eq {
 	--eq-color: var(--vp-faint);
 	display: flex;
@@ -124,6 +129,11 @@
 .voice-status.is-thinking .voice-status-dot {
 	background: var(--vp-info);
 	animation: voice-blink 0.6s steps(2) infinite;
+}
+
+.voice-status.is-asleep .voice-status-dot {
+	background: var(--vp-faint);
+	animation: voice-blink 2.4s steps(2) infinite;
 }
 
 .voice-status.is-error .voice-status-dot {
