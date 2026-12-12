@@ -103,6 +103,7 @@ pub async fn ingest(
 
     for ev in body.into_inner().events.into_iter().take(MAX_BATCH) {
         let severity = match ev.severity.as_str() {
+            "info" => Severity::Info,
             "warn" => Severity::Warn,
             _ => Severity::Error,
         };
