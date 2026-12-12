@@ -14,8 +14,8 @@
 //! `transcript`, version 1:
 //!
 //! ```json
-//! { "v": 1, "model": "gpu/transcriber", "whisper": "large-v3", "language": "it",
-//!   "language_probability": 0.98, "text": "…", "speakers": 2, "speakers_model": "gpu/speech-boxes",
+//! { "v": 1, "model": "gpu/speech-to-text", "whisper": "large-v3", "language": "it",
+//!   "language_probability": 0.98, "text": "…", "speakers": 2, "speakers_model": "gpu/diarisation",
 //!   "segments": [{ "start_ms": 1200, "end_ms": 4800, "speaker": "S1", "text": "…" }] }
 //! ```
 //!
@@ -73,12 +73,12 @@ impl Gateway {
         let speakers = match var("LIFELOG_SPEAKERS_MODEL") {
             Some(m) if m == "off" => None,
             Some(m) => Some(m),
-            None => Some("gpu/speech-boxes".to_string()),
+            None => Some("gpu/diarisation".to_string()),
         };
         Some(Gateway {
             base,
             key,
-            model: var("LIFELOG_TRANSCRIBE_MODEL").unwrap_or_else(|| "gpu/transcriber".into()),
+            model: var("LIFELOG_TRANSCRIBE_MODEL").unwrap_or_else(|| "gpu/speech-to-text".into()),
             whisper: var("LIFELOG_WHISPER_SIZE").unwrap_or_else(|| "large-v3".into()),
             speakers,
             speakers_min_ms: var("LIFELOG_SPEAKERS_MIN_SECS").and_then(|v| v.parse::<i32>().ok()).unwrap_or(SPEAKERS_MIN_SECS) * 1000,
