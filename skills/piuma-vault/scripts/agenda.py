@@ -31,11 +31,10 @@ def die(msg: str, code: int = 1):
 
 
 # ── Credentials ───────────────────────────────────────────────────────────
-# Same precedence as vault.sh: env → ~/.config/piuma-vault/env → mobile .env.
+# Same precedence as vault.sh: env → ~/.config/piuma-vault/env (the mobile app's upload key is not read).
 def load_creds() -> tuple[str, str]:
     url, key = os.environ.get("VAULT_URL"), os.environ.get("VAULT_API_KEY")
-    for path in (Path(os.environ.get("VAULT_CONFIG", Path.home() / ".config/piuma-vault/env")),
-                 Path.home() / "docker/piuma-vault-mobile/.env"):
+    for path in (Path(os.environ.get("VAULT_CONFIG", Path.home() / ".config/piuma-vault/env")),):
         if key:
             break
         if not path.is_file():

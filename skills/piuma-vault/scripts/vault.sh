@@ -5,25 +5,21 @@ set -uo pipefail
 
 # ── Config ────────────────────────────────────────────────────────────────
 CONFIG_FILE="${VAULT_CONFIG:-$HOME/.config/piuma-vault/env}"
-MOBILE_ENV="$HOME/docker/piuma-vault-mobile/.env"
 
 load_creds() {
-  # Precedence: exported env > ~/.config/piuma-vault/env > mobile .env
+  # Precedence: exported env > ~/.config/piuma-vault/env. The mobile app's .env is not read: its
+  # key is the app's upload key (storage only), and notes 403 with it.
   if [ -z "${VAULT_API_KEY:-}" ] && [ -f "$CONFIG_FILE" ]; then
     # shellcheck disable=SC1090
     set -a; . "$CONFIG_FILE"; set +a
   fi
-  if [ -z "${VAULT_API_KEY:-}" ] && [ -f "$MOBILE_ENV" ]; then
-    VAULT_API_KEY=$(sed -n 's/^VAULT_API_KEY=//p' "$MOBILE_ENV" | tr -d '"' | head -1)
-    [ -z "${VAULT_URL:-}" ] && VAULT_URL=$(sed -n 's/^SITE_URL=//p' "$MOBILE_ENV" | tr -d '"' | head -1)
-  fi
   VAULT_URL="${VAULT_URL:-}"; VAULT_URL="${VAULT_URL%/}"
   if [ -z "$VAULT_URL" ]; then
-    echo "vault: no vault URL. Set VAULT_URL, or put VAULT_URL= in $CONFIG_FILE" >&2
+    echo "vault: no key configured. Use the vault's MCP tools (vault_notes_search, vault_notes_get, … through the frdcmp MCP), or set VAULT_URL/VAULT_API_KEY in $CONFIG_FILE" >&2
     exit 2
   fi
   if [ -z "${VAULT_API_KEY:-}" ]; then
-    echo "vault: no API key. Set VAULT_API_KEY, or put VAULT_URL/VAULT_API_KEY in $CONFIG_FILE" >&2
+    echo "vault: no key configured. Use the vault's MCP tools (vault_notes_search, vault_notes_get, … through the frdcmp MCP), or set VAULT_API_KEY in $CONFIG_FILE" >&2
     exit 2
   fi
   API="$VAULT_URL/api/v1"

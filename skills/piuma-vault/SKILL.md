@@ -8,9 +8,10 @@ description: Read, search, create, edit, move and delete the notes in Piuma Vaul
 The user's self-hosted Rust/Postgres app (`~/docker/piuma-vault`), served at whatever host
 `VAULT_URL` names — this repo is public, so the instance is named in local config, never here.
 
-**If the vault's MCP server is connected — directly or through a gateway that may prefix the
-tool names (e.g. `vault_notes_search`) — use its tools; otherwise the scripts below with a
-key** (*Without MCP: the scripts*). Tool names here are unprefixed: match them by their
+**Use the vault's MCP tools** — on this machine through the frdcmp MCP gateway, which prefixes
+them (`vault_notes_search`, `vault_notes_get`, …): load them with ToolSearch ("vault notes")
+before anything else. The scripts below are only for a machine with no MCP and a key of its
+own (*Without MCP: the scripts*); this machine has no key for them. Tool names here are unprefixed: match them by their
 ending. The server lists only the tools the caller's scopes allow, so a tool that's missing
 is a scope that's missing (see *Scopes*), not a reason to go around it.
 
