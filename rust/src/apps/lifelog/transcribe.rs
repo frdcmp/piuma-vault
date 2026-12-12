@@ -76,7 +76,11 @@ impl Gateway {
             model: var("LIFELOG_TRANSCRIBE_MODEL").unwrap_or_else(|| "gpu/transcriber".into()),
             whisper: var("LIFELOG_WHISPER_SIZE").unwrap_or_else(|| "large-v3".into()),
             speakers,
-            http: reqwest::Client::builder().timeout(Duration::from_secs(WAIT_SECS + 60)).build().ok()?,
+            http: reqwest::Client::builder()
+                .timeout(Duration::from_secs(WAIT_SECS + 60))
+                .pool_idle_timeout(Duration::from_secs(30))
+                .build()
+                .ok()?,
         })
     }
 
@@ -146,7 +150,11 @@ impl Gateway {
     /// A job's JSON file, by its link.
     async fn file(&self, files: &Value, name: &str) -> Result<Value, Failure> {
         let url = files[name].as_str().ok_or_else(|| Failure::Job(format!("the job gave no {name}")))?;
-        let res = self.http.get(url).send().await.map_err(|e| Failure::Gateway(format!("{name}: {e}")))?;
+        // Once more on a dropped connection (an idle one the bucket had closed).
+        let res = match self.http.get(url).send().await {
+            Ok(r) => r,
+            Err(_) => self.http.get(url).send().await.map_err(|e| Failure::Gateway(format!("{name}: {e}")))?,
+        };
         if !res.status().is_success() {
             return Err(Failure::Gateway(format!("{name}: HTTP {}", res.status())));
         }
