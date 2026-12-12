@@ -20,8 +20,9 @@
 //! ```
 //!
 //! Speakers are `S1`, `S2`… in the order they first speak in that clip (the same voice in two
-//! clips may get two labels); `speaker` is null when the second model is off or found nobody
-//! there. A new field may be added to version 1; a change to what one means is version 2.
+//! clips may get two labels); `speaker` is null when the second model is off, the clip is
+//! shorter than `LIFELOG_SPEAKERS_MIN_SECS` (60 by default: a few seconds are one voice, and the
+//! second model would only load the GPU), or it found nobody there. A new field may be added to version 1; a change to what one means is version 2.
 
 use std::time::Duration;
 
@@ -43,6 +44,8 @@ const WAIT_SECS: u64 = 60;
 const POLL_SECS: u64 = 5;
 /// The most of a failure kept.
 const ERROR_CHARS: usize = 500;
+/// Clips shorter than this get no speakers, unless `LIFELOG_SPEAKERS_MIN_SECS` says otherwise.
+const SPEAKERS_MIN_SECS: i32 = 60;
 
 struct Gateway {
     base: String,
@@ -50,6 +53,8 @@ struct Gateway {
     model: String,
     whisper: String,
     speakers: Option<String>,
+    /// The shortest clip, in ms, the speakers' model is run on.
+    speakers_min_ms: i32,
     http: reqwest::Client,
 }
 
@@ -76,6 +81,7 @@ impl Gateway {
             model: var("LIFELOG_TRANSCRIBE_MODEL").unwrap_or_else(|| "gpu/transcriber".into()),
             whisper: var("LIFELOG_WHISPER_SIZE").unwrap_or_else(|| "large-v3".into()),
             speakers,
+            speakers_min_ms: var("LIFELOG_SPEAKERS_MIN_SECS").and_then(|v| v.parse::<i32>().ok()).unwrap_or(SPEAKERS_MIN_SECS) * 1000,
             http: reqwest::Client::builder()
                 .timeout(Duration::from_secs(WAIT_SECS + 60))
                 .pool_idle_timeout(Duration::from_secs(30))
@@ -208,7 +214,7 @@ fn speakers_of(segments: &[Value], boxes: &[Value]) -> (Vec<Option<String>>, usi
 }
 
 /// One clip: its transcript, or None when it held no speech.
-async fn transcribe(gw: &Gateway, id: Uuid, audio: &[u8], mime: &str, name: &str) -> Result<Option<Value>, Failure> {
+async fn transcribe(gw: &Gateway, id: Uuid, audio: &[u8], mime: &str, name: &str, duration_ms: i32) -> Result<Option<Value>, Failure> {
     let reference = format!("lifelog:{id}");
     let (result, files) = gw
         .run(&gw.model, json!({ "model": gw.whisper }), audio, name, mime, &reference)
@@ -224,7 +230,7 @@ async fn transcribe(gw: &Gateway, id: Uuid, audio: &[u8], mime: &str, name: &str
     // Who speaks: a failure here keeps the words, without speakers.
     let mut boxes: Vec<Value> = Vec::new();
     let mut speakers_model = Value::Null;
-    if let Some(model) = &gw.speakers {
+    if let Some(model) = gw.speakers.as_ref().filter(|_| duration_ms >= gw.speakers_min_ms) {
         match gw.run(model, json!({ "method": "auto" }), audio, name, mime, &format!("{reference}:speakers")).await {
             Ok((_, files)) => match gw.file(&files, "boxes.json").await {
                 Ok(b) => {
@@ -270,8 +276,8 @@ pub async fn sweep(pool: &DbPool) -> usize {
     if !in_hours() {
         return 0;
     }
-    let rows: Vec<(Uuid, String, String)> = match sqlx::query_as(
-        "SELECT id, storage_key, mime FROM db_lifelog_clips WHERE transcript_status = 'waiting' \
+    let rows: Vec<(Uuid, String, String, i32)> = match sqlx::query_as(
+        "SELECT id, storage_key, mime, duration_ms FROM db_lifelog_clips WHERE transcript_status = 'waiting' \
          ORDER BY started_at LIMIT $1",
     )
     .bind(PER_SWEEP)
@@ -295,7 +301,7 @@ pub async fn sweep(pool: &DbPool) -> usize {
         }
     };
     let mut settled = 0;
-    for (id, key, mime) in rows {
+    for (id, key, mime, duration_ms) in rows {
         let audio = match s3.get_object().bucket(&bucket).key(&key).send().await {
             Ok(o) => match o.body.collect().await {
                 Ok(b) => b.into_bytes().to_vec(),
@@ -311,7 +317,7 @@ pub async fn sweep(pool: &DbPool) -> usize {
         };
         let name = key.rsplit('/').next().unwrap_or("clip").to_string();
         let started = std::time::Instant::now();
-        let (status, transcript, error) = match transcribe(&gw, id, &audio, &mime, &name).await {
+        let (status, transcript, error) = match transcribe(&gw, id, &audio, &mime, &name, duration_ms).await {
             Ok(Some(t)) => ("done", Some(t), None),
             Ok(None) => ("no_speech", None, None),
             Err(Failure::Job(e)) => ("failed", None, Some(clip_chars(&e, ERROR_CHARS))),
