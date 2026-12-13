@@ -6,6 +6,7 @@
 //! phone's folders, described by a model that sees images, and the Inbox's chats' (as Pigeon saw
 //! them) when the user keeps them in. The phone's engine log goes on to clicklog (`events`).
 //! Each clip is transcribed at night, by the cron-worker (`transcribe`), onto its own row.
+//! Everything is searched together, by words, kind and dates (`search`).
 //!
 //! Reads need `recorder.read`, the rest `recorder.write` (`admin_access` passes both).
 
@@ -13,4 +14,5 @@ pub mod handlers;
 pub mod models;
 pub mod photos;
 pub mod routes;
+pub mod search;
 pub mod transcribe;

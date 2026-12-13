@@ -46,7 +46,7 @@ const AUDIO_LINK_SECS: i64 = 3600;
 /// Engine events taken in one batch.
 const MAX_EVENTS: usize = 1000;
 
-const FIELDS: &str =
+pub(super) const FIELDS: &str =
     "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at, transcript_status, transcript, audio_deleted_at";
 
 pub(super) fn forbidden(scope: &str) -> HttpResponse {

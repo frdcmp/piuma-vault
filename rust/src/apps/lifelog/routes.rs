@@ -1,9 +1,10 @@
 use actix_web::web;
 
-use super::{handlers, photos};
+use super::{handlers, photos, search};
 
 pub fn configure_routes(cfg: &mut web::ServiceConfig) {
     cfg.service(web::resource("/lifelog/days").route(web::get().to(handlers::days)))
+        .service(web::resource("/lifelog/search").route(web::get().to(search::search)))
         .service(web::resource("/lifelog/clips").route(web::get().to(handlers::clips)))
         .service(
             web::resource("/lifelog/events")

@@ -223,7 +223,7 @@ async fn describe(pool: &DbPool, id: Uuid, bytes: Vec<u8>) {
         .await;
 }
 
-async fn link(pool: &DbPool, key: &str) -> Option<String> {
+pub(super) async fn link(pool: &DbPool, key: &str) -> Option<String> {
     let (client, bucket) = s3_client(pool).await.ok()?;
     download_url(pool, &client, &bucket, key, LINK_SECS).await.ok().map(|(url, _)| url)
 }
