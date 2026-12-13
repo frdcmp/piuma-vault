@@ -500,7 +500,7 @@ async fn triage_inner(st: &State, id: Uuid) -> anyhow::Result<&'static str> {
     // asked with leave, and nothing to say (no place from the phone): the user reads why, and
     // the intaker doesn't ask what to tell them
     for tool in &told.unknown {
-        cards::news(st, &conv.user_id, Some(id), &tell::unknown(tool, &them), None, false).await;
+        cards::news(st, &conv.user_id, Some(id), &tell::unknown(tool, &them), None).await;
         put.push(format!("Pigeon already told {} that they ask {} and that it knows nothing to tell them: don't ask about that.", owner.name, tell::gives(tool, &owner.name)));
     }
     put.extend(holding_note.clone());

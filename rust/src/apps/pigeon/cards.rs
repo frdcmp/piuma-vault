@@ -165,7 +165,7 @@ async fn press_tidy(st: &AppState, user: &str, row: actions::ActionRow, button: 
         Some(id) => {
             let done = actions::approve(st, id, None, by).await?;
             if done.status == "done" {
-                news(st, user, done.conversation_id, &format!("✅ {}", describe(&done)), None, false).await;
+                news(st, user, done.conversation_id, &format!("✅ {}", describe(&done)), None).await;
             }
             outcome_of(&done)
         }
@@ -338,32 +338,16 @@ pub async fn list(st: &State, user: &str, conversation: Option<Uuid>) -> anyhow:
     Ok(out)
 }
 
-/// The push for a card or news: who it's about as the title, the text as the body; ringing or
-/// silent (the app's two notification channels), with the card's buttons.
 /// The phone's Android channels (the app makes them; the user tunes each in Android's settings):
-/// a person's messages, a group's, Pigeon's cards (it needs them), its news, and the quiet ones.
+/// a person's messages, a group's, and the quiet ones. Only messages reach the phone: Pigeon's
+/// cards and news wait in the chat, on the message each is about, with no push.
 const CH_MESSAGES: &str = "pigeon-messages";
 const CH_GROUPS: &str = "pigeon-groups";
-const CH_CARDS: &str = "pigeon-ring";
-const CH_NEWS: &str = "pigeon-news";
 const CH_QUIET: &str = "pigeon-silent";
-
-/// A card, or news (no card), on the phone: rings on its channel, or arrives quietly.
-async fn push(st: &State, user: &str, conversation: Option<Uuid>, card: Option<&Card>, text: &str, ring: bool) {
-    let channel = match (ring, card) {
-        (false, _) => CH_QUIET,
-        (true, Some(_)) => CH_CARDS,
-        (true, None) => CH_NEWS,
-    };
-    // a 🔑 card's choices need the app (what to allow): no buttons on the push
-    let category = card.filter(|c| c.kind != "uncovered").map(|c| format!("pigeon-{}", c.kind));
-    let card = card.map(|c| json!({ "kind": c.kind, "id": c.id, "buttons": c.buttons, "free_text": c.free_text }));
-    send(st, user, conversation, json!({ "card": card }), text, ring, channel, category).await;
-}
 
 /// A push's Android tag. In the background Android shows a push itself, without its data: the
 /// tag is all the app has to know whose it is (it takes a chat's pushes away when the chat is
-/// read). A message's says its chat and the message; anything else is Pigeon's.
+/// read). A message's says its chat and the message.
 fn push_tag(conversation: Option<Uuid>, extra: &Json) -> String {
     match (conversation, extra.get("message").and_then(Json::as_str)) {
         (Some(c), Some(item)) => format!("m:{c}:{item}"),
@@ -415,8 +399,9 @@ pub async fn heading(st: &State, conversation: Uuid) -> anyhow::Result<String> {
     Ok(format!("{tag} · {channel}"))
 }
 
-/// News, nothing to decide: in the conversation's chat (or General), and on the phone.
-pub async fn news(st: &State, user: &str, conversation: Option<Uuid>, text: &str, url: Option<&str>, ring: bool) {
+/// News, nothing to decide: in the conversation's chat (none: the web Inbox's), never on the
+/// phone.
+pub async fn news(st: &State, user: &str, conversation: Option<Uuid>, text: &str, url: Option<&str>) {
     let r = sqlx::query("INSERT INTO db_pigeon_news (user_id, conversation_id, text, url) VALUES ($1, $2, $3, $4)")
         .bind(user)
         .bind(conversation)
@@ -429,11 +414,6 @@ pub async fn news(st: &State, user: &str, conversation: Option<Uuid>, text: &str
         return;
     }
     events::publish(&st.pool, user, "news", conversation).await;
-    let body = match url {
-        Some(u) => format!("{text}\n{u}"),
-        None => text.to_string(),
-    };
-    push(st, user, conversation, None, &body, ring).await;
 }
 
 /// A message from someone came in: on the phone by their alert switch (all rings; smart and
@@ -485,9 +465,9 @@ pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()
     Ok(())
 }
 
-/// Something about Pigeon itself (its health), in General, ringing.
+/// Something about Pigeon itself (its health): news of no conversation.
 pub async fn alert(st: &State, user: &str, text: &str) {
-    news(st, user, None, text, None, true).await;
+    news(st, user, None, text, None).await;
 }
 
 /// New messages came in on a conversation: what Pigeon proposed or asked before them, still
@@ -533,57 +513,21 @@ pub async fn ask(st: &State, conversation: Uuid, question: &str, options: &[Stri
 }
 
 /// What a round left for the user: its cards are already open (questions, drafts,
-/// suggestions); when it left none but needs them, `note` says why (the ✋ card). The phone
-/// hears of the new ones: the first rings by the person's alert switch (urgent always), the rest
-/// are silent. Nothing reaches the phone when their alerts are off, unless it's urgent.
+/// suggestions), each on the message it's about in the chat; when it left none but needs them,
+/// `note` says why (the ✋ card). Nothing reaches the phone: they wait in the chat.
 pub async fn round(st: &State, conversation: Uuid, since: chrono::DateTime<chrono::Utc>, note: Option<&str>) -> anyhow::Result<()> {
     let conv = conversations::get(&st.pool, conversation).await?.ok_or_else(|| anyhow::anyhow!("no conversation {conversation}"))?;
-    let user = conv.user_id.clone();
-    let urgent = note.is_some_and(|n| n.starts_with(URGENT));
-    let fresh: Vec<Card> = list(st, &user, Some(conversation)).await?.into_iter().filter(|c| c.created_at >= since && c.kind != "needs").collect();
-    let note = if fresh.is_empty() { note } else { None };
-    if let Some(n) = note {
+    let fresh = list(st, &conv.user_id, Some(conversation)).await?.into_iter().any(|c| c.created_at >= since && c.kind != "needs");
+    if let Some(n) = note.filter(|_| !fresh) {
         sqlx::query("UPDATE db_pigeon_conversations SET needs_note = $2 WHERE id = $1").bind(conversation).bind(n).execute(&st.pool).await?;
     }
     events::conversation(&st.pool, conversation).await;
-    let mut ring = match alerts::for_brief(alerts::of_conversation(&st.pool, conversation).await?, urgent) {
-        alerts::Delivery::Skip => {
-            log::info!("pigeon cards on {conversation}: alerts off, kept in the Inbox");
-            return Ok(());
-        }
-        alerts::Delivery::Silent => false,
-        alerts::Delivery::Ring => true,
-    };
-    let mark = if urgent { "🚨 " } else { "" };
-    let mut cards = fresh;
-    if let Some(n) = note {
-        if let Some(c) = list(st, &user, Some(conversation)).await?.into_iter().find(|c| c.kind == "needs") {
-            cards.push(c);
-        } else {
-            log::debug!("pigeon cards on {conversation}: note {n} not found");
-        }
-    }
-    for c in &cards {
-        let text = if c.text.starts_with(URGENT) { c.text.clone() } else { format!("{mark}{}", c.text) };
-        push(st, &user, Some(conversation), Some(c), &text, ring).await;
-        ring = false;
-    }
     Ok(())
 }
 
-/// A rule run waits for the user (its rule is on ask, or Jev wasn't sure): its card, pushed by
-/// the conversation's alert switch.
-pub async fn run_waiting(st: &State, user: &str, conversation: Uuid, run: Uuid) -> anyhow::Result<()> {
+/// A rule run waits for the user (its rule is on ask, or Jev wasn't sure): its card, in the chat.
+pub async fn run_waiting(st: &State, conversation: Uuid) {
     events::conversation(&st.pool, conversation).await;
-    let ring = match alerts::for_brief(alerts::of_conversation(&st.pool, conversation).await?, false) {
-        alerts::Delivery::Skip => return Ok(()),
-        alerts::Delivery::Silent => false,
-        alerts::Delivery::Ring => true,
-    };
-    if let Some(c) = list(st, user, Some(conversation)).await?.into_iter().find(|c| c.kind == "run" && c.id == run) {
-        push(st, user, Some(conversation), Some(&c), &c.text, ring).await;
-    }
-    Ok(())
 }
 
 /// The user answered a question: Pigeon goes back to the conversation with it.
@@ -637,7 +581,7 @@ pub(crate) fn act_on(st: &AppState, conversation: Uuid, said: Said) {
             Err(e) => {
                 events::working(&st.pool, conversation, "done", None, Some("stopped")).await;
                 log::warn!("pigeon answer on {conversation}: {e:#}");
-                news(&st, &user, Some(conversation), &format!("⚠ Pigeon couldn't act on your answer: {e:#}"), None, false).await;
+                news(&st, &user, Some(conversation), &format!("⚠ Pigeon couldn't act on your answer: {e:#}"), None).await;
                 return;
             }
         };
@@ -650,18 +594,16 @@ pub(crate) fn act_on(st: &AppState, conversation: Uuid, said: Said) {
         };
         events::working(&st.pool, conversation, "done", None, Some(ended)).await;
         if outcomes.is_empty() {
-            news(&st, &user, Some(conversation), "Pigeon found nothing to do with your answer.", None, false).await;
+            news(&st, &user, Some(conversation), "Pigeon found nothing to do with your answer.", None).await;
         }
         for o in outcomes {
             let Some(id) = o.id else { continue };
             let Ok(Some(row)) = actions::get(&st, id).await else { continue };
             match o.status.as_str() {
-                "pending" => {
-                    let card = action_card(&row);
-                    push(&st, &user, Some(conversation), Some(&card), &card.text, false).await;
-                }
-                "done" if row.kind != "reply" => news(&st, &user, Some(conversation), &format!("✅ {}", describe(&row)), url_of(&row).as_deref(), false).await,
-                "failed" => news(&st, &user, Some(conversation), &format!("⚠ {}: {}", row.error.as_deref().unwrap_or("?"), describe(&row)), None, false).await,
+                // waits in the chat, as its card
+                "pending" => {}
+                "done" if row.kind != "reply" => news(&st, &user, Some(conversation), &format!("✅ {}", describe(&row)), url_of(&row).as_deref()).await,
+                "failed" => news(&st, &user, Some(conversation), &format!("⚠ {}: {}", row.error.as_deref().unwrap_or("?"), describe(&row)), None).await,
                 _ => {}
             }
         }
@@ -690,7 +632,7 @@ pub async fn press(st: &AppState, user: &str, kind: &str, id: Uuid, button: &str
                 actions::drop(st, id, by, Some("dropped in the Inbox")).await?
             };
             if row.status == "done" && row.kind != "reply" {
-                news(st, user, row.conversation_id, &format!("✅ {}", describe(&row)), url_of(&row).as_deref(), false).await;
+                news(st, user, row.conversation_id, &format!("✅ {}", describe(&row)), url_of(&row).as_deref()).await;
             }
             match row.conversation_id {
                 Some(c) => events::conversation(&st.pool, c).await,

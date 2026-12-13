@@ -332,8 +332,8 @@ pub async fn handle(st: &State, r: &Rule, connector: &str, it: &Item, conversati
     };
     if hold.is_none() {
         execute(st, id, &format!("rule {} (auto)", r.name)).await?;
-    } else if let Err(e) = cards::run_waiting(st, &r.user_id, conversation, id).await {
-        log::warn!("the card of rule run {id}: {e:#}");
+    } else {
+        cards::run_waiting(st, conversation).await;
     }
     Ok(true)
 }

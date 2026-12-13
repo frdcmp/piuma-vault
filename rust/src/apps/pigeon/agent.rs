@@ -444,7 +444,7 @@ async fn run(st: &State, id: Uuid, mode: Mode<'_>) -> anyhow::Result<Vec<Outcome
                 }
                 None => {
                     let said = "📍 Pigeon can't send where you are: your phone hasn't told it. Switch your place on in the app (Settings > Access), then ask again.";
-                    cards::news(st, &conv.user_id, Some(id), said, None, false).await;
+                    cards::news(st, &conv.user_id, Some(id), said, None).await;
                     if text.is_empty() {
                         continue;
                     }

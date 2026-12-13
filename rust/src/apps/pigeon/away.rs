@@ -76,7 +76,7 @@ pub async fn end(st: &State, user: &str) -> anyhow::Result<Option<Away>> {
     let Some(away) = v.and_then(|v| serde_json::from_value::<Away>(v).ok()) else { return Ok(None) };
     events::publish(&st.pool, user, "settings", None).await;
     let text = recap(st, user, &away).await?;
-    cards::news(st, user, None, &text, None, true).await;
+    cards::news(st, user, None, &text, None).await;
     log::info!("pigeon: {user} back ({})", away.reason);
     Ok(Some(away))
 }
