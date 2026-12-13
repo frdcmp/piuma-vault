@@ -55,8 +55,8 @@ pub async fn html_of(st: &State, user: &str, item: Uuid) -> anyhow::Result<Optio
     Ok(page)
 }
 
-/// An email's attached file, from Gmail (`mid`: its message, `aid`: the attachment).
-pub async fn attachment(st: &State, user: &str, item: Uuid, mid: &str, aid: &str) -> anyhow::Result<Vec<u8>> {
+/// A token for the Gmail account a message of the user's came through.
+async fn token_for(st: &State, user: &str, item: Uuid) -> anyhow::Result<String> {
     let connection: Option<Option<i32>> = sqlx::query_scalar(
         "SELECT c.connection_id FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id WHERE i.id = $1 AND c.user_id = $2",
     )
@@ -65,13 +65,75 @@ pub async fn attachment(st: &State, user: &str, item: Uuid, mid: &str, aid: &str
     .fetch_optional(&st.pool)
     .await?;
     let connection = connection.flatten().ok_or_else(|| anyhow::anyhow!("no Gmail connection for this message"))?;
-    let token = api::access_token(st, connection).await?;
+    api::access_token(st, connection).await
+}
+
+/// An email's attached file, from Gmail (`mid`: its message, `aid`: the attachment).
+pub async fn attachment(st: &State, user: &str, item: Uuid, mid: &str, aid: &str) -> anyhow::Result<Vec<u8>> {
+    let token = token_for(st, user, item).await?;
     let v = api::gmail_ok(&token, "GET", &format!("/messages/{mid}/attachments/{aid}"), &[], None).await?;
     let data = v["data"].as_str().ok_or_else(|| anyhow::anyhow!("Gmail sent no data"))?;
     use base64::Engine;
     Ok(base64::engine::general_purpose::URL_SAFE
         .decode(data)
         .or_else(|_| base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(data))?)
+}
+
+/// The id Gmail gives now to an email's attached file, found by its name (and type): Gmail's
+/// attachment ids don't last, so a file fetched again is looked up on its message first.
+pub async fn attachment_named(st: &State, user: &str, item: Uuid, mid: &str, name: &str, mime: Option<&str>) -> anyhow::Result<String> {
+    let token = token_for(st, user, item).await?;
+    let msg = match api::gmail(&token, "GET", &format!("/messages/{mid}"), &[("format", "full".to_string())], None).await? {
+        Got::Ok(v) => v,
+        Got::NotFound => anyhow::bail!("the email is no longer in Gmail"),
+    };
+    let found = parse::attachments(&msg["payload"]);
+    let same_name = |a: &&parse::Attachment| a.name == name;
+    found
+        .iter()
+        .filter(same_name)
+        .find(|a| mime.is_none_or(|m| a.mime == m))
+        .or_else(|| found.iter().find(same_name))
+        .map(|a| a.id.clone())
+        .ok_or_else(|| anyhow::anyhow!("the email in Gmail no longer has {name}"))
+}
+
+/// Emails matching a Gmail search (`q`, in Gmail's own syntax), newest first, at most `max` from
+/// each of the user's accounts: each brought into the Inbox as history (seen, never triaged or
+/// answered) when it isn't there yet. Their items' ids.
+pub async fn search(st: &State, user: &str, q: &str, max: usize) -> anyhow::Result<Vec<Uuid>> {
+    let accounts: Vec<(i32, String)> =
+        sqlx::query_as("SELECT id, account FROM db_pigeon_connections WHERE connector = $1 AND user_id = $2 AND status <> 'disconnected' ORDER BY id")
+            .bind(ID)
+            .bind(user)
+            .fetch_all(&st.pool)
+            .await?;
+    if accounts.is_empty() {
+        anyhow::bail!("no Gmail account is connected");
+    }
+    let mut items = Vec::new();
+    for (id, account) in accounts {
+        let c = Conn { id, user, account: &account };
+        let token = api::access_token(st, id).await?;
+        let list = api::gmail_ok(&token, "GET", "/messages", &[("q", q.to_string()), ("maxResults", max.to_string())], None).await?;
+        for mid in list["messages"].as_array().into_iter().flatten().filter_map(|m| m["id"].as_str()) {
+            if let Err(e) = take_in(st, &c, &token, mid, false).await {
+                log::warn!("gmail {account}: message {mid}: {e:#}");
+                continue;
+            }
+            let item: Option<Uuid> = sqlx::query_scalar(
+                "SELECT i.id FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id
+                  WHERE i.connector = $1 AND i.external_id = $2 AND c.user_id = $3 LIMIT 1",
+            )
+            .bind(ID)
+            .bind(mid)
+            .bind(user)
+            .fetch_optional(&st.pool)
+            .await?;
+            items.extend(item);
+        }
+    }
+    Ok(items)
 }
 
 /// An email's attachments as its `media`, to fetch into storage.

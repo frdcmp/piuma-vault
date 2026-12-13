@@ -53,6 +53,8 @@ const LINK_SECS: i64 = 24 * 3600;
 pub const KEEP_DAYS: i64 = 90;
 /// The lengths the user can choose.
 pub const KEEP_CHOICES: [i64; 4] = [30, 90, 180, 365];
+/// How long a file put back on request (`restored`) stays, from then.
+const RESTORED_DAYS: i64 = 7;
 
 /// How many days the user's files are kept.
 pub async fn keep_days(pool: &DbPool, user: &str) -> anyhow::Result<i64> {
@@ -79,7 +81,8 @@ pub async fn set_keep_days(pool: &DbPool, user: &str, days: i64) -> anyhow::Resu
 }
 
 /// Files past their user's keeping time: out of storage (file and preview), their entries
-/// `expired`; pending ones that late are dropped unfetched. How many messages.
+/// `expired`; pending ones that late are dropped unfetched. A message with a file put back on
+/// request (`restored`) keeps its files `RESTORED_DAYS` from then. How many messages.
 pub async fn expire(st: &State) -> anyhow::Result<usize> {
     let due: Vec<(Uuid, Json)> = sqlx::query_as(
         "SELECT i.id, i.media FROM db_pigeon_items i
@@ -87,9 +90,12 @@ pub async fn expire(st: &State) -> anyhow::Result<usize> {
            LEFT JOIN db_pigeon_settings s ON s.user_id = c.user_id AND s.key = 'media_days'
           WHERE (i.media @> '[{\"status\": \"stored\"}]'::jsonb OR i.media @> '[{\"status\": \"pending\"}]'::jsonb)
             AND i.at < NOW() - make_interval(days => COALESCE((s.value #>> '{}')::int, $1::int))
+            AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(i.media) e
+                             WHERE jsonb_typeof(e) = 'object' AND (e->>'restored_at')::timestamptz > NOW() - make_interval(days => $2::int))
           LIMIT 200",
     )
     .bind(KEEP_DAYS as i32)
+    .bind(RESTORED_DAYS as i32)
     .fetch_all(&st.pool)
     .await?;
     if due.is_empty() {
@@ -111,31 +117,59 @@ pub async fn expire(st: &State) -> anyhow::Result<usize> {
 }
 
 /// A stored file, to save: its type, name and bytes as they come from storage.
-pub async fn download(pool: &DbPool, user: &str, item: Uuid, id: &str) -> anyhow::Result<(String, String, ByteStream)> {
-    let m = stored(pool, user, item, id).await?;
+pub async fn download(st: &State, user: &str, item: Uuid, id: &str) -> anyhow::Result<(String, String, ByteStream)> {
+    let m = restored(st, user, item, id).await?;
     let key = m["key"].as_str().unwrap_or_default();
-    let body = open(pool, key).await?;
+    let body = open(&st.pool, key).await?;
     let name = m["name"].as_str().map(str::to_string).unwrap_or_else(|| key.rsplit('/').next().unwrap_or("file").to_string());
     let mime = m["mime"].as_str().unwrap_or("application/octet-stream").to_string();
     Ok((mime, name, body))
 }
 
-/// A message's file of this user's, as its `media` keeps it: only a `stored` one (with its key).
-pub async fn stored(pool: &DbPool, user: &str, item: Uuid, id: &str) -> anyhow::Result<Json> {
-    let media: Option<Json> = sqlx::query_scalar(
-        "SELECT i.media FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id WHERE i.id = $1 AND c.user_id = $2",
+/// A message's file of this user's, `stored` (with its key); one that has left storage (`expired`,
+/// `failed`, `gone`) is put back first when its channel still has it: an email's attachment,
+/// read from Gmail again. It stays `RESTORED_DAYS` from then (`expire`).
+pub async fn restored(st: &State, user: &str, item: Uuid, id: &str) -> anyhow::Result<Json> {
+    let found: Option<(String, String, DateTime<Utc>, Json)> = sqlx::query_as(
+        "SELECT i.connector, i.external_id, i.at, i.media FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id
+          WHERE i.id = $1 AND c.user_id = $2",
     )
     .bind(item)
     .bind(user)
-    .fetch_optional(pool)
+    .fetch_optional(&st.pool)
     .await?;
-    let m = media
-        .as_ref()
-        .and_then(|m| m.as_array())
-        .and_then(|a| a.iter().find(|m| m["id"] == id))
-        .ok_or_else(|| anyhow::anyhow!("no such file"))?;
-    m["key"].as_str().filter(|_| m["status"] == "stored").ok_or_else(|| anyhow::anyhow!("this file isn't kept any more"))?;
-    Ok(m.clone())
+    let (connector, message, at, media) = found.ok_or_else(|| anyhow::anyhow!("no such file"))?;
+    let m = media.as_array().and_then(|a| a.iter().find(|m| m["id"] == id)).ok_or_else(|| anyhow::anyhow!("no such file"))?;
+    match m["status"].as_str() {
+        Some("stored") if m["key"].is_string() => return Ok(m.clone()),
+        Some("pending") => anyhow::bail!("this file is still being fetched: try again in a minute"),
+        _ if connector != gmail::ID => anyhow::bail!("this file isn't kept any more"),
+        _ => {}
+    }
+    let (name, mime) = (m["name"].as_str().unwrap_or_default(), m["mime"].as_str());
+    let attachment = gmail::attachment_named(st, user, item, &message, name, mime).await?;
+    let ext = extension(mime, Some(name).filter(|n| !n.is_empty()));
+    let key = format!("pigeon/{user}/media/{}/{:04}/{:02}/{id}.{ext}", gmail::ID, at.year(), at.month());
+    let mut back = m.clone();
+    back["key"] = json!(key);
+    back["source"] = json!({ "gmail": { "message": message, "attachment": attachment } });
+    let size = keep(st, user, item, &back).await.map_err(|e| match e {
+        Miss::Gone(why) | Miss::Failed(why) => anyhow::anyhow!("fetching it from Gmail again: {why}"),
+    })?;
+    let restored_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let patch = json!({ "status": "stored", "key": key, "size": size, "restored_at": restored_at,
+                        "source": null, "error": null, "tries": null, "retry_at": null });
+    update(&st.pool, item, id, &patch).await?;
+    if let (Some(b), Some(p)) = (back.as_object_mut(), patch.as_object()) {
+        for (k, v) in p {
+            if v.is_null() {
+                b.remove(k);
+            } else {
+                b.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    Ok(back)
 }
 
 /// A stored file's bytes as they come from storage.

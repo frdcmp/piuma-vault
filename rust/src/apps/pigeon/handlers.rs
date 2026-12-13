@@ -1494,7 +1494,7 @@ pub async fn person_resume_auto(st: web::Data<AppState>, u: InboxWriter, path: w
 /// A message's file to save (as an attachment, by its name), streamed from storage.
 pub async fn item_media(st: web::Data<AppState>, u: InboxReader, path: web::Path<(Uuid, String)>) -> HttpResponse {
     let (item, id) = path.into_inner();
-    match media::download(&st.pool, &u.0.user_id, item, &id).await {
+    match media::download(&st, &u.0.user_id, item, &id).await {
         Ok((mime, name, body)) => {
             let stream = futures_util::stream::unfold(body, |mut b| async move {
                 b.next().await.map(|chunk| (chunk.map_err(|e| std::io::Error::other(e.to_string())), b))

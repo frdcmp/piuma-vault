@@ -8,6 +8,10 @@
 //! shown here. Every answer carries `download_url`: the file itself, at a link storage signs for
 //! `LINK_SECS`, for an assistant that can fetch one (a PDF, a spreadsheet, a video). `pigeon_upload` (`inbox.write`, as `POST /admin/pigeon/files`): a file sent up in
 //! base64, stored as the user's to attach to an email or a WhatsApp reply: the `file` object the draft and send tools take.
+//! A file that has left storage is put back first when its channel still has it (an email's,
+//! from Gmail: `media::restored`). `pigeon_gmail_search` (`inbox.read`): the whole mailbox
+//! searched in Gmail's own syntax, what it finds brought into the Inbox as history (as `learn`
+//! does), told as `pigeon_search` tells messages.
 
 use base64::Engine;
 use serde_json::{json, Value as Json};
@@ -44,6 +48,7 @@ pub fn scope(name: &str) -> Option<&'static str> {
     match name {
         "pigeon_file" => Some("inbox.read"),
         "pigeon_upload" => Some("inbox.write"),
+        "pigeon_gmail_search" => Some("inbox.read"),
         _ => None,
     }
 }
@@ -52,7 +57,7 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
     vec![
         (
             "pigeon_file",
-            "A message's file, to look at: an image (JPEG, PNG, GIF, WebP up to 5 MB) comes as the image itself; a text-like file (text, CSV, JSON, markdown, an .ics…) as its text, at most 200 KB (the answer says when it's cut); anything else (a PDF, a Word or Excel file, a video, a voice note) as what it is and its size: it can't be shown here (a voice note's words are its `transcript` in the message's `files`). Every answer has `download_url`, the file itself at a link good for 10 minutes: fetch it (`curl -sfL '<download_url>' -o <name>`) to open what can't be shown, or to keep a copy; call again for a fresh link, and never pass the link on to anyone. Only a `stored` file: an `expired` or `gone` one is no longer kept. The ids are under each message's `files` in pigeon_conversation or pigeon_search.",
+            "A message's file, to look at: an image (JPEG, PNG, GIF, WebP up to 5 MB) comes as the image itself; a text-like file (text, CSV, JSON, markdown, an .ics…) as its text, at most 200 KB (the answer says when it's cut); anything else (a PDF, a Word or Excel file, a video, a voice note) as what it is and its size: it can't be shown here (a voice note's words are its `transcript` in the message's `files`). Every answer has `download_url`, the file itself at a link good for 10 minutes: fetch it (`curl -sfL '<download_url>' -o <name>`) to open what can't be shown, or to keep a copy; call again for a fresh link, and never pass the link on to anyone. A file no longer kept (`expired`) is fetched again when its channel still has it: an email's attachment comes back from Gmail (a few seconds); others are gone. The ids are under each message's `files` in pigeon_conversation or pigeon_search.",
             json!({ "type": "object", "properties": {
                 "item_id": { "type": "string", "description": "The message's id" },
                 "file_id": { "type": "string", "description": "The file's id, from the message's `files`" },
@@ -66,6 +71,14 @@ pub fn defs() -> Vec<(&'static str, &'static str, Json)> {
                 "mime_type": { "type": "string", "description": "Its type, e.g. application/pdf, image/jpeg" },
                 "data": { "type": "string", "description": "The file's bytes in base64" },
             }, "required": ["name", "mime_type", "data"] }),
+        ),
+        (
+            "pigeon_gmail_search",
+            "Search the user's whole Gmail, in Gmail's own search syntax (`from:studio@example.com`, `subject:bolletta`, `has:attachment filename:pdf`, `after:2025/01/01 before:2026/01/01`, words), newest first: what pigeon_search can't find because it never came into the Inbox (older mail, a sender no one learnt). Each email found is brought into the Inbox as history (seen, never sorted or answered) and comes back as pigeon_search tells messages: item_id, conversation_id, from, subject, the start of its text, at, and its `files` (an attachment's file_id, to open with pigeon_file, which fetches an old one from Gmail again).",
+            json!({ "type": "object", "properties": {
+                "query": { "type": "string", "description": "Gmail's search, as typed in Gmail's search box" },
+                "max": { "type": "integer", "description": "How many emails at most, default 20, at most 50" },
+            }, "required": ["query"] }),
         ),
     ]
 }
@@ -83,6 +96,7 @@ pub async fn call(st: &AppState, user: &str, name: &str, args: &Json) -> Result<
     match name {
         "pigeon_file" => file(st, user, args).await.map_err(|e| format!("{e:#}")),
         "pigeon_upload" => upload(st, user, args).await.map_err(|e| format!("{e:#}")),
+        "pigeon_gmail_search" => gmail_search(st, user, args).await.map_err(|e| format!("{e:#}")),
         other => Err(format!("no tool {other}")),
     }
 }
@@ -148,7 +162,7 @@ async fn file(st: &AppState, user: &str, args: &Json) -> anyhow::Result<Vec<Json
     let item = crate::apps::pigeon::tools::opt_uuid(args, "item_id")?.ok_or_else(|| anyhow::anyhow!("`item_id` is required (the message's id)"))?;
     let id = args.get("file_id").and_then(Json::as_str).map(str::trim).filter(|s| !s.is_empty());
     let id = id.ok_or_else(|| anyhow::anyhow!("`file_id` is required (from the message's `files`)"))?;
-    let entry = media::stored(&st.pool, user, item, id).await?;
+    let entry = media::restored(st, user, item, id).await?;
     let key = entry["key"].as_str().unwrap_or_default().to_string();
     // what it is, as the tools tell a message's files (never where it's kept)
     let mut about = media::told(&json!([entry.clone()])).pop().unwrap_or_else(|| json!({}));
@@ -187,6 +201,39 @@ async fn file(st: &AppState, user: &str, args: &Json) -> anyhow::Result<Vec<Json
         }
     }
     Ok(vec![text(pretty(&about))])
+}
+
+/// The most emails one Gmail search brings.
+const GMAIL_MAX: i64 = 50;
+
+async fn gmail_search(st: &AppState, user: &str, args: &Json) -> anyhow::Result<Vec<Json>> {
+    let q = args.get("query").and_then(Json::as_str).map(str::trim).filter(|s| !s.is_empty());
+    let q = q.ok_or_else(|| anyhow::anyhow!("`query` is required (Gmail's search)"))?;
+    let max = args.get("max").and_then(Json::as_i64).unwrap_or(20).clamp(1, GMAIL_MAX) as usize;
+    let ids = crate::apps::pigeon::connectors::gmail::search(st, user, q, max).await?;
+    #[allow(clippy::type_complexity)]
+    let rows: Vec<(Uuid, Uuid, Option<String>, Option<String>, Option<String>, String, chrono::DateTime<chrono::Utc>, Json)> = sqlx::query_as(
+        "SELECT i.id, i.conversation_id, i.sender, i.sender_name, i.subject, i.body, i.at, i.media
+           FROM db_pigeon_items i JOIN db_pigeon_conversations c ON c.id = i.conversation_id
+          WHERE i.id = ANY($1) AND c.user_id = $2 ORDER BY i.at DESC",
+    )
+    .bind(&ids)
+    .bind(user)
+    .fetch_all(&st.pool)
+    .await?;
+    let results: Vec<Json> = rows
+        .into_iter()
+        .map(|(id, conv, sender, name, subject, body, at, files)| {
+            let mut m = json!({ "item_id": id, "conversation_id": conv, "from": name.or(sender), "subject": subject,
+                                "text": crate::apps::pigeon::conversations::clip(&body, 300), "at": at });
+            let files = media::told(&files);
+            if !files.is_empty() {
+                m["files"] = json!(files);
+            }
+            m
+        })
+        .collect();
+    Ok(vec![text(pretty(&json!({ "results": results })))])
 }
 
 /// An upload's name, type and bytes, checked as the endpoint checks one, and against what one
@@ -248,7 +295,8 @@ mod tests {
         assert_eq!(scope("pigeon_file"), Some("inbox.read"));
         assert_eq!(scope("pigeon_upload"), Some("inbox.write"));
         assert_eq!(scope("pigeon_inbox"), None);
-        assert_eq!(names(), ["pigeon_file", "pigeon_upload"]);
+        assert_eq!(scope("pigeon_gmail_search"), Some("inbox.read"));
+        assert_eq!(names(), ["pigeon_file", "pigeon_upload", "pigeon_gmail_search"]);
         // not Piuma's: none of her Inbox tools has their names
         assert!(names().iter().all(|n| !crate::apps::pigeon::tools::names().contains(n)));
     }
