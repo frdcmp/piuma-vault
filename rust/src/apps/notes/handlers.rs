@@ -470,6 +470,48 @@ pub async fn get_note(
     }
 }
 
+// ── RESOLVE A [[LINK]] ───────────────────────────────────────────────────
+
+#[derive(Debug, serde::Deserialize)]
+pub struct ResolveQuery {
+    /// The title a `[[Title]]` link names.
+    pub title: String,
+    /// The note the link is in: among notes with the same title, one in its folder wins.
+    pub from: Option<Uuid>,
+}
+
+/// The note a `[[Title]]` link in a note names: the title matched whole, case and
+/// surrounding spaces aside. Several with that title: the one in the linking note's
+/// folder, then the most recently updated. `{id, title, folder}`, or 404.
+pub async fn resolve_note(user: AuthenticatedUser, q: web::Query<ResolveQuery>, pool: web::Data<DbPool>) -> impl Responder {
+    if let Some(r) = require_read(&user) {
+        return r;
+    }
+    let title = q.title.trim();
+    if title.is_empty() {
+        return HttpResponse::BadRequest().json(err("title is required"));
+    }
+    let found: Result<Option<(Uuid, String, String)>, _> = sqlx::query_as(
+        "SELECT n.id, n.title, n.folder FROM notes n
+          WHERE n.user_id = $1 AND n.deleted_at IS NULL AND lower(trim(n.title)) = lower($2)
+          ORDER BY (n.folder = (SELECT f.folder FROM notes f WHERE f.id = $3 AND f.user_id = $1)) IS TRUE DESC, n.updated_at DESC
+          LIMIT 1",
+    )
+    .bind(&user.user_id)
+    .bind(title)
+    .bind(q.from)
+    .fetch_optional(pool.get_ref())
+    .await;
+    match found {
+        Ok(Some((id, title, folder))) => HttpResponse::Ok().json(serde_json::json!({ "id": id, "title": title, "folder": folder })),
+        Ok(None) => HttpResponse::NotFound().json(err("No note with that title")),
+        Err(e) => {
+            log::error!("notes resolve failed: {e}");
+            HttpResponse::InternalServerError().json(err("Failed to resolve the link"))
+        }
+    }
+}
+
 // ── CREATE NOTE ──────────────────────────────────────────────────────────
 
 pub async fn create_note(

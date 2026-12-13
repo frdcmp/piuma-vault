@@ -267,6 +267,29 @@
 	-webkit-box-decoration-break: clone;
 }
 
+/* `[[Title]]` links between notes (decorations, see MilkdownEditorComp). */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco {
+	color: var(--vp-accent);
+	cursor: pointer;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco:hover {
+	text-decoration: underline;
+}
+
+/* No note has that title: muted, dashed, and a press just edits the text. */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco--missing {
+	color: var(--vp-muted);
+	cursor: text;
+	text-decoration: underline dashed;
+	text-underline-offset: 3px;
+}
+
+/* The brackets (and `Title|` before a label) while the caret is elsewhere. */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-syntax {
+	display: none;
+}
+
 /* Search highlight */
 .pv-milkdown-wrapper .milkdown .editor .search-highlight {
 	background-color: color-mix(in srgb, var(--vp-accent) 40%, transparent);

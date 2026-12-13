@@ -75,6 +75,10 @@ the transcript.
   title. The link comes with the note: every note the MCP's notes tools return carries its
   `url`, and `vault.sh` prints it under the note on every write. Use it as it is; never make
   one up from the id (the web path is `/notes/`, not `/admin/notes/`, the API).
+- **Inside a note, link another note as `[[Its Title]]`** (or `[[Its Title|shown text]]`).
+  The web app and the phone app show it as a link to that note; the title is matched whole,
+  case aside, and among notes with the same title the one in the same folder wins
+  (`GET /admin/notes/resolve?title=…&from=<note id>`). A public share shows it as plain text.
 - **Read before you write.** `notes_search` first — the vault already has a note for most
   topics, and appending to it beats creating a near-duplicate. `notes_get` before changing a
   note; reuse an existing folder (`notes_find_folders`) verbatim.

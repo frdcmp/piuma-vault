@@ -14,6 +14,7 @@ import {
 } from "../utils/attachments";
 import { remarkPlugins } from "../utils/markdown";
 import { renderMermaid } from "../utils/mermaid";
+import { remarkWikiLinksAsText } from "../utils/wikiLinks";
 import "./SharedNotePage.css";
 
 // A ```mermaid block on the public share page: renders the diagram, with a
@@ -68,6 +69,10 @@ function MermaidBlock({ chart }) {
 		</div>
 	);
 }
+
+// This page is public: a `[[Title]]` link to another note shows as its plain
+// text (the label, else the title), never a link to a note that isn't shared.
+const sharedRemarkPlugins = [remarkWikiLinksAsText, ...remarkPlugins];
 
 // Render note attachments richly: images inline, every other uploaded file as
 // a download/open box. Non-attachment links/images fall through to defaults.
@@ -361,7 +366,7 @@ export default function SharedNotePage() {
 				<div className="shared-note-body">
 					<ReactMarkdown
 						components={markdownComponents}
-						remarkPlugins={remarkPlugins}
+						remarkPlugins={sharedRemarkPlugins}
 					>
 						{data.note.content || ""}
 					</ReactMarkdown>

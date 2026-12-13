@@ -41,6 +41,23 @@ export const deleteNote = async (id) => {
 	return data;
 };
 
+// ── [[Title]] links ───────────────────────────────────────────────────────
+
+// The note a `[[Title]]` link names (`{ id, title, folder }`), or null when no
+// note has that title. `from` is the linking note: with several notes of that
+// title, one in its folder wins.
+export const resolveNoteLink = async (title, from) => {
+	try {
+		const { data } = await axiosInstance.get("/admin/notes/resolve", {
+			params: { title, from: UUID_RE.test(from ?? "") ? from : undefined },
+		});
+		return data;
+	} catch (e) {
+		if (e.response?.status === 404) return null;
+		throw e;
+	}
+};
+
 // ── Trash ─────────────────────────────────────────────────────────────────
 
 export const fetchTrash = async (params = {}) => {

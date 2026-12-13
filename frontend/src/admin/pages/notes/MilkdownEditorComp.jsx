@@ -4,6 +4,7 @@ import {
 	editorViewCtx,
 	editorViewOptionsCtx,
 	parserCtx,
+	remarkStringifyOptionsCtx,
 	rootCtx,
 } from "@milkdown/kit/core";
 import { clipboard } from "@milkdown/kit/plugin/clipboard";
@@ -23,6 +24,8 @@ import "@milkdown/kit/prose/view/style/prosemirror.css";
 import { $prose, $view } from "@milkdown/kit/utils";
 import { Milkdown, MilkdownProvider, useEditor } from "@milkdown/react";
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useFetchNoteLink, useResolveNoteLinks } from "../../../queries";
 import {
 	attachmentMeta,
 	isAttachmentUrl,
@@ -33,6 +36,11 @@ import {
 import { splitInlineTags } from "../../../utils/inlineTags";
 import { renderMermaid } from "../../../utils/mermaid";
 import { tagColor } from "../../../utils/tagColor";
+import {
+	serializeTextKeepingWikiLinks,
+	splitWikiLinks,
+	wikiLinkKey,
+} from "../../../utils/wikiLinks";
 import "./MilkdownEditorComp.css";
 
 const searchPluginKey = new PluginKey("search-plugin");
@@ -246,6 +254,150 @@ const inlineTagPlugin = $prose(() => {
 	});
 });
 
+const wikiLinkPluginKey = new PluginKey("wiki-link-plugin");
+
+// The `[[Title]]` / `[[Title|label]]` runs in the doc's text (code skipped),
+// with their positions: `shownFrom`/`shownTo` bound the title, or the label.
+const findWikiLinks = (doc) => {
+	const links = [];
+	doc.descendants((node, pos) => {
+		if (node.type.name === "code_block") return false;
+		if (!node.isText || !node.text) return;
+		if (
+			node.marks.some(
+				(m) => m.type.name === "inlineCode" || m.type.name === "code",
+			)
+		) {
+			return;
+		}
+		let offset = 0;
+		for (const part of splitWikiLinks(node.text)) {
+			if (part.type === "link") {
+				const from = pos + offset;
+				links.push({
+					from,
+					to: from + part.raw.length,
+					shownFrom: from + part.shownStart,
+					shownTo: from + part.shownEnd,
+					title: part.title,
+					key: wikiLinkKey(part.title),
+				});
+				offset += part.raw.length;
+			} else {
+				offset += part.value.length;
+			}
+		}
+	});
+	return links;
+};
+
+// Each link is drawn as a link; one whose note doesn't exist (`found[key]` is
+// null) as a missing one. Decoration-only, like the inline tags: the markdown
+// stays `[[Title]]`. Unless the caret is in or against it, the brackets (and
+// the `Title|` before a label) are hidden, so the link reads as its label.
+const buildWikiLinkDecos = (doc, links, found, selection) => {
+	const decos = [];
+	for (const l of links) {
+		const missing = found[l.key] === null;
+		decos.push(
+			Decoration.inline(l.from, l.to, {
+				class: missing
+					? "wikilink-deco wikilink-deco--missing"
+					: "wikilink-deco",
+				"data-wikilink": l.title,
+			}),
+		);
+		const editing = selection.from <= l.to && selection.to >= l.from;
+		if (!editing) {
+			decos.push(
+				Decoration.inline(l.from, l.shownFrom, { class: "wikilink-syntax" }),
+				Decoration.inline(l.shownTo, l.to, { class: "wikilink-syntax" }),
+			);
+		}
+	}
+	return DecorationSet.create(doc, decos);
+};
+
+// `getFound()` reads the resolved links (`{ [key]: note | null }`) when the
+// editor starts; later lookups arrive as this plugin's transaction meta.
+// `onTitles` hears the doc's distinct link titles whenever they change.
+// `onOpen(title)` opens a link's note.
+const makeWikiLinkPlugin = ({ getFound, onTitles, onOpen }) =>
+	$prose(
+		() =>
+			new Plugin({
+				key: wikiLinkPluginKey,
+				state: {
+					init(_config, state) {
+						const links = findWikiLinks(state.doc);
+						const found = getFound();
+						return {
+							links,
+							found,
+							decos: buildWikiLinkDecos(
+								state.doc,
+								links,
+								found,
+								state.selection,
+							),
+						};
+					},
+					apply(tr, old, _oldState, state) {
+						const meta = tr.getMeta(wikiLinkPluginKey);
+						if (!tr.docChanged && !tr.selectionSet && !meta) return old;
+						const links = tr.docChanged ? findWikiLinks(tr.doc) : old.links;
+						const found = meta ?? old.found;
+						return {
+							links,
+							found,
+							decos: buildWikiLinkDecos(tr.doc, links, found, state.selection),
+						};
+					},
+				},
+				props: {
+					decorations(state) {
+						return this.getState(state).decos;
+					},
+					handleDOMEvents: {
+						// A press on a link opens its note, unless the caret is
+						// already in it (it is being edited) or its note doesn't
+						// exist — then the press just places the caret, as on text.
+						mousedown(view, event) {
+							if (event.button !== 0) return false;
+							const el = event.target?.closest?.("[data-wikilink]");
+							if (!el) return false;
+							const { links, found } = wikiLinkPluginKey.getState(view.state);
+							const pos = view.posAtDOM(el, 0);
+							const link = links.find((l) => pos >= l.from && pos <= l.to);
+							if (!link || found[link.key] === null) return false;
+							const { selection } = view.state;
+							if (selection.from <= link.to && selection.to >= link.from) {
+								return false;
+							}
+							event.preventDefault();
+							onOpen(link.title);
+							return true;
+						},
+					},
+				},
+				view(view) {
+					let last = null;
+					const report = (state) => {
+						const { links } = wikiLinkPluginKey.getState(state);
+						if (links === last) return;
+						last = links;
+						const titles = new Map();
+						for (const l of links) {
+							if (!titles.has(l.key)) titles.set(l.key, l.title);
+						}
+						onTitles([...titles.values()]);
+					};
+					report(view.state);
+					return { update: (v) => report(v.state) };
+				},
+			}),
+	);
+
 const attachmentViewKey = new PluginKey("attachment-view");
 
 // Builds the live viewer DOM for a pdf / video / audio attachment. Plain DOM
@@ -321,6 +473,7 @@ const attachmentViewPlugin = $prose(
 );
 
 function MilkdownEditor({
+	noteId,
 	initialMarkdown,
 	onChange,
 	searchQuery,
@@ -330,6 +483,24 @@ function MilkdownEditor({
 	const onChangeRef = useRef(onChange);
 	onChangeRef.current = onChange;
 	const editorRef = useRef(null);
+
+	// `[[Title]]` links: the plugin reports the titles in the doc, they are
+	// resolved here (cached per title), and the results go back to the plugin
+	// so a link to a note that doesn't exist is drawn as missing.
+	const navigate = useNavigate();
+	const [linkTitles, setLinkTitles] = useState([]);
+	const foundLinks = useResolveNoteLinks(linkTitles, noteId);
+	const foundLinksRef = useRef(foundLinks);
+	foundLinksRef.current = foundLinks;
+	const fetchNoteLink = useFetchNoteLink(noteId);
+	const openLinkRef = useRef(null);
+	openLinkRef.current = (title) => {
+		fetchNoteLink(title)
+			.then((note) => {
+				if (note?.id) navigate(`/notes/${note.id}`);
+			})
+			.catch(() => {});
+	};
 
 	// Milkdown fires `markdownUpdated` while it parses/normalizes the initial
 	// content on mount — that's NOT a user edit. Forwarding it would mark the
@@ -571,6 +742,15 @@ function MilkdownEditor({
 			};
 		});
 
+		const wikiLinkPlugin = makeWikiLinkPlugin({
+			getFound: () => foundLinksRef.current,
+			onTitles: (titles) =>
+				setLinkTitles((prev) =>
+					prev.join("\n") === titles.join("\n") ? prev : titles,
+				),
+			onOpen: (title) => openLinkRef.current(title),
+		});
+
 		const editor = Editor.make()
 			.config((ctx) => {
 				ctx.set(rootCtx, root);
@@ -601,6 +781,12 @@ function MilkdownEditor({
 				// the editor serialises back, so an edit would save that as a real
 				// `~~strikethrough~~` and corrupt the note. Require `~~`.
 				ctx.set(remarkGFMPlugin.options.key, { singleTilde: false });
+				// Write `[[Title]]` links back as typed: by default every `[` in
+				// text is escaped, which would save them as `\[\[Title]]`.
+				ctx.update(remarkStringifyOptionsCtx, (prev) => ({
+					...prev,
+					handlers: { ...prev.handlers, text: serializeTextKeepingWikiLinks },
+				}));
 			})
 			.use(commonmark)
 			.use(gfm)
@@ -611,6 +797,7 @@ function MilkdownEditor({
 			.use(listener)
 			.use(searchHighlightPlugin)
 			.use(inlineTagPlugin)
+			.use(wikiLinkPlugin)
 			.use(imageResizeView)
 			.use(mermaidCodeView)
 			.use(attachmentViewPlugin);
@@ -662,6 +849,19 @@ function MilkdownEditor({
 		} catch {}
 	}, [searchAction]);
 
+	useEffect(() => {
+		if (!editorRef.current) return;
+		try {
+			editorRef.current.action((ctx) => {
+				const view = ctx.get(editorViewCtx);
+				if (!view?.state) return;
+				view.dispatch(view.state.tr.setMeta(wikiLinkPluginKey, foundLinks));
+			});
+		} catch {
+			// editor not ready yet: the plugin reads foundLinksRef when it starts
+		}
+	}, [foundLinks]);
+
 	// Expose an imperative `insertMarkdown` so the toolbar can drop attachment
 	// markdown in at the caret. Parses the snippet to a ProseMirror slice and
 	// replaces the current selection; flags a user edit so onChange/autosave fire.
@@ -696,6 +896,7 @@ function MilkdownEditor({
 }
 
 export default function MilkdownEditorComp({
+	noteId,
 	initialMarkdown,
 	onChange,
 	isMobile,
@@ -797,6 +998,7 @@ export default function MilkdownEditorComp({
 
 			<MilkdownProvider>
 				<MilkdownEditor
+					noteId={noteId}
 					initialMarkdown={initialMarkdown}
 					onChange={onChange}
 					isMobile={isMobile}

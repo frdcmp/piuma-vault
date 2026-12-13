@@ -502,6 +502,7 @@ export default function NoteEditor() {
 				{initializedNoteIdRef.current ? (
 					<MilkdownEditorComp
 						key={`${initializedNoteIdRef.current}-${externalVersion}`}
+						noteId={noteId}
 						initialMarkdown={content}
 						onChange={handleContentChange}
 						isMobile={isMobile}

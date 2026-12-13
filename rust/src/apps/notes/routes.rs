@@ -31,6 +31,10 @@ pub fn configure_routes(cfg: &mut web::ServiceConfig) {
         // Trash: list soft-deleted notes / permanently empty them. Registered
         // before `/admin/notes/{id}` so "trash" isn't captured as an id.
         .service(
+            web::resource("/admin/notes/resolve")
+                .route(web::get().to(handlers::resolve_note)),
+        )
+        .service(
             web::resource("/admin/notes/trash")
                 .route(web::get().to(handlers::list_trash))
                 .route(web::delete().to(handlers::empty_trash)),

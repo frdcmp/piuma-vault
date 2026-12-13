@@ -1,5 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import {
+	useMutation,
+	useQueries,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { useCallback, useEffect } from "react";
 import {
 	browseFolder,
 	createNote,
@@ -14,11 +19,13 @@ import {
 	fetchTrash,
 	permanentlyDeleteNote,
 	renameFolder,
+	resolveNoteLink,
 	restoreNote,
 	restoreNoteVersion,
 	searchFolders,
 	updateNote,
 } from "../api/notesApi";
+import { wikiLinkKey } from "../utils/wikiLinks";
 import { isLocalEcho, markLocalChange } from "./liveUpdates";
 
 // SSE channel note mutations broadcast on. Marked at request start so the echo
@@ -35,6 +42,13 @@ export const notesKeys = {
 	trash: () => ["notes", "trash"],
 	versions: (id) => ["notes", "versions", id],
 	version: (id, versionId) => ["notes", "versions", id, versionId],
+	resolveAll: () => ["notes", "resolve"],
+	resolve: (title, from) => [
+		"notes",
+		"resolve",
+		wikiLinkKey(title),
+		from ?? null,
+	],
 };
 
 // ── Surgical cache reconciliation (note updates) ──────────────────────────────
@@ -77,10 +91,12 @@ export const reconcileNoteUpdate = (qc, note) => {
 		});
 	}
 
-	// Title or folder change alters the file-tree sidebar; refresh it only then.
+	// Title or folder change alters the file-tree sidebar, and which note a
+	// `[[Title]]` link opens; refresh them only then.
 	if (!prev || prev.title !== note.title || prev.folder !== note.folder) {
 		qc.invalidateQueries({ queryKey: ["notes", "browse"] });
 		qc.invalidateQueries({ queryKey: notesKeys.folders() });
+		qc.invalidateQueries({ queryKey: notesKeys.resolveAll() });
 	}
 };
 
@@ -126,6 +142,39 @@ export const useNote = (id) =>
 		queryFn: () => fetchNote(id),
 		enabled: UUID_RE.test(id),
 	});
+
+// ── [[Title]] links ───────────────────────────────────────────────────────
+
+const resolveNoteLinkQuery = (title, from) => ({
+	queryKey: notesKeys.resolve(title, from),
+	// null = no note has that title (a 404), not an error.
+	queryFn: () => resolveNoteLink(title.trim(), from),
+});
+
+// The notes the `[[Title]]` links in note `from` name, as
+// `{ [wikiLinkKey(title)]: note | null }`; a title still loading (or whose
+// lookup failed) is absent.
+export const useResolveNoteLinks = (titles, from) =>
+	useQueries({
+		queries: titles.map((title) => resolveNoteLinkQuery(title, from)),
+		combine: (results) => {
+			const found = {};
+			results.forEach((r, i) => {
+				if (r.isSuccess) found[wikiLinkKey(titles[i])] = r.data;
+			});
+			return found;
+		},
+	});
+
+// Resolve one `[[Title]]` on demand (a click): from the cache when it's
+// there, else fetched and cached. Resolves to the note, or null.
+export const useFetchNoteLink = (from) => {
+	const qc = useQueryClient();
+	return useCallback(
+		(title) => qc.fetchQuery(resolveNoteLinkQuery(title, from)),
+		[qc, from],
+	);
+};
 
 // ── Create ────────────────────────────────────────────────────────────────
 
@@ -350,6 +399,8 @@ export const useNotesLiveUpdates = (activeNoteId) => {
 			qc.invalidateQueries({ queryKey: ["notes", "browse"] });
 			// A delete/restore/purge anywhere changes the trash too.
 			qc.invalidateQueries({ queryKey: notesKeys.trash() });
+			// …and which note a `[[Title]]` link opens.
+			qc.invalidateQueries({ queryKey: notesKeys.resolveAll() });
 		};
 
 		const handleNoteEvent = async (evt) => {
