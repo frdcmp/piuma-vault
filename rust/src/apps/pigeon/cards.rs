@@ -344,25 +344,30 @@ pub async fn list(st: &State, user: &str, conversation: Option<Uuid>) -> anyhow:
 const CH_MESSAGES: &str = "pigeon-messages";
 const CH_GROUPS: &str = "pigeon-groups";
 const CH_QUIET: &str = "pigeon-silent";
+/// The most messages a chat's notification lists (the newest; the rest as "… N more").
+const NOTIFY_LINES: i64 = 6;
 
 /// A push's Android tag. In the background Android shows a push itself, without its data: the
 /// tag is all the app has to know whose it is (it takes a chat's pushes away when the chat is
-/// read). A message's says its chat and the message.
+/// read). A message's is its chat's, `m:<chat>`: Android replaces a notification with the same
+/// tag, so each chat has one, the latest, which lists what's unread in it (`message_in`).
 fn push_tag(conversation: Option<Uuid>, extra: &Json) -> String {
     match (conversation, extra.get("message").and_then(Json::as_str)) {
-        (Some(c), Some(item)) => format!("m:{c}:{item}"),
+        (Some(c), Some(_)) => format!("m:{c}"),
         _ => format!("p:{}", Uuid::new_v4()),
     }
 }
 
-/// The push itself: titled by who the conversation is with, opening it; `extra` joins the
-/// metadata (with `conversation_id`, whose it is as `person`, and `ring`).
+/// The push itself: titled by who the conversation is with (and `count`, how many unread, when
+/// more than one), opening it; `extra` joins the metadata (with `conversation_id`, whose it is
+/// as `person`, and `ring`).
 #[allow(clippy::too_many_arguments)]
-async fn send(st: &State, user: &str, conversation: Option<Uuid>, extra: Json, text: &str, ring: bool, channel: &str, category: Option<String>) {
+async fn send(st: &State, user: &str, conversation: Option<Uuid>, extra: Json, text: &str, ring: bool, channel: &str, category: Option<String>, count: i64) {
     let title = match conversation {
         Some(c) => heading(st, c).await.unwrap_or_else(|_| "Pigeon".into()),
         None => "Pigeon".into(),
     };
+    let title = if count > 1 { format!("{title} ({count})") } else { title };
     let url = match conversation {
         Some(c) => format!("/inbox/{c}"),
         None => "/inbox".into(),
@@ -434,19 +439,57 @@ pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()
         alerts::Delivery::Ring => true,
     };
     let conv = conversations::get(&st.pool, conversation).await?.ok_or_else(|| anyhow::anyhow!("no conversation"))?;
-    let text = conversations::clip(&body, 300);
-    // a sign-in code in it leads the text (the phone cuts a long one short), and its push has
-    // "Copy code"
+    // a group (no contact): each line says who wrote it
+    let group = conv.contact_id.is_none();
+    // what's unread in the chat: what came in since the user last read it or wrote in it, the
+    // newest few, newest first (the notification replaces the chat's last one and lists them all;
+    // folded, Android shows only its first line: the newest)
+    let since = [conv.read_at, conv.last_out_at].into_iter().flatten().max();
+    let (count, mut lines): (i64, Vec<(Option<String>, Option<String>, String)>) = {
+        let n: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM db_pigeon_items WHERE conversation_id = $1 AND direction = 'in' AND ($2::timestamptz IS NULL OR at > $2)",
+        )
+        .bind(conversation)
+        .bind(since)
+        .fetch_one(&st.pool)
+        .await?;
+        let rows = sqlx::query_as(
+            "SELECT sender_name, sender, body FROM db_pigeon_items WHERE conversation_id = $1 AND direction = 'in' AND ($2::timestamptz IS NULL OR at > $2)
+              ORDER BY at DESC LIMIT $3",
+        )
+        .bind(conversation)
+        .bind(since)
+        .bind(NOTIFY_LINES)
+        .fetch_all(&st.pool)
+        .await?;
+        (n, rows)
+    };
+    // an old message (history) or one already read: the notification is about it alone
+    if lines.is_empty() {
+        lines.push((name.clone(), sender.clone(), body.clone()));
+    }
+    let each = if lines.len() > 1 { 120 } else { 300 };
+    let mut shown: Vec<String> = lines
+        .iter()
+        .map(|(n, s, b)| {
+            let words = conversations::clip(b, each);
+            match (group, n.clone().or_else(|| s.clone())) {
+                (true, Some(who)) => format!("{who}: {words}"),
+                _ => words,
+            }
+        })
+        .collect();
+    let count = count.max(1);
+    if count > shown.len() as i64 {
+        shown.push(format!("… {} more", count - shown.len() as i64));
+    }
+    let text = shown.join("\n");
+    // a sign-in code in the newest leads the text (the phone cuts a long one short), and its
+    // push has "Copy code"
     let code = code::find(&body);
     let text = match &code {
         Some(c) => format!("{c} · {text}"),
         None => text,
-    };
-    // a group (no contact): who wrote it
-    let group = conv.contact_id.is_none();
-    let text = match (group, name.or(sender)) {
-        (true, Some(who)) => format!("{who}: {text}"),
-        _ => text,
     };
     let channel = match (ring, group) {
         (false, _) => CH_QUIET,
@@ -461,7 +504,7 @@ pub async fn message_in(st: &State, user: &str, item: Uuid) -> anyhow::Result<()
         }
         None => "pigeon-message",
     };
-    send(st, user, Some(conversation), extra, &text, ring, channel, Some(category.into())).await;
+    send(st, user, Some(conversation), extra, &text, ring, channel, Some(category.into()), count).await;
     Ok(())
 }
 
@@ -746,7 +789,7 @@ mod tests {
     fn a_push_is_known_by_its_tag() {
         let chat = Uuid::new_v4();
         let item = Uuid::new_v4();
-        assert_eq!(push_tag(Some(chat), &json!({ "message": item })), format!("m:{chat}:{item}"));
+        assert_eq!(push_tag(Some(chat), &json!({ "message": item })), format!("m:{chat}"));
         // a card or news about a chat is Pigeon's, like one about nothing
         assert!(push_tag(Some(chat), &json!({ "card": null })).starts_with("p:"));
         assert!(push_tag(None, &json!({ "card": null })).starts_with("p:"));
