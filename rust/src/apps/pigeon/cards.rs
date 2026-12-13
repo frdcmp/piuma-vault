@@ -399,7 +399,7 @@ pub async fn heading(st: &State, conversation: Uuid) -> anyhow::Result<String> {
     Ok(format!("{tag} · {channel}"))
 }
 
-/// News, nothing to decide: in the conversation's chat (none: the web Inbox's), never on the
+/// News, nothing to decide: in the conversation's chat (none: Pigeon's own chat), never on the
 /// phone.
 pub async fn news(st: &State, user: &str, conversation: Option<Uuid>, text: &str, url: Option<&str>) {
     let r = sqlx::query("INSERT INTO db_pigeon_news (user_id, conversation_id, text, url) VALUES ($1, $2, $3, $4)")

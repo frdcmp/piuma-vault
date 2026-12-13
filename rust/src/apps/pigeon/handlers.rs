@@ -176,6 +176,14 @@ pub struct PageQuery {
     limit: Option<i64>,
 }
 
+#[derive(Deserialize)]
+pub struct GeneralQuery {
+    before: Option<DateTime<Utc>>,
+    limit: Option<i64>,
+    #[serde(default)]
+    own: bool,
+}
+
 /// A chat's messages and news, oldest first: the latest page, or the one before `before`.
 pub async fn conversation_items(st: web::Data<AppState>, u: InboxReader, path: web::Path<Uuid>, q: web::Query<PageQuery>) -> HttpResponse {
     let user = &u.0.user_id;
@@ -550,19 +558,28 @@ pub async fn conversation_switches(st: web::Data<AppState>, u: InboxWriter, path
 
 /// General, Pigeon's own chat with the user: everything that waits for them (the cards of every
 /// chat, and those not about one: drafts of new emails, confirmations) and all of Pigeon's news,
-/// each with who it's about (`about`, `conversation_id`) to open that chat.
-pub async fn general(st: web::Data<AppState>, u: InboxReader, q: web::Query<PageQuery>) -> HttpResponse {
+/// each with who it's about (`about`, `conversation_id`) to open that chat. `own`: Pigeon's own
+/// news alone (its health, the recap of an away: about no chat), and no cards (the phone's
+/// Pigeon chat).
+pub async fn general(st: web::Data<AppState>, u: InboxReader, q: web::Query<GeneralQuery>) -> HttpResponse {
     let user = &u.0.user_id;
     let r: anyhow::Result<Json> = async {
         let news: Vec<(i64, Option<Uuid>, String, Option<String>, DateTime<Utc>)> = sqlx::query_as(
             "SELECT id, conversation_id, text, url, created_at FROM db_pigeon_news WHERE user_id = $1
-               AND ($2::timestamptz IS NULL OR created_at < $2) ORDER BY created_at DESC LIMIT $3",
+               AND ($2::timestamptz IS NULL OR created_at < $2) AND (NOT $4 OR conversation_id IS NULL)
+             ORDER BY created_at DESC LIMIT $3",
         )
         .bind(user)
         .bind(q.before)
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
+        .bind(q.own)
         .fetch_all(&st.pool)
         .await?;
+        if q.own {
+            let mut news: Vec<Json> = news.into_iter().map(|(id, _, text, url, at)| json!({ "id": id, "text": text, "url": url, "at": at })).collect();
+            news.reverse();
+            return Ok(json!({ "news": news }));
+        }
         // the chats something waits on, the latest first
         let open: Vec<Uuid> = sqlx::query_scalar(
             "SELECT id FROM (
