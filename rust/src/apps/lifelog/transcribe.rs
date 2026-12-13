@@ -10,6 +10,8 @@
 //! A clip's `transcript_status`: `waiting` (not yet), `done`, `no_speech` (only noise: no
 //! segments) or `failed` (the model's job failed: `transcript_error`, not tried again). When the
 //! gateway itself can't be reached, the clip stays `waiting` and the sweep stops till the next.
+//! As soon as a clip is `done` or `no_speech` its audio is deleted from S3 (`audio_deleted_at`); a
+//! `failed` clip keeps it.
 //!
 //! `transcript`, version 1:
 //!
@@ -340,6 +342,23 @@ pub async fn sweep(pool: &DbPool) -> usize {
         {
             log::error!("[lifelog] {id}: saving its transcript: {e}");
             break;
+        }
+        // The transcript is in (words, or only noise): the audio has done its job. A failed
+        // clip keeps it, so it can be tried again.
+        if status != "failed" {
+            match s3.delete_object().bucket(&bucket).key(&key).send().await {
+                Ok(_) => {
+                    if let Err(e) =
+                        sqlx::query("UPDATE db_lifelog_clips SET audio_deleted_at = NOW() WHERE id = $1")
+                            .bind(id)
+                            .execute(pool)
+                            .await
+                    {
+                        log::error!("[lifelog] {id}: marking its audio deleted: {e}");
+                    }
+                }
+                Err(e) => log::warn!("[lifelog] {id}: deleting its audio: {e}"),
+            }
         }
         settled += 1;
     }

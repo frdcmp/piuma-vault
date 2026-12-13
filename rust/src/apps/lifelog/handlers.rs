@@ -47,7 +47,7 @@ const AUDIO_LINK_SECS: i64 = 3600;
 const MAX_EVENTS: usize = 1000;
 
 const FIELDS: &str =
-    "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at, transcript_status, transcript";
+    "id, started_at, duration_ms, bytes, mime, source, folder, name, created_at, transcript_status, transcript, audio_deleted_at";
 
 pub(super) fn forbidden(scope: &str) -> HttpResponse {
     HttpResponse::Forbidden().json(json!({ "error": format!("{scope} permission required") }))
@@ -281,10 +281,20 @@ pub async fn audio_url(
         return forbidden(READ);
     }
     let pool = pool.get_ref();
-    let key = match key_of(pool, &user, path.into_inner()).await {
+    let id = path.into_inner();
+    let key = match key_of(pool, &user, id).await {
         Ok(k) => k,
         Err(r) => return r,
     };
+    match sqlx::query_scalar::<_, bool>("SELECT audio_deleted_at IS NOT NULL FROM db_lifelog_clips WHERE id = $1")
+        .bind(id)
+        .fetch_one(pool)
+        .await
+    {
+        Ok(true) => return HttpResponse::Gone().json(json!({ "error": "audio deleted" })),
+        Ok(false) => {}
+        Err(e) => return failed(e),
+    }
     let (client, bucket) = match s3_client(pool).await {
         Ok(v) => v,
         Err(e) => return failed(e),
