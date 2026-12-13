@@ -99,6 +99,9 @@ type session struct {
 	members map[types.JID]time.Time
 	// the history so far, for the log
 	historyChats, historyMessages int
+	// the watchdog's (watch): since when a paired session is seen not connected (zero: it is), and
+	// when another connection of this device last replaced it (a second bridge: it backs off)
+	down, replaced time.Time
 }
 
 func env(k, def string) string {
@@ -161,6 +164,7 @@ func main() {
 	if err := b.resume(); err != nil {
 		log.Fatalf("sessions: %v", err)
 	}
+	go b.watch()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
@@ -219,6 +223,65 @@ func (b *bridge) resume() error {
 	}
 	log.Printf("%d session(s) resumed", len(paired))
 	return nil
+}
+
+// How often the watchdog looks, how long a paired session may stay disconnected before it's
+// connected again (whatsmeow's own reconnect goes first), and how long it backs off after another
+// connection of the same device replaced it.
+const (
+	watchEvery   = 30 * time.Second
+	downFor      = 60 * time.Second
+	replacedWait = 5 * time.Minute
+)
+
+// watch: every paired session that has been disconnected a while is connected again. whatsmeow
+// reconnects by itself when WhatsApp drops a connection, but not when it drops while the
+// connection is still being set up (after a restart: "Received stream end frame", then nothing),
+// and then the session stays off until the bridge restarts. An unpaired one (pairing, logged
+// out) is left alone.
+func (b *bridge) watch() {
+	for range time.Tick(watchEvery) {
+		b.mu.Lock()
+		all := make([]*session, 0, len(b.sessions))
+		for _, s := range b.sessions {
+			all = append(all, s)
+		}
+		b.mu.Unlock()
+		for _, s := range all {
+			s.keepUp()
+		}
+	}
+}
+
+func (s *session) keepUp() {
+	cli := s.client()
+	if cli == nil || cli.Store.ID == nil {
+		return
+	}
+	now := time.Now()
+	s.mu.Lock()
+	if cli.IsConnected() {
+		s.down = time.Time{}
+		s.mu.Unlock()
+		return
+	}
+	if s.down.IsZero() {
+		s.down = now
+	}
+	since, replaced := s.down, s.replaced
+	s.mu.Unlock()
+	if now.Sub(since) < downFor || now.Sub(replaced) < replacedWait {
+		return
+	}
+	log.Printf("%s: not connected for %s: connecting again", s.user, now.Sub(since).Round(time.Second))
+	err := cli.Connect()
+	if err != nil && !errors.Is(err, whatsmeow.ErrAlreadyConnected) {
+		log.Printf("%s: connect: %v (tried again in %s)", s.user, err, downFor)
+	}
+	// the next try a while from now, whatever this one did
+	s.mu.Lock()
+	s.down = now
+	s.mu.Unlock()
 }
 
 // session: the user's, made (unpaired) on first use.
@@ -292,6 +355,14 @@ func (s *session) onEvent(evt any) {
 		s.emit(map[string]any{"type": "logged_out", "reason": e.Reason.String()})
 		s.b.forget(s.user)
 		s.setDevice(s.b.store.NewDevice())
+	case *events.Disconnected:
+		log.Printf("%s: disconnected (whatsmeow reconnects, else the watchdog)", s.user)
+	case *events.StreamReplaced:
+		// another connection of this device (a second bridge): the watchdog waits before taking it back
+		log.Printf("%s: replaced by another connection of this device", s.user)
+		s.mu.Lock()
+		s.replaced = time.Now()
+		s.mu.Unlock()
 	case *events.TemporaryBan:
 		log.Printf("%s: WhatsApp banned this number for a while: %v", s.user, e)
 		s.emit(map[string]any{"type": "temporary_ban", "reason": e.String()})
