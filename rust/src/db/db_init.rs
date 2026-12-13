@@ -885,8 +885,8 @@ const TABLES: &[TableDefinition] = &[
     // `name`). The id is the phone's, so an upload sent twice is one clip; the audio is in
     // S3 at `storage_key` (see apps::lifelog). Its transcript (`transcript`, JSON, its format
     // in apps::lifelog::transcribe) is written at night: `waiting` until then, `no_speech` when
-    // it held only noise. The audio is deleted from S3 as soon as the transcript is in (`done`
-    // or `no_speech`): `audio_deleted_at` says when, and the row stays with its text.
+    // it held only noise. The audio of a transcribed clip is deleted from S3 after
+    // LIFELOG_AUDIO_KEEP_DAYS (10): `audio_deleted_at` says when, and the row stays with its text.
     TableDefinition {
         name: "db_lifelog_clips",
         sql: r#"
