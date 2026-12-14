@@ -886,7 +886,7 @@ const TABLES: &[TableDefinition] = &[
     // S3 at `storage_key` (see apps::lifelog). Its transcript (`transcript`, JSON, its format
     // in apps::lifelog::transcribe) is written at night: `waiting` until then, `no_speech` when
     // it held only noise. The audio of a transcribed clip is deleted from S3 after
-    // LIFELOG_AUDIO_KEEP_DAYS (10): `audio_deleted_at` says when, and the row stays with its text.
+    // LIFELOG_DATA_KEEP_DAYS (10): `audio_deleted_at` says when, and the row stays with its text.
     TableDefinition {
         name: "db_lifelog_clips",
         sql: r#"
@@ -919,7 +919,9 @@ const TABLES: &[TableDefinition] = &[
     // The lifelog's photos: the ones that appear in the folders the user chose on the phone (the
     // camera, screenshots), made smaller there and sent here, described by a model that sees
     // images (`seen`), with when and, when the photo says it, where it was taken. The id is the
-    // phone's; the image is in S3 at `storage_key` (see apps::lifelog::photos).
+    // phone's; the image is in S3 at `storage_key` (see apps::lifelog::photos) until
+    // LIFELOG_DATA_KEEP_DAYS (10) after it was taken: `image_deleted_at` says when it went, and
+    // the row stays with its description.
     TableDefinition {
         name: "db_lifelog_photos",
         sql: r#"
@@ -939,6 +941,7 @@ const TABLES: &[TableDefinition] = &[
                 seen_status TEXT NOT NULL DEFAULT 'looking'
                     CHECK (seen_status IN ('looking', 'done', 'failed', 'skipped')),
                 seen_error TEXT,
+                image_deleted_at TIMESTAMPTZ,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         "#,

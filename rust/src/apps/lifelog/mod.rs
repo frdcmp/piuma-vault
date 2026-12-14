@@ -13,6 +13,7 @@
 pub mod handlers;
 pub mod models;
 pub mod photos;
+pub mod retention;
 pub mod routes;
 pub mod search;
 pub mod transcribe;

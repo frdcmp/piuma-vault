@@ -11,8 +11,9 @@
 //! segments) or `failed` (the model's job failed: `transcript_error`, not tried again). When the
 //! gateway itself can't be reached, the clip stays `waiting` and the sweep stops till the next.
 //! The audio of a `done` or `no_speech` clip is deleted from S3 once the clip is older than
-//! `LIFELOG_AUDIO_KEEP_DAYS` (10 by default: time to redo a wrong transcript), by `prune_audio`;
-//! `audio_deleted_at` says when. A `failed` or `waiting` clip keeps its audio.
+//! `LIFELOG_DATA_KEEP_DAYS` (10 by default: time to redo a wrong transcript), by
+//! `lifelog::retention::prune`; `audio_deleted_at` says when. A `failed` or `waiting` clip
+//! keeps its audio.
 //!
 //! `transcript`, version 1:
 //!
@@ -270,58 +271,6 @@ async fn transcribe(gw: &Gateway, id: Uuid, audio: &[u8], mime: &str, name: &str
         "speakers_model": speakers_model,
         "segments": segments,
     })))
-}
-
-/// Deletes the audio of the clips whose transcript is in (words, or only noise) and that are
-/// older than `LIFELOG_AUDIO_KEEP_DAYS` (10 by default); the clip's row and its text stay.
-/// Run hourly by the cron-worker; a failed or waiting clip keeps its audio.
-pub async fn prune_audio(pool: &DbPool) -> usize {
-    let days: i64 = std::env::var("LIFELOG_AUDIO_KEEP_DAYS")
-        .ok()
-        .and_then(|v| v.trim().parse().ok())
-        .filter(|d| *d >= 1)
-        .unwrap_or(10);
-    let rows: Vec<(Uuid, String)> = match sqlx::query_as(
-        "SELECT id, storage_key FROM db_lifelog_clips WHERE transcript_status IN ('done', 'no_speech') \
-         AND audio_deleted_at IS NULL AND started_at < NOW() - make_interval(days => $1::int) \
-         ORDER BY started_at LIMIT 200",
-    )
-    .bind(days as i32)
-    .fetch_all(pool)
-    .await
-    {
-        Ok(r) => r,
-        Err(e) => {
-            log::error!("[lifelog] audio retention: listing the old clips: {e}");
-            return 0;
-        }
-    };
-    if rows.is_empty() {
-        return 0;
-    }
-    let (s3, bucket) = match s3_client(pool).await {
-        Ok(v) => v,
-        Err(e) => {
-            log::error!("[lifelog] audio retention: the bucket: {e}");
-            return 0;
-        }
-    };
-    let mut deleted = 0;
-    for (id, key) in rows {
-        if let Err(e) = s3.delete_object().bucket(&bucket).key(&key).send().await {
-            log::warn!("[lifelog] {id}: deleting its audio: {e}");
-            continue;
-        }
-        match sqlx::query("UPDATE db_lifelog_clips SET audio_deleted_at = NOW() WHERE id = $1")
-            .bind(id)
-            .execute(pool)
-            .await
-        {
-            Ok(_) => deleted += 1,
-            Err(e) => log::error!("[lifelog] {id}: marking its audio deleted: {e}"),
-        }
-    }
-    deleted
 }
 
 /// The cron-worker's turn: the oldest waiting clips, one after another. Returns how many were

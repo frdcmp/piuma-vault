@@ -54,9 +54,12 @@ fn main() {
             // Hourly: prune note version history down to the retention tiers.
             if last_prune.is_none_or(|t| t.elapsed() >= prune_interval) {
                 prune_note_versions(&pool).await;
-                let n = lifelog::transcribe::prune_audio(&pool).await;
-                if n > 0 {
-                    log::info!("[lifelog] {n} old clip audio(s) deleted");
+                let pruned = lifelog::retention::prune(&pool).await;
+                if pruned.clips > 0 {
+                    log::info!("[lifelog] {} old clip audio(s) deleted", pruned.clips);
+                }
+                if pruned.photos > 0 {
+                    log::info!("[lifelog] {} old photo image(s) deleted", pruned.photos);
                 }
                 last_prune = Some(std::time::Instant::now());
             }

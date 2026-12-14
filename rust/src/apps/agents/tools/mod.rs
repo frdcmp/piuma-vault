@@ -21,6 +21,7 @@ mod db_backup;
 mod email;
 pub mod github;
 mod image;
+mod lifelog;
 mod navigation;
 pub mod memory;
 mod notes;
@@ -53,6 +54,7 @@ fn all_defs() -> Vec<(&'static str, &'static str, Value)> {
     defs.extend(recordings::defs());
     defs.extend(db_backup::defs());
     defs.extend(image::defs());
+    defs.extend(lifelog::defs());
     defs.extend(pigeon::defs());
     defs
 }
@@ -117,6 +119,7 @@ pub async fn dispatch(
         "browse_folder" => notes::browse_folder(pool, user_id, args).await,
         "search_folders" => notes::search_folders(pool, user_id, args).await,
         "list_tags" => notes::list_tags(pool, user_id).await,
+        "list_notes_updated_on" => notes::list_notes_updated_on(pool, user_id, args).await,
         "create_note" => notes::create_note(pool, user_id, args).await,
         "update_note" => notes::update_note(pool, user_id, args).await,
         "append_to_note" => notes::append_to_note(pool, user_id, args).await,
@@ -203,6 +206,8 @@ pub async fn dispatch(
         "list_recordings" => recordings::list_recordings(pool, user_id, args).await,
         "get_recording" => recordings::get_recording(pool, user_id, args).await,
         "start_recording" => recordings::start_recording(pool, user_id, args).await,
+        // ── Lifelog (one day's clips, phone photos and chat photos, for the diary) ──
+        "lifelog_day" => lifelog::lifelog_day(pool, user_id, args).await,
         // ── Database backup (full DB dump → S3; non-destructive) ──
         "backup_database" => db_backup::backup_database(pool, args).await,
         // ── Image generation (provider from admin → Services; result stored in S3) ──

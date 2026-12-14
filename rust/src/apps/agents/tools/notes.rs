@@ -2,6 +2,7 @@
 //! update / append). Writes re-enqueue an embedding job so vector search stays
 //! current, mirroring the notes HTTP handlers.
 
+use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -52,6 +53,18 @@ pub fn defs() -> Vec<(&'static str, &'static str, Value)> {
                 "type": "object",
                 "properties": { "query": { "type": "string", "description": "folder name fragment" } },
                 "required": ["query"]
+            }),
+        ),
+        (
+            "list_notes_updated_on",
+            "List the notes updated on one local day (day YYYY-MM-DD, IANA timezone, default UTC), with an excerpt each. Use to see what work or notes were touched that day, e.g. for the diary.",
+            json!({
+                "type": "object",
+                "properties": {
+                    "day": { "type": "string", "description": "local date, YYYY-MM-DD" },
+                    "tz": { "type": "string", "description": "IANA timezone, e.g. Asia/Bangkok (default UTC)" }
+                },
+                "required": ["day"]
             }),
         ),
         (
@@ -336,6 +349,43 @@ pub async fn search_folders(pool: &DbPool, user_id: &str, args: &Value) -> Resul
         .map(|(folder, count)| json!({ "folder": folder, "note_count": count }))
         .collect();
     Ok(json!({ "folders": folders }))
+}
+
+pub async fn list_notes_updated_on(pool: &DbPool, user_id: &str, args: &Value) -> Result<Value, String> {
+    let day_s = req_str(args, "day")?;
+    let day = NaiveDate::parse_from_str(&day_s, "%Y-%m-%d")
+        .map_err(|_| "`day` must be YYYY-MM-DD".to_string())?;
+    let tz = opt_string(args, "tz").unwrap_or_else(|| "UTC".to_string());
+    let tz = tz.trim().to_string();
+    if tz.parse::<chrono_tz::Tz>().is_err() {
+        return Err(format!("unknown time zone: {tz}"));
+    }
+    let rows: Vec<(Uuid, String, String, DateTime<Utc>, Option<String>)> = sqlx::query_as(
+        "SELECT id, title, COALESCE(folder, '/'), updated_at, \
+                left(regexp_replace(content, E'\\n', ' ', 'g'), 1500) \
+         FROM notes \
+         WHERE user_id = $1 AND deleted_at IS NULL AND (updated_at AT TIME ZONE $2)::date = $3 \
+         ORDER BY updated_at",
+    )
+    .bind(user_id)
+    .bind(&tz)
+    .bind(day)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| e.to_string())?;
+    let notes: Vec<Value> = rows
+        .into_iter()
+        .map(|(id, title, folder, updated_at, excerpt)| {
+            json!({
+                "id": id,
+                "title": title,
+                "folder": folder,
+                "updated_at": updated_at,
+                "excerpt": excerpt,
+            })
+        })
+        .collect();
+    Ok(json!({ "day": day, "timezone": tz, "notes": notes }))
 }
 
 pub async fn list_tags(pool: &DbPool, user_id: &str) -> Result<Value, String> {

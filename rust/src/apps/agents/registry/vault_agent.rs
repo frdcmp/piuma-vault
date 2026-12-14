@@ -14,6 +14,7 @@ pub static DEF: AgentDef = AgentDef {
         "list_folders",
         "browse_folder",
         "search_folders",
+        "list_notes_updated_on",
         "list_tags",
         "list_storage",
         "signed_url",
@@ -27,6 +28,7 @@ pub static DEF: AgentDef = AgentDef {
         "list_recordings",
         "get_recording",
         "start_recording",
+        "lifelog_day",
         // Tier 2 — create/edit
         "create_bucket",
         "rename_bucket",

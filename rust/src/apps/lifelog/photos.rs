@@ -67,6 +67,8 @@ pub struct Photo {
     pub lon: Option<f64>,
     pub seen: Option<String>,
     pub seen_status: String,
+    /// When the image was deleted from S3 after LIFELOG_DATA_KEEP_DAYS; null while it's there.
+    pub image_deleted_at: Option<DateTime<Utc>>,
     #[serde(skip)]
     pub storage_key: String,
     /// A link to the image, good for an hour.
@@ -240,7 +242,7 @@ pub async fn photos(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
     };
     let pool = pool.get_ref();
     let mut rows = match sqlx::query_as::<_, Photo>(
-        "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, storage_key \
+        "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, image_deleted_at, storage_key \
          FROM db_lifelog_photos WHERE user_id = $1 AND (taken_at AT TIME ZONE $2)::date = $3 ORDER BY taken_at",
     )
     .bind(&user.user_id)
@@ -253,7 +255,9 @@ pub async fn photos(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
         Err(e) => return failed(e),
     };
     for p in &mut rows {
-        p.url = link(pool, &p.storage_key).await;
+        if p.image_deleted_at.is_none() {
+            p.url = link(pool, &p.storage_key).await;
+        }
     }
     HttpResponse::Ok().json(rows)
 }

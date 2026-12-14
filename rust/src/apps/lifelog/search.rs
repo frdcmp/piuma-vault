@@ -130,7 +130,7 @@ pub async fn search(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
 
     if matches!(kind, "all" | "photos") {
         let sql = format!(
-            "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, storage_key \
+            "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, image_deleted_at, storage_key \
              FROM db_lifelog_photos WHERE user_id = $1 AND {} AND {} ORDER BY taken_at {order} LIMIT $6",
             all_words("COALESCE(seen, '') || ' ' || COALESCE(folder, '') || ' ' || COALESCE(name, '')"),
             within("taken_at"),
@@ -192,7 +192,11 @@ pub async fn search(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
     let mut page: Vec<Hit> = hits.into_iter().skip(offset as usize).take(limit as usize).collect();
     for h in &mut page {
         match h {
-            Hit::Photo(p) => p.url = link(pool, &p.storage_key).await,
+            Hit::Photo(p) => {
+                if p.image_deleted_at.is_none() {
+                    p.url = link(pool, &p.storage_key).await;
+                }
+            }
             Hit::ChatPhoto(p) => {
                 if let Some(key) = &p.key {
                     p.url = link(pool, key).await;

@@ -21,7 +21,7 @@ pub struct Clip {
     pub transcript_status: String,
     /// What was said, as JSON (its format in `transcribe`); null until `done`.
     pub transcript: Option<Value>,
-    /// When the audio was deleted from S3 (right after its transcript came in); null while it's there.
+    /// When the audio was deleted from S3 after LIFELOG_DATA_KEEP_DAYS; null while it's there.
     pub audio_deleted_at: Option<DateTime<Utc>>,
 }
 
