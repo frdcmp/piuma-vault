@@ -918,7 +918,8 @@ const TABLES: &[TableDefinition] = &[
     },
     // The lifelog's photos: the ones that appear in the folders the user chose on the phone (the
     // camera, screenshots), made smaller there and sent here, described by a model that sees
-    // images (`seen`), with when and, when the photo says it, where it was taken. The id is the
+    // images (`seen`), with when and, when the photo says it, where it was taken: its coordinates
+    // (`lat`, `lon`) and the readable place OpenStreetMap gave them (`place`). The id is the
     // phone's; the image is in S3 at `storage_key` (see apps::lifelog::photos) until
     // LIFELOG_DATA_KEEP_DAYS (10) after it was taken: `image_deleted_at` says when it went, and
     // the row stays with its description.
@@ -937,6 +938,7 @@ const TABLES: &[TableDefinition] = &[
                 storage_key TEXT NOT NULL,
                 lat DOUBLE PRECISION,
                 lon DOUBLE PRECISION,
+                place TEXT,
                 seen TEXT,
                 seen_status TEXT NOT NULL DEFAULT 'looking'
                     CHECK (seen_status IN ('looking', 'done', 'failed', 'skipped')),

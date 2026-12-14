@@ -61,6 +61,13 @@ fn main() {
                 if pruned.photos > 0 {
                     log::info!("[lifelog] {} old photo image(s) deleted", pruned.photos);
                 }
+                let places_pool = pool.clone();
+                tokio::task::spawn_local(async move {
+                    let n = lifelog::places::fill_missing(&places_pool).await;
+                    if n > 0 {
+                        log::info!("[lifelog] {n} photo place(s) resolved");
+                    }
+                });
                 last_prune = Some(std::time::Instant::now());
             }
 

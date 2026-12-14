@@ -65,6 +65,8 @@ pub struct Photo {
     pub height: Option<i32>,
     pub lat: Option<f64>,
     pub lon: Option<f64>,
+    /// Where it was taken, in words, from OpenStreetMap (`lat`/`lon`); null until resolved.
+    pub place: Option<String>,
     pub seen: Option<String>,
     pub seen_status: String,
     /// When the image was deleted from S3 after LIFELOG_DATA_KEEP_DAYS; null while it's there.
@@ -189,9 +191,16 @@ pub async fn put_photo(
     }
 
     let pool = pool.clone();
+    let describe_pool = pool.clone();
     let bytes = body.to_vec();
     // On this worker's own thread: a model call can't go to another (see pigeon::see).
-    actix_web::rt::spawn(async move { describe(&pool, id, bytes).await });
+    actix_web::rt::spawn(async move { describe(&describe_pool, id, bytes).await });
+    if let Some((lat, lon)) = place {
+        let user_id = user.user_id.clone();
+        actix_web::rt::spawn(async move {
+            super::places::resolve_and_store(&pool, &user_id, id, lat, lon).await;
+        });
+    }
     HttpResponse::Created().json(json!({ "id": id, "stored": true }))
 }
 
@@ -242,7 +251,7 @@ pub async fn photos(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
     };
     let pool = pool.get_ref();
     let mut rows = match sqlx::query_as::<_, Photo>(
-        "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, image_deleted_at, storage_key \
+        "SELECT id, taken_at, folder, name, width, height, lat, lon, place, seen, seen_status, image_deleted_at, storage_key \
          FROM db_lifelog_photos WHERE user_id = $1 AND (taken_at AT TIME ZONE $2)::date = $3 ORDER BY taken_at",
     )
     .bind(&user.user_id)

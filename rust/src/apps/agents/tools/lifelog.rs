@@ -13,7 +13,7 @@ use crate::db::db::DbPool;
 pub fn defs() -> Vec<(&'static str, &'static str, Value)> {
     vec![(
         "lifelog_day",
-        "Read one day's lifelog evidence: the sound recorded through the day (clips with their transcripts), the photos from the phone's folders (with what each shows), and the Inbox's chat photos (with what each shows) when enabled. Use this to reconstruct a day for the diary; pass the day and the user's IANA timezone.",
+        "Read one day's lifelog evidence: the sound recorded through the day (clips with their transcripts), the photos from the phone's folders (with what each shows and, when known, the place it was taken), and the Inbox's chat photos (with what each shows) when enabled. Use this to reconstruct a day for the diary; pass the day and the user's IANA timezone.",
         json!({
             "type": "object",
             "properties": {
@@ -49,6 +49,7 @@ struct PhotoRow {
     image_deleted_at: Option<DateTime<Utc>>,
     lat: Option<f64>,
     lon: Option<f64>,
+    place: Option<String>,
 }
 
 #[derive(FromRow)]
@@ -120,7 +121,7 @@ pub async fn lifelog_day(pool: &DbPool, user_id: &str, args: &Value) -> Result<V
     .map_err(|e| format!("lifelog clips failed: {e}"))?;
 
     let photos: Vec<PhotoRow> = sqlx::query_as(
-        "SELECT id, taken_at, folder, name, seen, seen_status, image_deleted_at, lat, lon \
+        "SELECT id, taken_at, folder, name, seen, seen_status, image_deleted_at, lat, lon, place \
          FROM db_lifelog_photos WHERE user_id = $1 AND (taken_at AT TIME ZONE $2)::date = $3 \
          ORDER BY taken_at",
     )
@@ -196,6 +197,7 @@ pub async fn lifelog_day(pool: &DbPool, user_id: &str, args: &Value) -> Result<V
                 "image_deleted": p.image_deleted_at.is_some(),
                 "lat": p.lat,
                 "lon": p.lon,
+                "place": p.place,
             })
         })
         .collect();

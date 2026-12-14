@@ -130,7 +130,7 @@ pub async fn search(user: AuthenticatedUser, pool: web::Data<DbPool>, query: web
 
     if matches!(kind, "all" | "photos") {
         let sql = format!(
-            "SELECT id, taken_at, folder, name, width, height, lat, lon, seen, seen_status, image_deleted_at, storage_key \
+            "SELECT id, taken_at, folder, name, width, height, lat, lon, place, seen, seen_status, image_deleted_at, storage_key \
              FROM db_lifelog_photos WHERE user_id = $1 AND {} AND {} ORDER BY taken_at {order} LIMIT $6",
             all_words("COALESCE(seen, '') || ' ' || COALESCE(folder, '') || ' ' || COALESCE(name, '')"),
             within("taken_at"),
