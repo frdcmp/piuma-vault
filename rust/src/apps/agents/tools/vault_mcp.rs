@@ -17,7 +17,8 @@
 //! `tasks.manage`); `calendar.read` / `calendar.write` (or `calendar.manage`); buckets with any
 //! of the tasks or calendar ones; the agenda with either read, showing only what the caller may
 //! read; `recorder.read` / `recorder.write` for the recorder (its REST handlers, run as they are:
-//! a recording is made in the web app or the phone, never here).
+//! a recording is made in the web app or the phone, never here); `notes.write` for a note's public
+//! share links, the list too (it holds their passwords), through the shares' REST handlers.
 
 use actix_web::{web, HttpRequest, Responder};
 use serde_json::{json, Value as Json};
@@ -29,6 +30,7 @@ use crate::apps::auth::models::AuthenticatedUser;
 use crate::apps::calendar::events::CalendarEventBus;
 use crate::apps::calendar::models::UpdateEventRequest;
 use crate::apps::notes::events::NotesEventBus;
+use crate::apps::shares::models::UpdateShareRequest;
 use crate::apps::tasks::events::TasksEventBus;
 use crate::apps::tasks::models::{UpdateRecurringTaskRequest, UpdateTaskRequest};
 use crate::db::db::DbPool;
@@ -41,6 +43,8 @@ enum Area {
     /// Buckets, shared by tasks and the calendar, and the agenda (read only).
     Both,
     Recorder,
+    /// A note's public share links: all of it, the list too, is the REST handlers' `notes.write`.
+    Shares,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -68,6 +72,7 @@ fn area_scopes(area: Area, kind: Kind) -> &'static [&'static str] {
         (Area::Both, _) => &["tasks.write", "tasks.manage", "calendar.write", "calendar.manage"],
         (Area::Recorder, Kind::Read) => &["recorder.read"],
         (Area::Recorder, _) => &["recorder.write"],
+        (Area::Shares, _) => &["notes.write"],
     }
 }
 
@@ -117,6 +122,14 @@ const WHEN: &str = "RFC 3339 with its offset (2026-11-07T18:00:00+01:00, or Z fo
 
 fn clear(d: &str) -> Json {
     json!({ "type": "boolean", "description": d })
+}
+
+fn share_id() -> Json {
+    s("The share's id (a UUID from notes_shares or notes_share_create)")
+}
+
+fn hours(d: &str) -> Json {
+    json!({ "type": "integer", "minimum": 1, "description": d })
 }
 
 fn session_id() -> Json {
@@ -226,6 +239,32 @@ pub fn defs() -> Vec<Tool> {
                 "version_id": { "type": "integer", "description": "From notes_versions" },
             }, "required": ["id", "version_id"] })),
         // ── Tasks ──
+        // ── A note's public share links ──
+        tool("notes_share_create", Shares, Write,
+            "Make a public link to a note: anyone with it reads the note (view) or also edits it (edit), without signing in. Returns its `url` (the full public address), slug and id. Optional password and expiry in hours; none means it never expires. It publishes the note: only when the user asks for a link.",
+            json!({ "type": "object", "properties": {
+                "id": note_id(),
+                "access_level": { "type": "string", "enum": ["view", "edit"], "description": "Default view" },
+                "password": s("A password the reader must give (left out: none)"),
+                "expires_in_hours": hours("It stops working this many hours from now (left out: never)"),
+            }, "required": ["id"] })),
+        tool("notes_shares", Shares, Read,
+            "A note's public share links, newest first (`id` given), or every one the user made (left out, each with its note's id and title): id, url, access_level, is_active, expires_at (UTC), has_password and the password itself, when it was last opened.",
+            json!({ "type": "object", "properties": { "id": s("The note's id (left out: every note's links)") } })),
+        tool("notes_share_update", Shares, Write,
+            "Change a share link: only the fields given change. `is_active: false` turns it off (true back on); `password` sets a new one, `clear_password` removes it; `expires_in_hours` counts from now, `clear_expiry` makes it never expire. The slug and url stay the same.",
+            json!({ "type": "object", "properties": {
+                "share_id": share_id(),
+                "is_active": { "type": "boolean", "description": "Off (false) or on (true)" },
+                "access_level": { "type": "string", "enum": ["view", "edit"] },
+                "password": s("A new password"),
+                "clear_password": clear("true: no password any more"),
+                "expires_in_hours": hours("It stops working this many hours from now"),
+                "clear_expiry": clear("true: it never expires"),
+            }, "required": ["share_id"] })),
+        tool("notes_share_revoke", Shares, Delete,
+            "Delete a share link for good: its url stops working and can't be brought back (a new link gets a new url; to pause one, notes_share_update with is_active false). Confirm with the user first.",
+            json!({ "type": "object", "properties": { "share_id": share_id() }, "required": ["share_id"] })),
         tool("tasks_list", Tasks, Read,
             "The user's one-off tasks (not recurring ones: recurring_list, agenda), open ones only unless include_done; sorted by due date, so the overdue (open, due_at past) come first. Each: id, title, done, due_at (UTC), priority (0 none … 3 high), bucket name, tags. The filters combine; at most 200.",
             json!({ "type": "object", "properties": {
@@ -724,6 +763,49 @@ fn transcript_page(out: &Json, offset: usize, max_chars: usize) -> Json {
     })
 }
 
+/// A share link's patch as the REST body: a field left out is kept; the password and the expiry
+/// are cleared only when told, never both set and cleared.
+fn share_patch(args: &Json) -> Result<UpdateShareRequest, String> {
+    let told = |k: &str| args.get(k).and_then(Json::as_bool).unwrap_or(false);
+    let password = match (filter(args, "password"), told("clear_password")) {
+        (Some(_), true) => return Err("`password` or `clear_password`, not both".into()),
+        (Some(p), false) => Some(p),
+        (None, true) => Some(String::new()),
+        (None, false) => None,
+    };
+    let expires_in_hours = match (expiry_hours(args)?, told("clear_expiry")) {
+        (Some(_), true) => return Err("`expires_in_hours` or `clear_expiry`, not both".into()),
+        (Some(h), false) => Some(Some(h)),
+        (None, true) => Some(None),
+        (None, false) => None,
+    };
+    let access_level = filter(args, "access_level");
+    let is_active = args.get("is_active").and_then(Json::as_bool);
+    Ok(UpdateShareRequest { access_level, password, expires_in_hours, is_active })
+}
+
+fn expiry_hours(args: &Json) -> Result<Option<i64>, String> {
+    match args.get("expires_in_hours").filter(|v| !v.is_null()) {
+        None => Ok(None),
+        Some(v) => v.as_i64().filter(|h| *h >= 1).map(Some).ok_or_else(|| "`expires_in_hours`: a whole number of hours, at least 1".to_string()),
+    }
+}
+
+/// `url` on each share link in an answer: its public address, `SITE_URL`/share/v/<slug>.
+fn link_shares(out: &mut Json, site: &str) {
+    let site = site.trim_end_matches('/');
+    let mut one = |o: &mut serde_json::Map<String, Json>| {
+        if let Some(slug) = o.get("slug").and_then(Json::as_str).map(str::to_string) {
+            o.insert("url".into(), json!(format!("{site}/share/v/{slug}")));
+        }
+    };
+    match out {
+        Json::Array(a) => a.iter_mut().filter_map(Json::as_object_mut).for_each(&mut one),
+        Json::Object(o) => one(o),
+        _ => {}
+    }
+}
+
 fn filter(args: &Json, key: &str) -> Option<String> {
     args.get(key).and_then(Json::as_str).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string)
 }
@@ -735,6 +817,9 @@ pub async fn call(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args:
     if NOTE_TOOLS.contains(&name) {
         link_notes(&mut out);
     }
+    if SHARE_TOOLS.contains(&name) {
+        link_shares(&mut out, &std::env::var("SITE_URL").unwrap_or_default());
+    }
     Ok(out)
 }
 
@@ -743,6 +828,9 @@ const NOTE_TOOLS: &[&str] = &[
     "notes_search", "notes_list", "notes_browse", "notes_get", "notes_create", "notes_update",
     "notes_append", "notes_replace_text", "notes_restore", "notes_version_restore",
 ];
+
+/// The tools whose answer is share links (each with its `slug`).
+const SHARE_TOOLS: &[&str] = &["notes_share_create", "notes_shares", "notes_share_update"];
 
 /// `url` on every note in an answer: `SITE_URL`/notes/<id>.
 fn link_notes(out: &mut Json) {
@@ -764,6 +852,7 @@ fn link_notes(out: &mut Json) {
 
 async fn run(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Json) -> Result<Json, String> {
     use crate::apps::notes::{handlers as nh, models::{ListNotesQuery, RenameFolderRequest}, versions};
+    use crate::apps::shares::{handlers as sh, models::CreateShareRequest};
     use crate::apps::recorder::{handlers as rh, models::{AppendRequest, TitleRequest}, session::SessionRegistry};
     use crate::apps::{calendar::handlers as ch, tasks::handlers as th};
     check_times(args)?;
@@ -872,6 +961,30 @@ async fn run(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Jso
         "notes_version_restore" => {
             let path = web::Path::from((uuid(args, "id")?, version(args)?));
             return rest(req, versions::restore_note_version(user.clone(), path, db, data::<NotesEventBus>(req)?).await).await;
+        }
+        "notes_share_create" => {
+            let id = uuid(args, "id")?;
+            let body = CreateShareRequest {
+                access_level: filter(args, "access_level"),
+                password: filter(args, "password"),
+                expires_in_hours: expiry_hours(args)?,
+            };
+            return rest(req, sh::create_share(user.clone(), db, web::Path::from(id), web::Json(body)).await).await;
+        }
+        "notes_shares" => {
+            return match filter(args, "id") {
+                Some(_) => rest(req, sh::list_shares(user.clone(), db, web::Path::from(uuid(args, "id")?)).await).await,
+                None => rest(req, sh::list_all_shares(user.clone(), db).await).await,
+            };
+        }
+        "notes_share_update" => {
+            let id = uuid(args, "share_id")?;
+            let body = share_patch(args)?;
+            return rest(req, sh::update_share(user.clone(), db, web::Path::from(id), web::Json(body)).await).await;
+        }
+        "notes_share_revoke" => {
+            let id = uuid(args, "share_id")?;
+            return rest(req, sh::delete_share(user.clone(), db, web::Path::from(id)).await).await;
         }
         "recurring_get" => {
             let id = uuid(args, "id")?;
@@ -1005,8 +1118,13 @@ mod tests {
         assert_eq!(scopes("recorder_transcript"), Some(&["recorder.read"][..]));
         assert_eq!(scopes("recorder_summarise"), Some(&["recorder.write"][..]));
         assert_eq!(scopes("pigeon_inbox"), None);
+        // a note's share links, the list too (it holds their passwords): the REST handlers' notes.write
+        for name in ["notes_share_create", "notes_shares", "notes_share_update", "notes_share_revoke"] {
+            assert_eq!(scopes(name), Some(&["notes.write"][..]), "{name}");
+        }
+        assert!(tool_named("notes_shares").read_only());
         // a read is read-only and asks only a read scope; a write asks no read scope
-        for t in defs() {
+        for t in defs().into_iter().filter(|t| t.area != Area::Shares) {
             let reads = t.scopes().iter().all(|s| s.ends_with(".read") || s.ends_with(".manage"));
             let writes = t.scopes().iter().all(|s| s.ends_with(".write") || s.ends_with(".manage"));
             assert_eq!(t.read_only(), reads, "{}", t.name);
@@ -1017,7 +1135,7 @@ mod tests {
     #[test]
     fn only_permanent_deletes_are_destructive() {
         let destructive: Vec<_> = defs().into_iter().filter(|t| t.destructive()).map(|t| t.name).collect();
-        assert_eq!(destructive, ["tasks_delete", "recurring_delete", "buckets_delete", "calendar_delete", "recorder_append", "recorder_delete"]);
+        assert_eq!(destructive, ["notes_share_revoke", "tasks_delete", "recurring_delete", "buckets_delete", "calendar_delete", "recorder_append", "recorder_delete"]);
         assert!(!tool_named("notes_delete").destructive());
         assert!(!tool_named("notes_delete").read_only());
     }
@@ -1074,6 +1192,36 @@ mod tests {
         assert_eq!((e.ends_at, e.location.as_deref(), e.starts_at), (Some(None), Some("Home"), None));
         assert!(matches!(event_patch(&json!({ "ends_at": "2026-11-07T19:00:00Z" })).unwrap().ends_at, Some(Some(_))));
         assert!(event_patch(&json!({ "ends_at": "2026-11-07T19:00:00Z", "clear_end": true })).is_err());
+    }
+
+    #[test]
+    fn a_share_patch_changes_only_what_it_is_told() {
+        let p = share_patch(&json!({ "share_id": "x" })).unwrap();
+        assert!(p.access_level.is_none() && p.password.is_none() && p.expires_in_hours.is_none() && p.is_active.is_none());
+        let p = share_patch(&json!({ "is_active": false, "access_level": "edit", "password": "pw", "expires_in_hours": 48 })).unwrap();
+        assert_eq!((p.is_active, p.access_level.as_deref(), p.password.as_deref(), p.expires_in_hours), (Some(false), Some("edit"), Some("pw"), Some(Some(48))));
+        // the REST body clears a password with "" and an expiry with null
+        let p = share_patch(&json!({ "clear_password": true, "clear_expiry": true })).unwrap();
+        assert_eq!((p.password.as_deref(), p.expires_in_hours), (Some(""), Some(None)));
+        // an empty password isn't a clear
+        assert!(share_patch(&json!({ "password": "" })).unwrap().password.is_none());
+        assert!(share_patch(&json!({ "password": "pw", "clear_password": true })).is_err());
+        assert!(share_patch(&json!({ "expires_in_hours": 1, "clear_expiry": true })).is_err());
+        assert!(share_patch(&json!({ "expires_in_hours": 0 })).is_err());
+        assert!(share_patch(&json!({ "expires_in_hours": "24" })).is_err());
+    }
+
+    #[test]
+    fn a_share_carries_its_public_url() {
+        let mut one = json!({ "id": "1", "slug": "abc234", "url": "/share/v/abc234" });
+        link_shares(&mut one, "https://vault.example/");
+        assert_eq!(one["url"], "https://vault.example/share/v/abc234");
+        let mut list = json!([{ "slug": "a" }, { "slug": "b", "note_title": "T" }]);
+        link_shares(&mut list, "https://vault.example/");
+        assert_eq!(list[1]["url"], "https://vault.example/share/v/b");
+        let mut revoked = json!({ "message": "Share revoked" });
+        link_shares(&mut revoked, "https://vault.example/");
+        assert!(revoked.get("url").is_none());
     }
 
     #[test]

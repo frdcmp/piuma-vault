@@ -339,7 +339,7 @@ mod tests {
         assert!(!permissions("suite:read suite:write", &c).iter().any(|p| p == "inbox.access" || p == "admin_access" || p.ends_with(".manage")));
     }
 
-    /// What a token's person may run at the MCP: every vault read with the read scope, the
+    /// What a token's person may run at the MCP: every vault read with the read scope (but the share links), the
     /// writes only with the write scope, never who may be told what.
     #[test]
     fn a_token_runs_what_its_scopes_allow() {
@@ -358,7 +358,9 @@ mod tests {
         let may = |u: &AuthenticatedUser, any: &[&str]| any.iter().any(|s| check_permission(u, s));
         let (reader, writer) = (person("suite:read"), person("suite:read suite:write"));
         for t in vault_mcp::defs() {
-            assert_eq!(may(&reader, t.scopes()), t.read_only(), "{}", t.name);
+            // a note's share links, their list too (it holds their passwords), need the write scope
+            let reads = t.read_only() && !t.name.starts_with("notes_share");
+            assert_eq!(may(&reader, t.scopes()), reads, "{}", t.name);
             assert!(may(&writer, t.scopes()), "{}", t.name);
         }
         for name in tools::names() {

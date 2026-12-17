@@ -33,6 +33,8 @@ is a scope that's missing (see *Scopes*), not a reason to go around it.
 | `notes_delete` | **soft** delete → trash |
 | `notes_trash` · `notes_restore` | the trash, and back from it |
 | `notes_versions` · `notes_version_get` · `notes_version_restore` | every save is a version |
+| `notes_share_create` | a public link to a note (`url`, the full address); `access_level` view (default) or edit, optional `password`, `expires_in_hours` (left out: never) |
+| `notes_shares` · `notes_share_update` · `notes_share_revoke` | a note's links (`id`), or all of them; change one (`is_active`, `access_level`, `password` / `clear_password`, `expires_in_hours` / `clear_expiry`); revoke is **permanent** |
 
 **Tasks, recurring tasks, buckets, calendar, agenda**
 
@@ -87,6 +89,11 @@ the transcript.
   irreversible (they also drop the note's attachments): not over MCP; the scripts do them
   with `--yes`, and only after the user confirms.
 - `notes_restore` takes the **id from `notes_trash`**; search can't see trashed notes.
+- **A share link publishes the note**: anyone with its `url` reads it (or edits it, `edit`)
+  without signing in. Make one only when the user asks for a link, and give them the `url`
+  the tool returns as it is. All the share tools, the list too (it holds the passwords),
+  need `notes.write`. To pause a link, `notes_share_update` with `is_active: false`;
+  `notes_share_revoke` deletes it for good (a new link gets a new url).
 - **`notes_update`'s `content` replaces the body.** To add use `notes_append`; to change one
   passage `notes_replace_text` (copy `old_text` verbatim from `notes_get`, it must match once).
 - Folders are just a string on each note, created by using them and gone when the last note
@@ -267,6 +274,7 @@ What a caller may do is its scopes (a vault API key's, set in admin → API Keys
 | Tools | Read | Write |
 |---|---|---|
 | `notes_*` | `notes.read` | `notes.write` |
+| `notes_share*` (a note's public links) | `notes.write`, the list too | `notes.write` |
 | `tasks_*`, `recurring_*` | `tasks.read` or `tasks.manage` | `tasks.write` or `tasks.manage` |
 | `calendar_*` | `calendar.read` or `calendar.manage` | `calendar.write` or `calendar.manage` |
 | `buckets_*` | any tasks or calendar read | any tasks or calendar write |

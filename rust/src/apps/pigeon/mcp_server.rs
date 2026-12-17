@@ -31,7 +31,9 @@ const VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-0
 
 const INSTRUCTIONS: &str = "The user's vault: notes, tasks, the calendar, recordings, and their Inbox. Notes: notes_search first (the vault likely \
 has a note on it already: add to it rather than make another), notes_get before changing one; notes_update's content replaces the whole \
-body, notes_append adds, notes_replace_text changes one passage; notes_delete only moves a note to the trash (notes_restore). What's on: \
+body, notes_append adds, notes_replace_text changes one passage; notes_delete only moves a note to the trash (notes_restore). A note's \
+public link: notes_share_create (returns its url; it publishes the note, so only when the user asks), notes_shares, notes_share_update; \
+notes_share_revoke is permanent. What's on: \
 agenda (tasks due, events, recurring occurrences), then tasks_list (overdue: true for what's late), recurring_list, calendar_list and \
 buckets_list, each area with its get, create, update and delete tools. Times are UTC; give them in RFC 3339 with an offset. An update \
 changes only what it's given; it clears a field only when told (clear_due, clear_end, clear_until, bucket \"none\"). A bucket is named \
@@ -252,6 +254,10 @@ mod tests {
         assert!(notes_reader.contains(&"notes_search".into()));
         assert!(notes_reader.contains(&"notes_trash".into()));
         assert!(!notes_reader.contains(&"notes_create".into()));
+        assert!(!notes_reader.iter().any(|n| n.starts_with("notes_share")));
+        let notes_writer = names(&key(&["notes.write"]));
+        assert!(notes_writer.contains(&"notes_share_create".into()));
+        assert!(notes_writer.contains(&"notes_shares".into()));
         assert!(!notes_reader.iter().any(|n| n.starts_with("tasks_") || n.starts_with("pigeon_") || n == "agenda"));
 
         let calendar = names(&key(&["calendar.manage"]));
@@ -288,6 +294,8 @@ mod tests {
         assert_eq!(hints("notes_get"), json!({ "readOnlyHint": true, "destructiveHint": false }));
         assert_eq!(hints("notes_delete"), json!({ "readOnlyHint": false, "destructiveHint": false }));
         assert_eq!(hints("calendar_delete"), json!({ "readOnlyHint": false, "destructiveHint": true }));
+        assert_eq!(hints("notes_shares"), json!({ "readOnlyHint": true, "destructiveHint": false }));
+        assert_eq!(hints("notes_share_revoke"), json!({ "readOnlyHint": false, "destructiveHint": true }));
         assert_eq!(hints("pigeon_file"), json!({ "readOnlyHint": true, "destructiveHint": false }));
         assert_eq!(hints("pigeon_upload"), json!({ "readOnlyHint": false, "destructiveHint": false }));
     }
