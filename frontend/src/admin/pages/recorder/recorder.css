@@ -527,12 +527,31 @@
 }
 
 /* ---- Detail page: summary + transcript -------------------------------------- */
+/* The summary is markdown (## headings, - lists): rendered, in the panel's size. */
 .recorder-detail-summary {
-	margin: 0;
 	font-size: var(--vp-text-md);
 	line-height: 1.7;
 	color: var(--vp-text);
-	white-space: pre-wrap;
+}
+.recorder-detail-summary > :first-child {
+	margin-top: 0;
+}
+.recorder-detail-summary > :last-child {
+	margin-bottom: 0;
+}
+.recorder-detail-summary :is(h1, h2, h3, h4) {
+	margin: var(--vp-space-4) 0 var(--vp-space-2);
+	font-size: var(--vp-text-lg);
+	line-height: 1.4;
+}
+.recorder-detail-summary :is(p, ul, ol) {
+	margin: 0 0 var(--vp-space-3);
+}
+.recorder-detail-summary :is(ul, ol) {
+	padding-left: var(--vp-space-5);
+}
+.recorder-detail-summary code {
+	color: var(--vp-info);
 }
 
 .recorder-transcript {

@@ -1,3 +1,4 @@
+import ReactMarkdown from "react-markdown";
 import { useNavigate, useParams } from "react-router-dom";
 import { PvButton, PvPanel, pvMessage } from "@/ui";
 import FloatingChat from "../../../chat/floating/FloatingChat";
@@ -7,6 +8,7 @@ import {
 	useSummariseRecording,
 } from "../../../queries";
 import { formatDateTime } from "../../../utils/dateTime";
+import { remarkPlugins } from "../../../utils/markdown";
 import Starfield from "../../components/notes/Starfield";
 import { colorForSpeaker } from "./speakerColors";
 import "./recorder.css";
@@ -142,7 +144,11 @@ export default function RecordingDetailPage() {
 
 				{rec?.running_summary && (
 					<PvPanel title="summary">
-						<p className="recorder-detail-summary">{rec.running_summary}</p>
+						<div className="recorder-detail-summary">
+							<ReactMarkdown remarkPlugins={remarkPlugins}>
+								{rec.running_summary}
+							</ReactMarkdown>
+						</div>
 					</PvPanel>
 				)}
 
