@@ -205,6 +205,15 @@ pub fn defs() -> Vec<Tool> {
                 "old_text": s("The passage, exactly as it is in the note"),
                 "new_text": s("What replaces it (empty: remove it)"),
             }, "required": ["id", "old_text", "new_text"] })),
+        tool("notes_attach", Notes, Write,
+            "Attach a file to a note, as the web app's paperclip does: it is stored in the vault's storage (notes-attachments/<note id>/<name>, a link anyone holding it may open) and its link is added at the end of the note: a picture as ![name](url), shown in the note; any other file as [name](url). Sent here in base64, at most 20 MB. Returns its `url` and the `markdown`; with append false the file is only stored, to place the markdown yourself (notes_replace_text).",
+            json!({ "type": "object", "properties": {
+                "id": note_id(),
+                "name": s("The file's name with its extension, e.g. promptpay-qr.jpg"),
+                "data": s("The file's bytes in base64"),
+                "mime_type": s("Its type, e.g. image/jpeg (from the name's extension when left out)"),
+                "append": { "type": "boolean", "description": "Add its link at the end of the note (default true)" },
+            }, "required": ["id", "name", "data"] })),
         tool("notes_move_folder", Notes, Write,
             "Move (rename) a whole folder: every note in it and in its subfolders gets the new path (/banking → /finance turns /banking/cards into /finance/cards). Neither may be /.",
             json!({ "type": "object", "properties": {
@@ -826,7 +835,7 @@ pub async fn call(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args:
 /// The tools whose answer is notes (each with `id` and `title`), not versions or the trash.
 const NOTE_TOOLS: &[&str] = &[
     "notes_search", "notes_list", "notes_browse", "notes_get", "notes_create", "notes_update",
-    "notes_append", "notes_replace_text", "notes_restore", "notes_version_restore",
+    "notes_append", "notes_replace_text", "notes_attach", "notes_restore", "notes_version_restore",
 ];
 
 /// The tools whose answer is share links (each with its `slug`).
@@ -878,6 +887,10 @@ async fn run(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Jso
         "notes_update" => ("update_note", notes::update_note(pool, me, args).await),
         "notes_append" => ("append_to_note", notes::append_to_note(pool, me, args).await),
         "notes_replace_text" => ("edit_note", notes::edit_note(pool, me, args).await),
+        "notes_attach" => {
+            let appended = args.get("append").and_then(Json::as_bool).unwrap_or(true);
+            (if appended { "append_to_note" } else { "read_note" }, attach(pool, me, args, appended).await)
+        }
         "notes_delete" => ("delete_note", notes::delete_note(pool, me, args).await),
         "tasks_list" => ("list_tasks", tasks::list_tasks(pool, me, &task_filters(pool, me, args).await?).await),
         "tasks_get" => ("get_task", tasks::get_task(pool, me, args).await),
@@ -1056,6 +1069,91 @@ async fn run(req: &HttpRequest, user: &AuthenticatedUser, name: &str, args: &Jso
     Ok(out)
 }
 
+/// The largest file `notes_attach` takes, decoded.
+const ATTACH_MAX: usize = 20 * 1024 * 1024;
+
+/// The web app's paperclip (`NoteEditor`'s `handleAttachFile`): the file under
+/// notes-attachments/<note>/ (a public prefix: its link never changes) and, when `appended`, its
+/// link at the end of the note.
+async fn attach(pool: &DbPool, me: &str, args: &Json, appended: bool) -> Result<Json, String> {
+    use base64::Engine as _;
+    use crate::apps::storage::handlers::{public_base, s3_client};
+    let id = uuid(args, "id")?;
+    notes::read_note(pool, me, &json!({ "id": id.to_string() })).await?;
+    let name = super::req_str(args, "name")?;
+    let data = base64::engine::general_purpose::STANDARD
+        .decode(super::req_str(args, "data")?.trim())
+        .map_err(|e| format!("data isn't base64: {e}"))?;
+    if data.is_empty() || data.len() > ATTACH_MAX {
+        return Err(format!("a file of 1 byte to {} MB: this one is {} bytes", ATTACH_MAX / (1024 * 1024), data.len()));
+    }
+    let mime = filter(args, "mime_type").unwrap_or_else(|| mime_of(&name).to_string());
+    let key = format!("notes-attachments/{id}/{}", key_name(&name));
+    let (client, bucket) = s3_client(pool).await?;
+    client
+        .put_object()
+        .bucket(&bucket)
+        .key(&key)
+        .content_type(&mime)
+        .body(data.into())
+        .send()
+        .await
+        .map_err(|e| format!("upload failed: {e}"))?;
+    let base = public_base(pool).await;
+    if base.is_empty() {
+        return Err("the vault's storage has no address to link the file by".into());
+    }
+    let path: Vec<String> = key.split('/').map(|s| urlencoding::encode(s).into_owned()).collect();
+    let url = format!("{}/{}", base.trim_end_matches('/'), path.join("/"));
+    let label: String = name.chars().filter(|c| !matches!(c, '[' | ']')).collect();
+    let markdown = if mime.starts_with("image/") { format!("![{label}]({url})") } else { format!("[{label}]({url})") };
+    let mut out = if appended {
+        notes::append_to_note(pool, me, &json!({ "id": id.to_string(), "text": markdown })).await?
+    } else {
+        json!({ "id": id, "appended": false })
+    };
+    out["key"] = json!(key);
+    out["url"] = json!(url);
+    out["markdown"] = json!(markdown);
+    Ok(out)
+}
+
+/// A file's name as the web app stores it (`sanitizeKeyName`): letters, digits, dots, dashes and
+/// underscores, any other run a dash.
+fn key_name(name: &str) -> String {
+    let (base, ext) = match name.rfind('.') {
+        Some(i) if i > 0 => (&name[..i], &name[i..]),
+        _ => (name, ""),
+    };
+    let mut safe = String::new();
+    for c in base.chars() {
+        if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-') {
+            safe.push(c);
+        } else if !safe.ends_with('-') {
+            safe.push('-');
+        }
+    }
+    let safe = safe.trim_matches('-');
+    let ext: String = ext.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '.').collect();
+    format!("{}{ext}", if safe.is_empty() { "file" } else { safe })
+}
+
+/// A type from a name's extension, for a file sent without one.
+fn mime_of(name: &str) -> &'static str {
+    match name.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("png") => "image/png",
+        Some("gif") => "image/gif",
+        Some("webp") => "image/webp",
+        Some("svg") => "image/svg+xml",
+        Some("pdf") => "application/pdf",
+        Some("txt" | "md") => "text/plain",
+        Some("mp3") => "audio/mpeg",
+        Some("mp4") => "video/mp4",
+        _ => "application/octet-stream",
+    }
+}
+
 /// Piuma's agenda, with only what the caller may read, and the user's own timezone.
 async fn agenda_for(pool: &DbPool, user: &AuthenticatedUser, args: &Json) -> Result<Json, String> {
     let mut out = agenda::get_agenda(pool, &user.user_id, args).await?;
@@ -1100,11 +1198,22 @@ mod tests {
     }
 
     #[test]
+    fn an_attachments_name_is_the_web_apps() {
+        assert_eq!(key_name("QR PromptPay (KBank).jpg"), "QR-PromptPay-KBank.jpg");
+        assert_eq!(key_name("città.png"), "citt.png");
+        assert_eq!(key_name("@@@.pdf"), "file.pdf");
+        assert_eq!(key_name("noext"), "noext");
+        assert_eq!(mime_of("a.JPG"), "image/jpeg");
+        assert_eq!(mime_of("a.bin"), "application/octet-stream");
+    }
+
+    #[test]
     fn each_tool_has_the_vaults_scopes() {
         assert_eq!(scopes("notes_search"), Some(&["notes.read"][..]));
         assert_eq!(scopes("notes_trash"), Some(&["notes.read"][..]));
         assert_eq!(scopes("notes_delete"), Some(&["notes.write"][..]));
         assert_eq!(scopes("notes_version_restore"), Some(&["notes.write"][..]));
+        assert_eq!(scopes("notes_attach"), Some(&["notes.write"][..]));
         assert_eq!(scopes("tasks_list"), Some(TASKS_READ));
         assert_eq!(scopes("recurring_get"), Some(TASKS_READ));
         assert_eq!(scopes("tasks_set_done"), Some(TASKS_WRITE));

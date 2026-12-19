@@ -31,7 +31,7 @@ const VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-0
 
 const INSTRUCTIONS: &str = "The user's vault: notes, tasks, the calendar, recordings, and their Inbox. Notes: notes_search first (the vault likely \
 has a note on it already: add to it rather than make another), notes_get before changing one; notes_update's content replaces the whole \
-body, notes_append adds, notes_replace_text changes one passage; notes_delete only moves a note to the trash (notes_restore). A note's \
+body, notes_append adds, notes_replace_text changes one passage, notes_attach adds a file (a picture shows in the note); notes_delete only moves a note to the trash (notes_restore). A note's \
 public link: notes_share_create (returns its url; it publishes the note, so only when the user asks), notes_shares, notes_share_update; \
 notes_share_revoke is permanent. What's on: \
 agenda (tasks due, events, recurring occurrences), then tasks_list (overdue: true for what's late), recurring_list, calendar_list and \
