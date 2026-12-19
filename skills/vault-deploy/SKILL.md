@@ -51,6 +51,15 @@ for d in rust cron-worker embedding-worker notification-worker pigeon-worker wha
 curl -s -A vault-check "$VAULT_URL/api/v1/health"     # a 502 for a few seconds while pods swap is normal
 ```
 
+5. Last, once it is live: the older images go. The registry keeps the newest 3 of each and
+whatever runs (`frdcmp-k8s/bin/retire-images`), and no copy stays on this machine: the
+pushed tags go with it, and the build's own `:latest` names are removed here.
+
+```bash
+~/docker/frdcmp-k8s/bin/retire-images piuma-vault-rust piuma-vault-nginx-k8s piuma-vault-whatsapp-bridge piuma-vault-line-bridge
+docker rmi piuma-vault-rust-prod:latest piuma-vault-nginx-k8s:latest piuma-vault-whatsapp-bridge:latest piuma-vault-line-bridge:latest 2>/dev/null || true
+```
+
 LINE's first deploy needs `PIGEON_LINE_BRIDGE_URL="http://line-bridge:8080"` and a
 `PIGEON_LINE_BRIDGE_SECRET` (32 random characters, made by a script, never printed) in `.env.k8s`
 before rendering; without them the LINE channel is off and the bridge's pod can't start.
