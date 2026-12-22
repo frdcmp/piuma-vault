@@ -1,0 +1,70 @@
+# =============================================================================
+# Piuma Vault — root gitignore
+# =============================================================================
+
+# ---- Dependencies / build output ----
+node_modules
+dist
+target
+
+# ---- Lockfiles ----
+# (Cargo.lock is committed — reproducible prod builds need pinned deps)
+package-lock.json
+bun.lock
+
+# ---- Env & secrets ----
+.env
+.env*.local
+keys
+
+# ---- Mobile app (private; not part of the public repo — rebuild your own) ----
+
+# ---- Data / runtime (never commit DB data, dumps, or local backups) ----
+postgres_data
+database_dumps
+data/
+
+# ---- Logs ----
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+
+# ---- Audio files ----
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.aac
+*.ogg
+*.wma
+*.aiff
+*.mid
+
+# ---- Private docs / scripts / tooling (not for the public repo) ----
+CLAUDE.md
+md/
+update_servers.sh
+.github/full-stack.instructions.md
+.codegraph/
+REASONIX.md
+reasonix.toml
+
+# k8s Secret/ConfigMap rendered from .env — never commit
+k8s/00-config.yaml
+# manifests with the registry address filled in — installation-specific
+k8s/.rendered/
+
+# Local-only backups: database dumps. Never commit.
+.backup/
+
+# Cluster env. This repo is PUBLIC: never commit it, encrypted or otherwise.
+.env.k8s
+
+# Claude Code memory: personal, and this repo is public; it stays on this machine
+.claude/memory/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

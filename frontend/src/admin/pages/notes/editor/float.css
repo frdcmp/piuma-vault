@@ -1,0 +1,75 @@
+/* What floats over a note being written: the "/" and "[[" menus, the bar on a
+   selection. */
+.note-float {
+	position: fixed;
+	z-index: 950;
+	box-sizing: border-box;
+	width: 320px;
+	max-width: calc(100vw - 16px);
+	max-height: 300px;
+	overflow-y: auto;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-panel);
+	box-shadow: var(--vp-shadow-lg);
+	font-family: var(--vp-font);
+}
+.note-float-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 10px;
+	border: 0;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+	text-align: left;
+	cursor: pointer;
+}
+.note-float-row.is-active {
+	background: var(--vp-bg-soft);
+	box-shadow: inset 3px 0 0 var(--vp-accent);
+}
+.note-float-glyph {
+	flex: none;
+	width: 28px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	text-align: center;
+}
+.note-float-row.is-active .note-float-glyph {
+	color: var(--vp-accent);
+}
+.note-float-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.note-float-side {
+	flex: none;
+	max-width: 40%;
+	overflow: hidden;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.note-bar {
+	position: fixed;
+	z-index: 950;
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-panel);
+	box-shadow: var(--vp-shadow);
+	transform: translate(-50%, -100%);
+}
+.note-bar.is-below {
+	transform: translate(-50%, 0);
+}

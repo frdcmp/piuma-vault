@@ -1,0 +1,93 @@
+/* Cross-app navigation menu (NavMenu.jsx). Pixel/terminal aesthetic to match
+   .vp-header in admin/components/layout/layout.css. Rendered inline in the
+   admin header. */
+
+.nav-menu {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	/* Never break onto a second row — the header is a fixed-height strip. When
+	   space runs out the links compact (see the container queries below). */
+	flex-wrap: nowrap;
+	min-width: 0;
+}
+
+.nav-menu-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+	white-space: nowrap;
+	padding: 6px 12px;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	color: var(--vp-muted);
+	background: transparent;
+	border: 2px solid transparent;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		color 0.1s,
+		border-color 0.1s,
+		background 0.1s;
+}
+
+.nav-menu-link:hover {
+	color: var(--vp-text);
+	border-color: var(--vp-border-soft);
+	background: var(--vp-bg-soft);
+}
+
+.nav-menu-link--active {
+	color: var(--vp-accent);
+	border-color: var(--vp-accent);
+	background: var(--vp-bg-soft);
+}
+
+.nav-menu-link-icon {
+	font-size: var(--vp-text-md);
+	display: inline-flex;
+}
+
+/* Progressive compaction driven by the *header's* width, not the viewport, so
+   the space eaten by the admin sidebar counts the same as a narrow window.
+   Both headers declare `container: app-header / inline-size`. */
+@container app-header (max-width: 1240px) {
+	.nav-menu {
+		gap: 2px;
+	}
+	.nav-menu-link {
+		padding: 6px 8px;
+		gap: 6px;
+		letter-spacing: 0.3px;
+	}
+}
+
+@container app-header (max-width: 1060px) {
+	/* Icons only — labels survive as the link's tooltip. */
+	.nav-menu-link-label {
+		display: none;
+	}
+	.nav-menu-link {
+		padding: 6px 9px;
+	}
+	.nav-menu-link-icon {
+		font-size: var(--vp-text-lg);
+	}
+}
+
+@media (max-width: 640px) {
+	.nav-menu-link {
+		padding: 5px 8px;
+		font-size: var(--vp-text-xs);
+		letter-spacing: 0.3px;
+	}
+	.nav-menu-link-label {
+		display: none;
+	}
+	.nav-menu-link-icon {
+		font-size: var(--vp-text-lg);
+	}
+}

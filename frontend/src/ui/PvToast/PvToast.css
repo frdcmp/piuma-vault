@@ -1,0 +1,142 @@
+.pv-toast-stack {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 10000;
+	pointer-events: none;
+}
+
+.pv-toast {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 300px;
+	max-width: 86vw;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow:
+		3px 3px 0 0 var(--vp-shadow-color),
+		inset 0 0 0 1px color-mix(in srgb, var(--vp-highlight) 3%, transparent);
+	color: var(--vp-text);
+	padding: 10px 12px;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	image-rendering: pixelated;
+	cursor: pointer;
+	pointer-events: auto;
+	animation: pv-toast-pop 120ms steps(3, end);
+}
+
+.pv-toast-success {
+	border-color: var(--vp-success);
+}
+
+.pv-toast-error {
+	border-color: var(--vp-danger);
+}
+
+@keyframes pv-toast-pop {
+	0% {
+		transform: translateY(8px) scale(0.96);
+		opacity: 0.2;
+	}
+	100% {
+		transform: translateY(0) scale(1);
+		opacity: 1;
+	}
+}
+
+.pv-toast-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pv-toast-glyph {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	font-size: var(--vp-text-lg);
+	font-weight: 700;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	flex: none;
+}
+
+.pv-toast-glyph-success {
+	color: var(--vp-success);
+	border-color: var(--vp-success);
+}
+
+.pv-toast-glyph-error {
+	color: var(--vp-danger);
+	border-color: var(--vp-danger);
+}
+
+.pv-toast-dog {
+	display: inline-block;
+	animation: pv-toast-wag 480ms steps(2, end) infinite;
+}
+
+@keyframes pv-toast-wag {
+	0% {
+		transform: rotate(-8deg);
+	}
+	100% {
+		transform: rotate(8deg);
+	}
+}
+
+.pv-toast-label {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pv-toast-pct {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	flex: none;
+}
+
+.pv-toast-track {
+	height: 8px;
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	overflow: hidden;
+}
+
+.pv-toast-bar {
+	height: 100%;
+	background: var(--vp-accent);
+	transition: width 120ms steps(4, end);
+}
+
+.pv-toast-bar-success {
+	background: var(--vp-success);
+}
+
+.pv-toast-bar-error {
+	background: var(--vp-danger);
+}
+
+/* Indeterminate: a sliding chunk while we have no byte count yet. */
+.pv-toast-bar.indeterminate {
+	width: 40%;
+	animation: pv-toast-slide 900ms steps(8, end) infinite;
+}
+
+@keyframes pv-toast-slide {
+	0% {
+		transform: translateX(-110%);
+	}
+	100% {
+		transform: translateX(260%);
+	}
+}

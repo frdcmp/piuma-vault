@@ -1,0 +1,651 @@
+/* Tasks — pixel/terminal aesthetic, matching the Calendar + Home. */
+
+.tasks-page {
+	/* Fills the flex row beside the chat dock (already sized to the viewport
+	   minus the WorkspaceHeader) and scrolls internally. */
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	overflow-y: auto;
+	background: var(--vp-bg);
+	color: var(--vp-text);
+	padding: 16px clamp(12px, 4vw, 40px);
+	font-family: var(--vp-font);
+}
+
+.tasks-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+
+.tasks-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.tasks-title h1 {
+	margin: 0;
+	font-size: var(--vp-text-2xl);
+	letter-spacing: 0.04em;
+}
+
+.tasks-glyph {
+	color: var(--vp-success);
+	font-size: var(--vp-text-2xl);
+}
+
+.tasks-actions {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.tasks-body {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	gap: 16px;
+	align-items: start;
+}
+
+@media (max-width: 720px) {
+	.tasks-body {
+		grid-template-columns: 1fr;
+	}
+}
+
+.tasks-sidebar {
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 6px;
+	background: var(--vp-panel);
+	padding: 12px;
+}
+
+.tasks-sidebar-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.tag-search {
+	width: 100%;
+	box-sizing: border-box;
+	margin-bottom: 8px;
+	padding: 6px 8px;
+	background: var(--vp-bg);
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 4px;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+}
+
+.tag-search::placeholder {
+	color: var(--vp-muted);
+}
+
+.tag-search:focus {
+	outline: none;
+	border-color: var(--vp-accent);
+}
+
+.tag-nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tag-nav-btn {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+	cursor: pointer;
+}
+
+.tag-nav-btn:hover {
+	background: var(--vp-bg-soft);
+}
+
+.tag-nav-btn.is-active {
+	background: var(--vp-bg-soft);
+	border-color: var(--vp-success);
+	color: var(--vp-success);
+}
+
+.tag-nav-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding-bottom: 2px;
+}
+
+.tag-nav-divider {
+	height: 1px;
+	background: var(--vp-border-soft);
+	margin: 8px 0;
+}
+
+.tag-nav-count {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+}
+
+.tag-nav-btn.is-active .tag-nav-count {
+	color: var(--vp-success);
+}
+
+.tasks-cols {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 16px;
+}
+
+.tasks-panel {
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 6px;
+	background: var(--vp-panel);
+	padding: 12px;
+}
+
+.tasks-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.tasks-panel-title {
+	margin: 0 0 8px;
+	font-size: var(--vp-text-md);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--vp-muted);
+}
+
+/* In the sidebar head the title sits in a centred flex row next to the manage
+   button — drop its bottom margin so the two align (the head owns the spacing). */
+.tasks-sidebar-head .tasks-panel-title {
+	margin: 0;
+}
+
+.tasks-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.task-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid var(--vp-border-soft);
+	/* Thicker left edge: it carries the task's priority colour (see .prio-*). */
+	border-left-width: 3px;
+	border-radius: 4px;
+	background: var(--vp-bg-soft);
+}
+
+/* Priority is shown by tinting the card (left bar + faint wash), not a label.
+   color-mix gives the wash; if unsupported the declaration is dropped and the
+   row keeps its plain --bg-soft background. */
+.task-row.prio-1 {
+	border-left-color: var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 7%, var(--vp-bg-soft));
+}
+
+.task-row.prio-2 {
+	border-left-color: var(--vp-accent);
+	background: color-mix(in srgb, var(--vp-accent) 7%, var(--vp-bg-soft));
+}
+
+.task-row.prio-3 {
+	border-left-color: var(--vp-danger);
+	background: color-mix(in srgb, var(--vp-danger) 9%, var(--vp-bg-soft));
+}
+
+.task-row.is-done,
+.task-row.is-paused {
+	opacity: 0.55;
+}
+
+/* Tinted by priority via --task-tint (set inline per row). */
+.task-check {
+	background: none;
+	border: none;
+	color: var(--task-tint, var(--vp-success));
+	font-size: var(--vp-text-lg);
+	cursor: pointer;
+	padding: 0;
+	line-height: 1;
+}
+
+/* Drag handle — first child of a pending row; grabs to reorder. Dim until the
+   row is hovered so it stays unobtrusive. */
+.task-drag {
+	background: none;
+	border: none;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-lg);
+	line-height: 1;
+	padding: 0 2px;
+	cursor: grab;
+	opacity: 0.35;
+	touch-action: none;
+	transition: opacity 0.12s ease;
+}
+
+.task-row:hover .task-drag {
+	opacity: 0.75;
+}
+
+.task-drag:active {
+	cursor: grabbing;
+}
+
+/* Lifted row while dragging — sits above siblings with a subtle outline. */
+.task-row.is-dragging {
+	z-index: 2;
+	border-color: var(--vp-success);
+	box-shadow: 0 4px 14px
+		color-mix(in srgb, var(--vp-shadow-color) 35%, transparent);
+}
+
+/* Spinner shown in the checkbox while a toggle is in flight. Inherits the
+   checkbox's (priority) color via currentColor. */
+.task-spin {
+	display: inline-block;
+	width: 0.9em;
+	height: 0.9em;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: task-spin 0.6s linear infinite;
+	vertical-align: middle;
+}
+
+@keyframes task-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.task-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	background: none;
+	border: none;
+	text-align: left;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.task-title {
+	color: var(--vp-text);
+	font-size: var(--vp-text-md);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	/* `overflow: hidden` clips this font's descenders (g, p, y) / the strike-
+	   through; a little bottom padding extends the clip box below the text. */
+	padding-bottom: 2px;
+}
+
+.task-row.is-done .task-title {
+	text-decoration: line-through;
+}
+
+.task-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+	align-items: center;
+}
+
+.task-due {
+	color: var(--vp-accent);
+}
+/* Overdue due-dates (and the Overdue group heading) read in the alert colour. */
+.task-due.is-overdue {
+	color: var(--vp-danger);
+	font-weight: 600;
+}
+
+/* Due-date groups (Overdue / Due today / Next due / To do) within the to-do
+   panel. */
+.tasks-group {
+	margin-top: 14px;
+}
+.tasks-group:first-of-type {
+	margin-top: 0;
+}
+.tasks-group-title {
+	margin: 0 0 6px;
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--vp-muted);
+}
+.tasks-group-title.is-overdue {
+	color: var(--vp-danger);
+}
+
+/* Non-draggable rows (dated groups) keep the drag column's width so the check
+   marks line up with the draggable To-do rows. */
+.task-drag.is-static {
+	display: inline-block;
+	width: calc(0.9rem + 4px);
+	cursor: default;
+}
+
+/* Bell shown when a task has one or more alerts configured. */
+.task-alert {
+	color: var(--vp-accent);
+	font-size: var(--vp-text-sm);
+}
+
+/* Bucket badge — sits to the left of the title (before .task-main). Takes the
+   bucket's colour via --task-tint; without one it inherits the row text. */
+.task-bucket {
+	flex: none;
+	color: var(--task-tint);
+	padding: 1px 7px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: var(--vp-text-2xs);
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	opacity: 0.85;
+}
+
+.task-rrule {
+	color: var(--vp-info);
+	font-size: var(--vp-text-2xs);
+}
+
+/* Tags — pushed to the right edge of the row (after the flex:1 title). */
+.task-tags {
+	flex: 0 1 auto;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 6px;
+	max-width: 45%;
+}
+
+/* Clickable tag → sets the sidebar filter. Reset the button chrome so it reads
+   as inline text; the per-tag colour arrives as --task-tint (tagColor()). */
+.task-tag {
+	background: none;
+	border: none;
+	padding: 0;
+	font: inherit;
+	font-size: var(--vp-text-xs);
+	color: var(--task-tint, var(--vp-success));
+	cursor: pointer;
+}
+
+.task-tag:hover {
+	text-decoration: underline;
+}
+
+.tasks-empty {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	padding: 8px;
+	font-style: italic;
+}
+
+.tasks-done {
+	margin-top: 10px;
+}
+
+.tasks-done summary {
+	cursor: pointer;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	margin-bottom: 6px;
+}
+
+/* The task editors carry more fields than a typical dialog, so give them more
+   breathing room than the default modal width. */
+.pv-modal.task-modal {
+	max-width: min(94vw, 560px);
+	width: 560px;
+}
+
+/* Forms (shared by both modals) — rendered through a portal (outside
+   .tasks-page). The form's gap owns the spacing between fields. */
+.tasks-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.tasks-form .vp-field {
+	margin-bottom: 0;
+}
+
+/* Completion toggle — reflects (and edits) the task's done state in the editor. */
+.task-done-toggle {
+	align-self: flex-start;
+}
+
+/* Notes textarea that grows to fit its content (PvTextarea autoSize), capped so
+   a giant note still scrolls instead of pushing the modal off-screen. */
+.vp-textarea.tasks-textarea-auto {
+	overflow-y: auto;
+	min-height: 64px;
+	max-height: 320px;
+	line-height: 1.5;
+}
+
+.tasks-hint {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	margin: 0;
+}
+
+.tasks-hint code {
+	color: var(--vp-info);
+}
+
+.tasks-error {
+	color: var(--vp-danger);
+	font-size: var(--vp-text-md);
+	margin: 0;
+}
+
+/* ── Task detail VIEW (inline click-to-edit) ──────────────────────────────────
+   Opening an existing task shows a read view; each value is a button that swaps
+   to its editor in place and auto-saves. */
+.task-view {
+	gap: 14px;
+}
+
+/* Title: large, click to rename inline. */
+.task-view-title {
+	align-self: stretch;
+	text-align: left;
+	background: none;
+	border: none;
+	border-bottom: 1px solid transparent;
+	padding: 2px 0;
+	font: inherit;
+	font-size: var(--vp-text-xl);
+	font-weight: 600;
+	color: var(--vp-text);
+	cursor: text;
+}
+.task-view-title:hover {
+	border-bottom-color: var(--vp-border-soft);
+}
+.task-view-title.is-done {
+	text-decoration: line-through;
+	color: var(--vp-muted);
+}
+.vp-input.task-view-title-input {
+	padding: 2px 8px;
+	margin: 0 -10px; /* cancel 8px pad + 2px border so the title text stays put */
+	width: auto;
+	font-size: var(--vp-text-xl);
+	font-weight: 600;
+}
+
+/* Metadata: label / value rows. */
+.task-view-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.task-view-row {
+	display: grid;
+	grid-template-columns: 84px 1fr;
+	align-items: center;
+	gap: 10px;
+	min-height: 34px;
+}
+.task-view-row--top {
+	align-items: start;
+}
+.task-view-label {
+	font-size: var(--vp-text-sm);
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.task-view-value {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-height: 30px;
+	text-align: left;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	padding: 4px 8px;
+	width: 100%;
+	font: inherit;
+	font-size: var(--vp-text-lg);
+	color: var(--vp-text);
+	cursor: pointer;
+}
+.task-view-value:hover {
+	border-color: var(--vp-border-soft);
+	background: var(--vp-bg-soft);
+}
+.task-view-tags {
+	flex-wrap: wrap;
+}
+.task-view-empty {
+	color: var(--vp-muted);
+	font-style: italic;
+}
+/* The editor that replaces a value occupies the value column. */
+.task-view-edit {
+	min-width: 0;
+}
+
+/* Priority + bucket dots. */
+.prio-dot,
+.bucket-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+}
+.prio-dot.prio-0 {
+	background: var(--vp-muted);
+}
+.prio-dot.prio-1 {
+	background: var(--vp-success);
+}
+.prio-dot.prio-2 {
+	background: var(--vp-accent);
+}
+.prio-dot.prio-3 {
+	background: var(--vp-danger);
+}
+
+/* Notes: rendered markdown when viewing, textarea when editing. */
+.task-view-notes {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.task-view-notes-display {
+	text-align: left;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	padding: 8px;
+	margin: -1px;
+	min-height: 48px;
+	font: inherit;
+	color: var(--vp-text);
+	cursor: text;
+}
+.task-view-notes-display:hover {
+	border-color: var(--vp-border-soft);
+	background: var(--vp-bg-soft);
+}
+.task-view-md {
+	font-size: var(--vp-text-lg);
+	line-height: 1.5;
+}
+.task-view-md > :first-child {
+	margin-top: 0;
+}
+.task-view-md > :last-child {
+	margin-bottom: 0;
+}
+.task-view-md p {
+	margin: 0 0 8px;
+}
+.task-view-md code {
+	color: var(--vp-info);
+}
+
+/* Inline editors: box metrics match the display value they replace so swapping
+   view->edit doesn't resize/recenter the modal. */
+.vp-select.task-view-select {
+	min-height: 30px;
+	padding: 4px 8px;
+	font-size: var(--vp-text-lg);
+}
+.task-view .vp-textarea.tasks-textarea-auto {
+	padding: 8px;
+	min-height: 48px;
+	font-size: var(--vp-text-lg);
+}

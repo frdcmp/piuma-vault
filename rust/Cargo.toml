@@ -1,0 +1,100 @@
+[package]
+name = "backend"
+version = "0.1.0"
+edition = "2021"
+default-run = "backend"
+license = "AGPL-3.0-only"
+
+[[bin]]
+name = "backend"
+path = "src/main.rs"
+
+[[bin]]
+name = "embedding-worker"
+path = "src/bin/embedding-worker.rs"
+
+[[bin]]
+name = "notification-worker"
+path = "src/bin/notification-worker.rs"
+
+[[bin]]
+name = "cron-worker"
+path = "src/bin/cron-worker.rs"
+
+[[bin]]
+name = "mcp-worker"
+path = "src/bin/mcp-worker.rs"
+
+[[bin]]
+name = "pigeon-worker"
+path = "src/bin/pigeon-worker.rs"
+
+[[bin]]
+name = "vault-tenants"
+path = "src/bin/vault-tenants.rs"
+
+[dependencies]
+actix-web = "4.3"
+actix-cors = "0.7"
+actix-ws = "0.3"
+tokio-tungstenite = { version = "0.21", features = ["rustls-tls-webpki-roots"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "chrono", "uuid", "json"] }
+tokio = { version = "1.0", features = ["full"] }
+chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
+dotenv = "0.15"
+num_cpus = "1.16"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+log = "0.4"
+env_logger = "0.10"
+jsonwebtoken = "8.3"
+actix-web-httpauth = "0.8"
+bitflags = "2.4.2"
+futures = "0.3"
+futures-util = "0.3"
+reqwest = { version = "0.11", features = ["json", "multipart", "stream"] }
+aws-config = { version = "1.1", features = ["behavior-version-latest"] }
+aws-sdk-s3 = "1.15"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+bytes = "1.5"
+actix-multipart = "0.6"
+argon2 = "0.5"
+rand = "0.8"
+hmac = "0.12"
+sha1 = "0.10"
+urlencoding = "2.1"
+lettre = { version = "0.11", features = ["tokio1", "tokio1-native-tls", "builder"] }
+imap = "2"
+native-tls = "0.2"
+mail-parser = "0.9"
+regex = "1"
+sha2 = "0.10"
+base64 = "0.22"
+png = "0.17"
+# Pigeon's profile pictures, pixelated (apps/pigeon/avatars.rs)
+# Pigeon's emails shown as sent, made safe (apps/pigeon/connectors/gmail/parse.rs)
+ammonia = "4"
+scraper = { version = "0.29", default-features = false }
+ego-tree = "0.11"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+chacha20poly1305 = "0.10"
+pgvector = { version = "0.4", features = ["sqlx"] }
+moka = { version = "0.12", features = ["future"] }
+serde_yaml = "0.9"
+web-push = { version = "0.10", default-features = false, features = ["hyper-client"] }
+# Pigeon (apps/pigeon): its connectors' trait objects, errors, and the user's timezone
+anyhow = "1"
+async-trait = "0.1"
+hex = "0.4"
+chrono-tz = "0.10"
+# MCP client (mcp-worker only). Pulls its own reqwest 0.13 — independent of the
+# 0.11 above; the two majors coexist in the dependency graph.
+rmcp = { version = "3.1", features = ["client", "transport-streamable-http-client-reqwest", "transport-child-process"] }
+
+[build-dependencies]
+rand = "0.8"
+rsa = { version = "0.9.10", features = ["pem"] }
+p256 = { version = "0.13", features = ["pem"] }
+base64 = "0.22"

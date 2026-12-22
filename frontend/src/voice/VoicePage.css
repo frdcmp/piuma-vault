@@ -1,0 +1,289 @@
+.voice-page {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+	padding: 24px 16px;
+	background: var(--vp-bg);
+	color: var(--vp-muted);
+	overflow: hidden;
+}
+
+/* Foreground above the decorative starfield canvas. */
+.voice-page > *:not(.piuma-starfield) {
+	position: relative;
+	z-index: 1;
+}
+
+.voice-stage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 22px;
+	/* Headroom for the mascot's bounce, so it never rides into the header. */
+	padding-top: 24px;
+}
+
+/* Waiting for "OK Piuma": dimmed. */
+.voice-stage.is-asleep {
+	opacity: 0.55;
+}
+
+.voice-eq {
+	--eq-color: var(--vp-faint);
+	display: flex;
+	gap: 4px;
+	align-items: flex-end;
+}
+
+.voice-eq.is-listening {
+	--eq-color: var(--vp-success);
+}
+
+.voice-eq.is-speaking {
+	--eq-color: var(--vp-accent);
+}
+
+.voice-eq.is-thinking {
+	--eq-color: var(--vp-info);
+}
+
+.voice-eq.is-error {
+	--eq-color: var(--vp-danger);
+}
+
+.voice-eq-col {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.voice-eq-cell {
+	width: 8px;
+	height: 8px;
+	background: var(--vp-border);
+	opacity: 0.35;
+}
+
+.voice-eq-cell.is-lit {
+	background: var(--eq-color);
+	opacity: 1;
+	box-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+
+/* Thinking: one pixel per column flashes in turn, a left→right scanner. */
+.voice-eq.is-thinking .voice-eq-cell:last-child {
+	animation: voice-scan 1.05s steps(1) infinite;
+	animation-delay: var(--eq-delay);
+}
+
+.voice-eq.is-connecting .voice-eq-cell:last-child {
+	background: var(--eq-color);
+	animation: voice-pulse 1s steps(2) infinite;
+}
+
+.voice-piuma {
+	image-rendering: pixelated;
+	filter: drop-shadow(4px 4px 0 var(--vp-shadow-color));
+	transition: transform 70ms linear;
+	will-change: transform;
+}
+
+.voice-piuma.is-idle,
+.voice-piuma.is-listening,
+.voice-piuma.is-error {
+	animation: voice-float 3s ease-in-out infinite;
+}
+
+.voice-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+
+.voice-status-dot {
+	width: 8px;
+	height: 8px;
+	background: var(--vp-faint);
+}
+
+.voice-status.is-listening .voice-status-dot {
+	background: var(--vp-success);
+	animation: voice-blink 1.2s steps(2) infinite;
+}
+
+.voice-status.is-speaking .voice-status-dot {
+	background: var(--vp-accent);
+}
+
+.voice-status.is-thinking .voice-status-dot {
+	background: var(--vp-info);
+	animation: voice-blink 0.6s steps(2) infinite;
+}
+
+.voice-status.is-asleep .voice-status-dot {
+	background: var(--vp-faint);
+	animation: voice-blink 2.4s steps(2) infinite;
+}
+
+.voice-status.is-error .voice-status-dot {
+	background: var(--vp-danger);
+}
+
+.voice-subtitles {
+	width: min(640px, 100%);
+	min-height: 96px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	text-align: center;
+}
+
+.voice-line {
+	margin: 0;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.voice-line--user {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+
+.voice-line--user::before {
+	content: "› ";
+	color: var(--vp-faint);
+}
+
+.voice-line--piuma {
+	color: var(--vp-text);
+	font-size: var(--vp-text-xl);
+}
+
+.voice-who {
+	color: var(--vp-accent);
+	font-weight: 700;
+	text-transform: lowercase;
+}
+
+.voice-line--error {
+	color: var(--vp-danger);
+	font-size: var(--vp-text-md);
+}
+
+.voice-tools {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	max-width: 640px;
+}
+
+.voice-tool {
+	padding: 3px 8px;
+	border: 1px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}
+
+.voice-tool.is-ok {
+	border-color: var(--vp-success);
+}
+
+.voice-tool.is-err {
+	border-color: var(--vp-danger);
+}
+
+.voice-controls {
+	display: flex;
+	gap: 12px;
+}
+
+/* The start button is the page's call to action — a size up from the kit's md. */
+.vp-btn.voice-start {
+	padding: 12px 24px;
+	font-size: var(--vp-text-md);
+	letter-spacing: 1.5px;
+}
+
+.voice-hint {
+	margin: 0;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-faint);
+	letter-spacing: 0.5px;
+}
+
+@keyframes voice-scan {
+	0% {
+		background: var(--eq-color);
+		opacity: 1;
+	}
+	14% {
+		background: var(--vp-border);
+		opacity: 0.35;
+	}
+}
+
+@keyframes voice-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@keyframes voice-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@keyframes voice-float {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0deg);
+	}
+	25% {
+		transform: translateY(-8px) rotate(-3deg);
+	}
+	75% {
+		transform: translateY(-8px) rotate(3deg);
+	}
+}
+
+/* Header pill (VoiceIndicator) — lives in the workspace header, same height as
+   its icon buttons. */
+.vp-btn.voice-indicator {
+	height: 30px;
+	gap: 6px;
+	letter-spacing: 1.5px;
+}
+
+.voice-indicator-dot {
+	width: 8px;
+	height: 8px;
+	background: var(--vp-success);
+	animation: voice-blink 1.2s steps(2) infinite;
+}
+
+.voice-indicator-dot.is-speaking {
+	background: var(--vp-accent);
+}
+
+.voice-indicator-dot.is-thinking {
+	background: var(--vp-info);
+}
+
+/* The pill fills with --vp-success on hover; keep the dot visible on it. */
+.voice-indicator:hover .voice-indicator-dot {
+	background: currentColor;
+}

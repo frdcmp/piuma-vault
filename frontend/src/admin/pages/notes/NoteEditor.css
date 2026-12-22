@@ -1,0 +1,158 @@
+/* The note's page: a centred reading column in a reading face, the rail beside
+   it when there's room and under it when there isn't. */
+.note-editor {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	container: note / inline-size;
+	background: var(--vp-panel);
+}
+
+.note-scroll {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	min-height: 0;
+	overflow-y: auto;
+	scroll-padding-top: var(--vp-space-5);
+}
+
+.note-page {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 780px;
+	margin: 0 auto;
+	padding: var(--vp-space-6) var(--vp-space-5);
+}
+
+.note-path {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+.note-head .note-title {
+	width: 100%;
+	margin: var(--vp-space-1) 0 var(--vp-space-2);
+	color: var(--vp-text);
+	font-family: var(--vp-font-sans);
+	font-size: var(--vp-text-3xl);
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.note-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--vp-space-2) var(--vp-space-4);
+	min-height: var(--vp-control-sm);
+	margin-bottom: var(--vp-space-5);
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+.note-tags {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.note-tags .note-tag-input {
+	width: 120px;
+}
+
+.note-rail {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-5);
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 780px;
+	margin: 0 auto;
+	padding: 0 var(--vp-space-5) var(--vp-space-6);
+	font-size: var(--vp-text-sm);
+}
+
+@container note (min-width: 1000px) {
+	.note-scroll {
+		grid-template-columns: minmax(0, 1fr) 250px;
+	}
+	.note-rail {
+		position: sticky;
+		top: 0;
+		align-self: start;
+		max-height: 100cqh;
+		padding: var(--vp-space-6) var(--vp-space-4) var(--vp-space-5) 0;
+	}
+}
+
+.note-rail-title {
+	margin: 0 0 6px;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+.note-rail-row {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 3px 0 3px calc(var(--depth, 0) * 12px + 10px);
+	overflow: hidden;
+	border: 0;
+	border-left: 2px solid var(--vp-border-soft);
+	background: none;
+	color: var(--vp-muted);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.note-rail-row:hover {
+	color: var(--vp-text);
+}
+.note-rail-row.is-current {
+	border-left-color: var(--vp-accent);
+	color: var(--vp-accent);
+}
+.note-rail-row.is-missing {
+	color: var(--vp-faint);
+}
+.note-rail-row.is-missing:hover {
+	color: var(--vp-accent);
+}
+
+/* ── The phone's bar ── */
+.editor-header.note-mobile-header {
+	display: flex;
+	align-items: center;
+	gap: var(--vp-space-2);
+	padding: var(--vp-space-2);
+	border-bottom: 2px dashed var(--vp-border);
+}
+.note-mobile-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--vp-accent);
+	font-weight: 700;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.note-mobile-search {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.note-mobile-search-count {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+}

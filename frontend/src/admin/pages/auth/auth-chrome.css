@@ -1,0 +1,212 @@
+/* auth-chrome.css — shared chrome for the full-screen auth pages (login +
+   first-run register).
+
+   Both pages render the same shell: animated pixel starfield backdrop, padlock
+   brand mark, panel with a blinking status LED, and the pixel form controls.
+   Page-specific markup lives in the JSX; everything visual is here.
+
+   NOTE: forgotPassword.css and verifyEmail.css still ship their own copies of
+   the base `.vp-auth-layout` / `.vp-auth-panel` / `.vp-auth-title` /
+   `.vp-auth-subtitle` rules, and all of it lands in one bundle. The base block
+   below stays interchangeable with those copies; anything that would change
+   their appearance is scoped under `.vp-auth-immersive`. */
+
+.vp-auth-layout {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	padding: 16px;
+	box-sizing: border-box;
+}
+
+.vp-auth-panel {
+	width: 100%;
+	max-width: 380px;
+	box-shadow: var(--vp-shadow-lg);
+}
+
+.vp-auth-title {
+	text-align: center;
+	color: var(--vp-accent);
+	margin-bottom: 6px;
+}
+
+.vp-auth-subtitle {
+	text-align: center;
+	margin-bottom: 20px;
+}
+
+/* ---- Login backdrop -------------------------------------------------------- */
+
+/* The auth screen is the only page seen before the app shell loads, so it
+   carries the vault's signature backdrop: the animated pixel starfield plus an
+   accent glow, with the panel floating on top. */
+.vp-auth-immersive.vp-auth-layout {
+	position: relative;
+	overflow: hidden;
+	padding: 24px 16px;
+	background-image:
+		radial-gradient(
+			70% 55% at 50% 38%,
+			color-mix(in srgb, var(--vp-accent) 7%, transparent),
+			transparent 72%
+		),
+		linear-gradient(
+			color-mix(in srgb, var(--vp-highlight) 1.2%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--vp-highlight) 1.2%, transparent) 1px,
+			transparent 1px
+		);
+	background-size:
+		cover,
+		8px 8px,
+		8px 8px;
+}
+
+/* Brand + panel + footer, stacked above the starfield canvas. */
+.vp-auth-stack {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 380px;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+/* The stack owns the width now. */
+.vp-auth-immersive .vp-auth-panel {
+	max-width: none;
+}
+
+.vp-auth-immersive .vp-auth-subtitle {
+	line-height: 1.7;
+}
+
+/* ---- Brand mark ------------------------------------------------------------ */
+
+.vp-auth-brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+}
+
+.vp-auth-glyph {
+	flex: none;
+	fill: var(--vp-accent);
+	filter: drop-shadow(2px 2px 0 var(--vp-shadow-color));
+	transition: fill 0.15s;
+}
+
+.vp-auth-glyph.is-open {
+	fill: var(--vp-success);
+}
+
+.vp-auth-glyph-hole {
+	fill: var(--vp-bg);
+}
+
+.vp-auth-brand-text {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.vp-auth-brand-name {
+	font-size: var(--vp-text-lg);
+	font-weight: 700;
+	letter-spacing: 4px;
+	color: var(--vp-text);
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+
+.vp-auth-brand-tag {
+	font-size: var(--vp-text-2xs);
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	color: var(--vp-faint);
+}
+
+/* ---- Panel chrome ---------------------------------------------------------- */
+
+/* Blinking status LED in the title bar — yellow normally, green on first run. */
+.vp-auth-led {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	background: var(--vp-accent);
+	animation: vp-auth-blink 1.6s steps(1, end) infinite;
+}
+
+.vp-auth-led.is-setup {
+	background: var(--vp-success);
+}
+
+@keyframes vp-auth-blink {
+	0%,
+	60% {
+		opacity: 1;
+	}
+	61%,
+	100% {
+		opacity: 0.15;
+	}
+}
+
+/* Placeholder body while GET /auth/status decides login vs. first-run setup. */
+.vp-auth-boot {
+	text-align: center;
+	margin: 26px 0;
+	text-transform: uppercase;
+	letter-spacing: 1.5px;
+	font-size: var(--vp-text-xs);
+}
+
+.vp-auth-caret {
+	display: inline-block;
+	width: 7px;
+	height: 12px;
+	margin-left: 6px;
+	vertical-align: -2px;
+	background: var(--vp-accent);
+	animation: vp-auth-blink 1s steps(1, end) infinite;
+}
+
+/* ---- Alerts (PvAlert) ----------------------------------------------------- */
+
+.vp-auth-alert {
+	margin-bottom: 20px;
+}
+
+.vp-auth-foot {
+	margin: 0;
+	text-align: center;
+	font-size: var(--vp-text-2xs);
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	color: var(--vp-faint);
+}
+
+/* Fix WebKit autofill styling breaking dark theme */
+.vp-input:-webkit-autofill,
+.vp-input:-webkit-autofill:hover,
+.vp-input:-webkit-autofill:focus,
+.vp-input:-webkit-autofill:active {
+	/* biome-ignore lint/complexity/noImportantStyles: override UA autofill styling */
+	-webkit-box-shadow: 0 0 0 30px var(--vp-bg-soft) inset !important;
+	/* biome-ignore lint/complexity/noImportantStyles: override UA autofill styling */
+	-webkit-text-fill-color: var(--vp-text) !important;
+	transition: background-color 5000s ease-in-out 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vp-auth-led,
+	.vp-auth-caret {
+		animation: none;
+	}
+}

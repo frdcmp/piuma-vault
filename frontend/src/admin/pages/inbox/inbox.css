@@ -1,0 +1,1615 @@
+/* The Inbox: the chat list on the left, the open chat (or a page) on the right,
+   beside the chat dock. Pixel/terminal look, tokens only. */
+
+.inbox-page {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	display: flex;
+	background: var(--vp-bg);
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	overflow: hidden;
+}
+
+/* ── The chat list ──────────────────────────────────────────────────────── */
+.inbox-rail {
+	flex: 0 0 320px;
+	width: 320px;
+	display: flex;
+	min-height: 0;
+	border-right: 2px solid var(--vp-border);
+	background: var(--vp-panel);
+}
+.inbox-side {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-height: 0;
+}
+.inbox-side-head {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 50px;
+	box-sizing: border-box;
+	padding: 0 10px 0 12px;
+	border-bottom: 2px dashed var(--vp-border);
+}
+.inbox-brand {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--vp-accent);
+	font-weight: 900;
+	font-size: var(--vp-text-lg);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+	text-decoration: none;
+}
+.inbox-brand-dot {
+	width: 9px;
+	height: 9px;
+	background: var(--vp-success);
+}
+.inbox-side-tools {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 10px 6px;
+}
+.inbox-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 4px 6px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.inbox-list-empty {
+	padding: 24px 12px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	text-align: center;
+}
+.inbox-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px;
+	color: var(--vp-text);
+	text-decoration: none;
+	border: 1px solid transparent;
+	border-left: 3px solid transparent;
+}
+.inbox-row:hover {
+	background: color-mix(in srgb, var(--vp-success) 8%, transparent);
+	border-left-color: var(--vp-border);
+}
+.inbox-row.is-active {
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	border-color: var(--vp-success);
+	border-left-width: 3px;
+}
+.inbox-row-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.inbox-row-top {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+.inbox-row-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+}
+.inbox-row.is-unread .inbox-row-name {
+	font-weight: 900;
+}
+.inbox-row-time {
+	flex-shrink: 0;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+}
+.inbox-row-preview {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+.inbox-row-channel {
+	margin-right: 6px;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+.inbox-badge {
+	flex-shrink: 0;
+	min-width: 20px;
+	padding: 1px 6px;
+	box-sizing: border-box;
+	text-align: center;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	color: var(--vp-on-accent);
+	background: var(--vp-info);
+}
+.inbox-badge.is-hot {
+	background: var(--vp-accent);
+}
+.inbox-dot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	background: var(--vp-success);
+}
+
+/* ── The open chat ─────────────────────────────────────────────────────── */
+.inbox-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.inbox-blank {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.inbox-chat {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+.inbox-chat-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 50px;
+	box-sizing: border-box;
+	padding: 6px 12px;
+	border-bottom: 2px dashed var(--vp-border);
+	background: var(--vp-panel);
+}
+.inbox-chat-who {
+	flex: 1;
+	min-width: 0;
+}
+/* a person's photo and name: a click opens who they are */
+.inbox-chat-person {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.inbox-chat-person:hover .inbox-chat-name {
+	color: var(--vp-accent);
+}
+.inbox-chat-person:focus-visible {
+	outline: 2px solid var(--vp-accent);
+	outline-offset: 2px;
+}
+.inbox-chat-name {
+	font-weight: 900;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.inbox-chat-sub {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+.inbox-chat-sub a {
+	color: var(--vp-accent);
+}
+.inbox-chat-tools {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.inbox-back {
+	display: none;
+}
+.inbox-switches {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+}
+
+.inbox-msgs {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: var(--vp-space-3) clamp(10px, 3vw, 28px);
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-1);
+}
+.inbox-older {
+	display: flex;
+	justify-content: center;
+}
+.inbox-day {
+	display: flex;
+	justify-content: center;
+	margin: 8px 0 2px;
+}
+.inbox-day span {
+	padding: 1px 10px;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+	border: 1px dashed var(--vp-border);
+}
+/* where Pigeon is with the newest messages (reading, typing…) */
+.inbox-working {
+	align-self: center;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	font-size: var(--vp-text-sm);
+	color: var(--vp-text);
+	border: 2px solid var(--vp-accent);
+	background: color-mix(in srgb, var(--vp-accent) 8%, transparent);
+}
+
+/* the auto replies pill: AUTO ⏸, PAUSED ▶, 11:25 ▶ */
+.inbox-auto.is-auto {
+	color: var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 16%, transparent);
+}
+.inbox-auto.is-paused {
+	color: var(--vp-muted);
+	background: color-mix(in srgb, var(--vp-muted) 16%, transparent);
+}
+.inbox-auto.is-timed {
+	color: var(--vp-warning);
+	background: color-mix(in srgb, var(--vp-warning) 16%, transparent);
+}
+
+.inbox-news {
+	align-self: center;
+	max-width: 80%;
+	padding: 3px 10px;
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	text-align: center;
+	background: color-mix(in srgb, var(--vp-accent) 8%, transparent);
+}
+.inbox-news a {
+	color: var(--vp-accent);
+}
+.inbox-news-when {
+	color: var(--vp-faint);
+}
+.inbox-msg {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.inbox-msg.is-out {
+	align-items: flex-end;
+}
+.inbox-bubble {
+	max-width: min(72%, 560px);
+	padding: 5px var(--vp-space-2) 3px;
+	border: 1px solid var(--vp-border-soft);
+	background: var(--vp-panel);
+}
+.inbox-msg.is-out .inbox-bubble {
+	background: color-mix(in srgb, var(--vp-success) 14%, var(--vp-panel));
+	border-color: color-mix(in srgb, var(--vp-success) 50%, var(--vp-border));
+}
+.inbox-msg.is-pigeon .inbox-bubble {
+	border-style: dashed;
+}
+/* in a group, each person's own colour (--sender, senderColor.js), toned to
+   read on the theme's bubbles */
+.inbox-msg-sender {
+	color: color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+}
+.inbox-msg-subject {
+	font-weight: 700;
+	margin-bottom: 2px;
+}
+.inbox-msg-media {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 4px;
+}
+.inbox-msg-body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+/* someone the message tags */
+.inbox-mention {
+	color: var(--vp-info);
+	font-weight: 600;
+	text-decoration: none;
+}
+a.inbox-mention:hover {
+	text-decoration: underline;
+}
+.inbox-msg-meta {
+	margin-top: 1px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 3px;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-2xs);
+	line-height: var(--vp-leading-tight);
+}
+/* who sent it (Pigeon's sprite, WhatsApp's logo), as tall as the time */
+.inbox-sent-by {
+	flex: none;
+	display: block;
+	color: var(--vp-faint);
+	opacity: 0.7;
+}
+/* Pigeon's sprite on its step line, in the line's colour */
+.inbox-sent-by-assistant {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: var(--vp-text-xs);
+}
+
+.inbox-working .inbox-sent-by {
+	color: var(--vp-accent);
+	opacity: 1;
+}
+
+/* ── Pigeon's cards ────────────────────────────────────────────────────── */
+.pigeon-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 8px;
+}
+.pigeon-card {
+	align-self: flex-end;
+	width: min(100%, 520px);
+	box-sizing: border-box;
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	border: 2px solid var(--vp-accent);
+	background: color-mix(in srgb, var(--vp-accent) 6%, var(--vp-panel));
+	box-shadow: 3px 3px 0 var(--vp-shadow-color);
+}
+.pigeon-card--question,
+.pigeon-card--needs,
+.pigeon-card--uncovered {
+	border-color: var(--vp-warning);
+	background: color-mix(in srgb, var(--vp-warning) 6%, var(--vp-panel));
+}
+.pigeon-card--confirm {
+	border-color: var(--vp-violet);
+	background: color-mix(in srgb, var(--vp-violet) 6%, var(--vp-panel));
+}
+.pigeon-card-label {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+}
+.pigeon-card-about {
+	font-size: var(--vp-text-sm);
+	font-weight: 600;
+}
+.pigeon-card-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.pigeon-card-answer {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+.pigeon-card-answer > :first-child {
+	flex: 1;
+}
+.pigeon-card-foot {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.pigeon-card-buttons {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.pigeon-card-time {
+	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+}
+
+/* "Allow…" on a 🔑 card: how much, and how */
+.pigeon-allow {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.pigeon-allow-help {
+	margin: 0;
+	color: var(--vp-muted);
+}
+/* what a reply of Pigeon's used, under its time; the dialog behind it */
+.inbox-used {
+	align-self: flex-end;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-xs);
+}
+.inbox-used.is-wrong {
+	color: var(--vp-danger);
+}
+.inbox-used-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.inbox-used-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.inbox-used-told {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.inbox-used-how {
+	margin: 0;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+/* ── The composer ──────────────────────────────────────────────────────── */
+.inbox-composer {
+	padding: var(--vp-space-2) var(--vp-space-3);
+	border-top: 2px dashed var(--vp-border);
+	background: var(--vp-panel);
+}
+/* one box: attach, the words, Pigeon's pen, send */
+.inbox-composer-box {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	padding: 3px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	transition: border-color 0.1s;
+}
+.inbox-composer-box:focus-within {
+	border-color: var(--vp-accent);
+}
+.vp-textarea.inbox-composer-text {
+	flex: 1;
+	min-width: 0;
+	align-self: center;
+	padding: 4px 6px;
+	font-size: var(--vp-text-md);
+	line-height: var(--vp-leading);
+}
+.inbox-composer-box .pv-icon-btn--accent {
+	box-shadow: none;
+	background: var(--vp-accent);
+	color: var(--vp-on-accent);
+}
+.inbox-composer-box .pv-icon-btn--accent:hover {
+	transform: none;
+	box-shadow: none;
+}
+.inbox-composer-box .pv-icon-btn--accent:disabled {
+	background: transparent;
+	border-color: transparent;
+	color: var(--vp-faint);
+	box-shadow: none;
+}
+.inbox-writing {
+	padding: 0 14px 6px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	background: var(--vp-panel);
+}
+
+/* ── Pages: settings, people, rules ────────────────────────────────────── */
+.inbox-pane {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 16px clamp(12px, 4vw, 40px);
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.inbox-pane-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.inbox-pane-head h1 {
+	flex: 1;
+	margin: 0;
+	font-size: var(--vp-text-2xl);
+	letter-spacing: 0.04em;
+}
+.inbox-muted {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+.inbox-pane .vp-field + .vp-field {
+	margin-top: 12px;
+}
+
+.inbox-channel {
+	padding: 10px 0;
+	border-bottom: 1px dashed var(--vp-border-soft);
+}
+.inbox-channel:last-child {
+	border-bottom: 0;
+}
+.inbox-channel-head,
+.inbox-account {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.inbox-account {
+	margin-top: 6px;
+	padding-left: 12px;
+}
+.inbox-channel-name {
+	font-weight: 700;
+}
+.inbox-channel-grow {
+	flex: 1;
+}
+.inbox-channel-note {
+	margin-top: 4px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+.inbox-channel-note.is-bad {
+	color: var(--vp-danger);
+}
+.inbox-account-when {
+	color: var(--vp-faint);
+	font-size: var(--vp-text-sm);
+}
+.inbox-pairing {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	text-align: center;
+}
+.inbox-pairing img {
+	width: 260px;
+	height: 260px;
+	image-rendering: pixelated;
+	background: var(--vp-panel);
+}
+/* LINE's PIN, to type on the phone: big and spaced */
+.inbox-pairing-pin {
+	font-family: var(--vp-font-display);
+	font-size: var(--vp-text-3xl);
+	letter-spacing: 0.3em;
+	padding: var(--vp-space-4) var(--vp-space-5);
+	background: var(--vp-panel);
+	color: var(--vp-accent);
+}
+
+.inbox-contact,
+.inbox-rule {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-3);
+	padding: var(--vp-space-3);
+}
+/* the column's gap is the space between its fields */
+.inbox-contact > .vp-field,
+.inbox-rule > .vp-field {
+	margin-bottom: 0;
+}
+.inbox-contact > .vp-btn {
+	align-self: flex-start;
+}
+.inbox-contact-handles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.inbox-contact-facts {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-2);
+}
+.inbox-contact-facts > .vp-btn {
+	align-self: flex-start;
+	padding-left: 0;
+}
+/* a kind's name over its facts */
+.inbox-contact-facts-head {
+	margin-top: var(--vp-space-2);
+	padding-bottom: 2px;
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	color: var(--vp-faint);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+.inbox-contact-facts > div > div:first-child > .inbox-contact-facts-head {
+	margin-top: 0;
+}
+/* one fact: its words, and the tick and cross at its top right */
+.inbox-contact-fact {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--vp-space-2);
+	padding: 3px 0;
+	border-top: 1px solid var(--vp-border-soft);
+	font-size: var(--vp-text-sm);
+}
+.inbox-contact-fact-text {
+	flex: 1;
+	min-width: 0;
+	padding-top: 3px;
+	overflow-wrap: anywhere;
+}
+.inbox-contact-fact.is-guess .inbox-contact-fact-text {
+	color: var(--vp-muted);
+}
+.inbox-contact-fact-mark {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 0 4px;
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	color: var(--vp-accent);
+	border: 1px solid var(--vp-accent);
+}
+.inbox-contact-fact-actions {
+	display: flex;
+	flex-shrink: 0;
+	opacity: 0.55;
+}
+.inbox-contact-fact:hover .inbox-contact-fact-actions,
+.inbox-contact-fact:focus-within .inbox-contact-fact-actions {
+	opacity: 1;
+}
+.inbox-contact-styles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.inbox-contact-notes {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.inbox-contact-notes li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.inbox-contact-notes li > :first-child {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.inbox-contact-merge {
+	display: flex;
+	gap: 6px;
+}
+.inbox-contact-merge > :first-child {
+	flex: 1;
+}
+.inbox-rule-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.inbox-rule-tried {
+	margin: 0 0 8px;
+	padding-left: 16px;
+	font-size: var(--vp-text-md);
+}
+
+/* Narrow: the list and the open page take turns. */
+@media (max-width: 760px) {
+	.inbox-rail {
+		flex: 1 1 auto;
+		width: 100%;
+		border-right: 0;
+	}
+	.inbox-main {
+		display: none;
+	}
+	.inbox-page.is-showing .inbox-rail {
+		display: none;
+	}
+	.inbox-page.is-showing .inbox-main {
+		display: flex;
+	}
+	.inbox-back {
+		display: inline-flex;
+	}
+	.inbox-chat-tools .pv-btn-label {
+		display: none;
+	}
+}
+
+/* an email as it was sent: on white, as its sender laid it out */
+.inbox-email-frame {
+	display: block;
+	width: 100%;
+	height: 70vh;
+	border: 0;
+	background: var(--vp-paper);
+}
+
+/* a chat row's real name, beside the @slug it's titled by */
+.inbox-row-realname {
+	color: var(--vp-muted);
+	font-weight: normal;
+	font-size: 0.85em;
+}
+
+/* a person's chat: the channel chips over the messages */
+.inbox-chat-channels {
+	padding: 6px 12px;
+	border-bottom: 1px dashed var(--vp-border);
+}
+/* inside a channel: its accounts, one chip each (they scroll, they don't wrap) */
+.inbox-chat-accounts {
+	padding-top: 0;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+.inbox-msg-channel {
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* the ⓘ beside a switch, and what it explains */
+.inbox-switch-info {
+	vertical-align: middle;
+	margin-left: 4px;
+}
+.inbox-switch-explain {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+}
+.inbox-switch-explain dt {
+	color: var(--vp-accent);
+	font-weight: 700;
+}
+.inbox-switch-explain dd {
+	margin: 2px 0 0;
+}
+.inbox-switch-foot {
+	margin: 12px 0 0;
+	color: var(--vp-muted);
+}
+
+/* a message's files: photos, videos, voice messages, documents */
+.inbox-media {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 2px 0 4px;
+}
+.inbox-media-img {
+	display: block;
+	max-width: min(320px, 100%);
+	max-height: 360px;
+	object-fit: cover;
+	cursor: zoom-in;
+}
+.inbox-media-img.is-sticker {
+	max-width: 140px;
+	background: transparent;
+}
+.inbox-media-video {
+	display: block;
+	max-width: min(360px, 100%);
+	max-height: 360px;
+	background: var(--vp-shadow-color);
+}
+.inbox-media-audio {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.inbox-media-voice,
+.inbox-media-photo {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+/* what a voice note says, once Pigeon heard it */
+.inbox-media-words {
+	max-width: 320px;
+	font-style: italic;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+/* what a photo shows, as Pigeon saw it: folded, a click opens it */
+.inbox-media-seen {
+	color: var(--vp-muted);
+	font-size: 0.92em;
+}
+.inbox-media-seen > summary {
+	cursor: pointer;
+	width: fit-content;
+	font-size: 0.9em;
+	user-select: none;
+}
+.inbox-media-seen > .inbox-media-words {
+	margin-top: 4px;
+}
+.inbox-media-words.is-listening {
+	color: var(--vp-muted);
+}
+.inbox-media-audio audio {
+	height: 32px;
+	max-width: 260px;
+}
+.inbox-media-audio span,
+.inbox-media-file-size {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+.inbox-media-file {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid var(--vp-border);
+	color: inherit;
+	text-decoration: none;
+}
+.inbox-media-file-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 240px;
+}
+.inbox-media-missing {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+.inbox-media-thumb {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	filter: blur(1px);
+}
+
+.inbox-media-one {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+}
+.inbox-media-save {
+	flex: none;
+	opacity: 0.7;
+}
+.inbox-media-save:hover {
+	opacity: 1;
+}
+
+/* a message's reactions, under its bubble like WhatsApp's */
+.inbox-reactions {
+	display: flex;
+	gap: 4px;
+	margin: -6px 8px 4px;
+	position: relative;
+}
+.inbox-reaction {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 1px 6px;
+	border: 1px solid var(--vp-border);
+	background: var(--vp-bg);
+	font-size: var(--vp-text-md);
+	cursor: default;
+}
+.inbox-reaction small {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+}
+
+/* people's profile pictures: pixel art, kept crisp at any size */
+.inbox-avatar img {
+	image-rendering: pixelated;
+	object-fit: cover;
+}
+.inbox-person-cell {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.inbox-contact-photo {
+	align-self: center;
+	display: block;
+	margin-bottom: 8px;
+}
+
+/* an email in its bubble, as it was sent (a white page, folded when long) */
+.inbox-bubble.is-email {
+	max-width: min(94%, 720px);
+	width: min(94%, 720px);
+}
+.inbox-email-view {
+	position: relative;
+	overflow: hidden;
+	margin: 4px 0;
+	background: var(--vp-paper);
+}
+.inbox-email-view iframe {
+	display: block;
+	width: 100%;
+	border: 0;
+}
+.inbox-email-view.is-folded::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0 0;
+	height: 60px;
+	background: linear-gradient(transparent, var(--vp-paper));
+	pointer-events: none;
+}
+/* an email loading: the spinner in its place; the page laid out unseen
+   (it loads and is measured there), shown whole once it's ready */
+.inbox-email-wait {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 160px;
+	min-width: 240px;
+}
+.inbox-email-view.is-loading {
+	height: 0;
+	margin: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* a reel or post shared as a link: a tap opens it */
+.inbox-shared {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 2px 0 4px;
+	padding: 6px 8px;
+	border-left: 3px solid var(--vp-accent);
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	color: inherit;
+	text-decoration: none;
+}
+.inbox-shared-name {
+	color: var(--vp-accent);
+	font-weight: 600;
+}
+.inbox-shared-title {
+	opacity: 0.75;
+	font-size: 0.92em;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	white-space: pre-line;
+}
+
+/* ── Sending, as on the phone ──────────────────────────────────────────── */
+/* the first message of a run has the tail (a pixel step at its top corner) */
+.inbox-msg.has-tail {
+	margin-top: 6px;
+}
+.inbox-msg.has-tail .inbox-bubble {
+	position: relative;
+}
+/* the tail: a pixel triangle in the bubble's border colour */
+.inbox-msg.has-tail .inbox-bubble::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	width: 7px;
+	height: 7px;
+	background: var(--vp-border);
+}
+.inbox-msg.is-in.has-tail .inbox-bubble::before {
+	left: -7px;
+	clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.inbox-msg.is-out.has-tail .inbox-bubble::before {
+	right: -7px;
+	background: color-mix(in srgb, var(--vp-success) 50%, var(--vp-border));
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+/* on its way: faded, one tick; not sent: framed red, a click sends it again */
+.inbox-msg.is-sending .inbox-bubble {
+	opacity: 0.6;
+}
+.inbox-msg.is-failed .inbox-bubble {
+	border-color: var(--vp-danger);
+}
+.inbox-retry {
+	color: var(--vp-danger);
+}
+.inbox-outgoing {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 2px;
+}
+.inbox-progress {
+	height: 3px;
+	background: color-mix(in srgb, var(--vp-text) 15%, transparent);
+}
+.inbox-progress > div {
+	height: 100%;
+	background: var(--vp-accent);
+}
+/* the files picked, over the box until Send */
+.inbox-picked {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 6px 12px 0;
+	background: var(--vp-panel);
+}
+/* a photo: a click shows it full size */
+.inbox-media-open {
+	display: block;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: zoom-in;
+}
+.inbox-media-full {
+	display: block;
+	max-width: 100%;
+	max-height: 80vh;
+	margin: 0 auto;
+	object-fit: contain;
+}
+
+/* ── Pigeon's chat: its news as its messages, its cards on its side ─────── */
+.inbox-pigeon .pigeon-cards {
+	margin-top: 4px;
+}
+.inbox-pigeon .pigeon-card {
+	align-self: flex-start;
+}
+.inbox-pigeon .pv-avatar .inbox-sent-by {
+	color: var(--vp-accent);
+	opacity: 1;
+}
+.inbox-pigeon a.inbox-msg-sender {
+	display: block;
+	text-decoration: none;
+}
+.inbox-pigeon a.inbox-msg-sender:hover {
+	text-decoration: underline;
+}
+
+/* the chat's bar: its buttons all as tall as the icon ones (30px) */
+.inbox-chat-tools .vp-btn {
+	height: 30px;
+	box-sizing: border-box;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+/* under an email: the bar that unfolds it, then its buttons (open, archive, delete) */
+.inbox-email-more {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	padding: 6px 0;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border-soft);
+	border-top: 0;
+	color: var(--vp-accent);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+.inbox-email-more:hover {
+	background: var(--vp-panel-alt);
+}
+.inbox-email-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+.inbox-email-archived {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--vp-faint);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+/* Away mode: the strip under the rail's head, and the dialog */
+.inbox-away {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px 6px 12px;
+	background: var(--vp-warning);
+	color: var(--vp-bg);
+	font-size: var(--vp-text-sm);
+	text-transform: uppercase;
+}
+
+.inbox-away-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.inbox-away-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.inbox-away-help {
+	margin: 0;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+
+.inbox-away-reasons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* Reply timing (InboxTiming) */
+.inbox-timing-actions {
+	display: flex;
+	gap: 6px;
+}
+.inbox-timing-intro {
+	margin: 0 0 8px;
+}
+.inbox-timing-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.inbox-timing-num {
+	width: 84px;
+}
+.inbox-timing-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-top: 6px;
+}
+.inbox-timing-bad {
+	color: var(--vp-danger);
+}
+
+/* person: the drawer's places, chips, notes Pigeon reads, writing style, merge */
+.inbox-person-where,
+.inbox-person-read,
+.inbox-person-merge {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: stretch;
+}
+.inbox-person-read > .vp-btn {
+	align-self: flex-start;
+}
+.inbox-person-add {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.inbox-person-add > :nth-child(2) {
+	flex: 1;
+	min-width: 140px;
+}
+.inbox-person-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.inbox-contact-styles:has(.inbox-person-way) {
+	flex-direction: column;
+	flex-wrap: nowrap;
+}
+.inbox-person-way {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+.inbox-person-way-head {
+	display: flex;
+	align-self: stretch;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.inbox-person-way-head a {
+	text-transform: none;
+	letter-spacing: 0;
+}
+.inbox-person-way > .vp-btn {
+	padding-left: 0;
+}
+.inbox-person-way-text {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	white-space: pre-line;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.inbox-person-way-text.is-open {
+	display: block;
+	-webkit-line-clamp: unset;
+}
+.inbox-person-match {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* chat: replies, reactions, quotes, links and the cards on their message */
+/* the bubble and its hover actions (reply, react) side by side, the actions
+   on the inner side */
+.inbox-msg-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	width: 100%;
+}
+.inbox-msg.is-out .inbox-msg-row {
+	flex-direction: row-reverse;
+}
+.inbox-msg-actions {
+	display: flex;
+	gap: 2px;
+	align-self: center;
+	opacity: 0;
+	transition: opacity 0.1s;
+}
+.inbox-msg:hover .inbox-msg-actions,
+.inbox-msg:focus-within .inbox-msg-actions,
+.inbox-msg-actions.is-open {
+	opacity: 1;
+}
+/* the message a click on its answer showed, lit for a moment */
+.inbox-msg .inbox-bubble {
+	transition: outline-color 0.3s;
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+}
+.inbox-msg.is-lit .inbox-bubble {
+	outline-color: var(--vp-accent);
+}
+/* the emoji to put on a message */
+.inbox-react-bar {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+}
+.inbox-react-emoji {
+	font-size: var(--vp-text-md);
+}
+.inbox-react-other {
+	width: 72px;
+	margin-left: 4px;
+}
+/* the message another one answers: in its bubble, and over the box */
+.inbox-quote {
+	display: flex;
+	align-items: stretch;
+	gap: 6px;
+	width: 100%;
+	min-width: 120px;
+	box-sizing: border-box;
+	margin: 2px 0 4px;
+	padding: 0;
+	border: 0;
+	border-left: 3px solid
+		color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+.inbox-quote.is-mine {
+	border-left-color: var(--vp-accent);
+}
+button.inbox-quote {
+	cursor: pointer;
+}
+button.inbox-quote:hover {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.inbox-quote-words {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 3px 8px;
+}
+.inbox-quote-who {
+	color: color-mix(in srgb, var(--sender, var(--vp-info)) 78%, var(--vp-text));
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+}
+.inbox-quote.is-mine .inbox-quote-who {
+	color: var(--vp-accent);
+}
+.inbox-quote-text {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.inbox-quote.is-compact .inbox-quote-text {
+	-webkit-line-clamp: 1;
+}
+.inbox-quote-pic {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+}
+.inbox-answering {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px 0;
+	background: var(--vp-panel);
+}
+.inbox-answering .inbox-quote {
+	flex: 1;
+	margin: 0;
+}
+.inbox-answering-mark {
+	color: var(--vp-accent);
+}
+/* a web address in a message's words */
+.inbox-link {
+	color: var(--vp-info);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+/* what a message carries that isn't a file (a sticker, a poll): icon + words */
+.inbox-media-word {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+/* Pigeon's cards on the message they're about, and the line for the rest */
+.inbox-msg-cards {
+	align-self: stretch;
+	margin-top: 4px;
+}
+.inbox-msg.is-in .inbox-msg-cards .pigeon-card {
+	align-self: flex-start;
+}
+.inbox-loose {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+}
+.inbox-loose .pigeon-cards {
+	align-self: stretch;
+}
+.inbox-loose-line {
+	color: var(--vp-warning);
+}
+/* a group chat's own instructions, under its switches */
+.inbox-chat-instructions {
+	padding: 0 12px 12px;
+}
+
+/* rail: a preview's icon (a photo, a voice message…) */
+.inbox-row-icon {
+	margin-right: 4px;
+	font-size: var(--vp-text-sm);
+}
+
+/* settings: your instructions for Pigeon */
+.inbox-instructions-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+/* access: the Access page, a group, the grant dialog (InboxSharing, Access*) */
+.access-tab,
+.access-try,
+.access-holder,
+.access-grant,
+.access-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.access-tab {
+	padding-top: 12px;
+}
+.access-tab p,
+.access-try p,
+.access-holder p,
+.access-grant p,
+.access-picker p {
+	margin: 0;
+}
+.access-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.access-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border: 1px solid var(--vp-border-soft);
+	background: var(--vp-panel);
+}
+.access-row-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.access-row-what {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.access-faint {
+	color: var(--vp-faint);
+	font-size: var(--vp-text-sm);
+}
+.access-bad {
+	color: var(--vp-danger);
+}
+.access-clip {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: var(--vp-text-md);
+}
+.access-tags,
+.access-tools,
+.access-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.access-inline {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+.access-inline > .vp-input,
+.access-grow {
+	flex: 1;
+	min-width: 0;
+}
+.vp-btn.access-link {
+	align-self: flex-start;
+	padding-left: 0;
+	padding-right: 0;
+}
+.access-line {
+	font-size: var(--vp-text-md);
+}
+.access-pending {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: var(--vp-text-md);
+}
+.access-picker-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 50vh;
+	overflow-y: auto;
+}
+.vp-btn.access-picker-row {
+	justify-content: flex-start;
+	text-align: left;
+}
+.access-grant-foot {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+}

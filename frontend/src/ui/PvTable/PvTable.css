@@ -1,0 +1,122 @@
+/* PvTable — plain HTML table in the vault pixel language. */
+
+.pv-table-wrap {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.pv-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: transparent;
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+}
+
+.pv-table thead th {
+	padding: var(--vp-space-2) var(--vp-space-3);
+	background: var(--vp-bg-soft);
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	text-align: left;
+	white-space: nowrap;
+	border-bottom: 2px solid var(--vp-border);
+}
+
+.pv-table tbody td {
+	padding: var(--vp-space-2) var(--vp-space-3);
+	font-size: var(--vp-text-sm);
+	color: var(--vp-text);
+	border-bottom: 1px solid var(--vp-border-soft);
+	vertical-align: middle;
+}
+
+/* Small size */
+.pv-table--sm thead th {
+	padding: 5px var(--vp-space-2);
+}
+.pv-table--sm tbody td {
+	padding: 5px var(--vp-space-2);
+	font-size: var(--vp-text-xs);
+}
+
+.pv-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.pv-table tbody tr:hover td {
+	background: var(--vp-panel-alt);
+}
+
+.pv-table-row--clickable {
+	cursor: pointer;
+}
+
+/* Loading / empty placeholder row */
+.pv-table tbody tr.pv-table-state td {
+	padding: 40px 16px;
+	text-align: center;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-md);
+}
+
+/* Expandable rows */
+.pv-table .pv-table-expand-col {
+	width: 34px;
+	padding-right: 0;
+}
+.pv-table tbody tr.pv-table-expanded > td {
+	background: var(--vp-bg-soft);
+	padding: 14px 16px;
+}
+
+/* Hover overrides for the state / expanded rows — most specific, so last. */
+.pv-table tbody tr.pv-table-state:hover td {
+	background: transparent;
+}
+.pv-table tbody tr.pv-table-expanded:hover > td {
+	background: var(--vp-bg-soft);
+}
+
+/* Sortable header */
+.pv-table-sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	cursor: pointer;
+}
+.pv-table-sort:hover {
+	color: var(--vp-accent);
+}
+.pv-table-sort-mark {
+	font-size: var(--vp-text-2xs);
+	color: var(--vp-faint);
+}
+th[aria-sort] .pv-table-sort-mark {
+	color: var(--vp-accent);
+}
+
+/* Pager */
+.pv-table-pager {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	padding: 10px 12px;
+	border-top: 1px solid var(--vp-border-soft);
+}
+.pv-table-pager-info {
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}

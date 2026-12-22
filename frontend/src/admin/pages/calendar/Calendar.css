@@ -1,0 +1,400 @@
+/* Calendar — pixel/terminal aesthetic, matching Home / StorageExplorer. */
+
+.cal-page {
+	height: 100%;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	background: var(--vp-bg);
+	color: var(--vp-text);
+	padding: 16px clamp(12px, 4vw, 40px);
+	font-family: var(--vp-font);
+	overflow: hidden;
+}
+
+.cal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: 12px;
+	flex: 0 0 auto;
+}
+
+/* Tags filter popover — portaled to <body> (outside .cal-page). */
+.cal-filter-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.cal-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.cal-title h1 {
+	margin: 0;
+	font-size: var(--vp-text-2xl);
+	letter-spacing: 0.04em;
+	color: var(--vp-text);
+}
+
+.cal-glyph {
+	color: var(--vp-accent);
+	font-size: var(--vp-text-2xl);
+}
+
+.cal-nav {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+/* Weekday header (sticky above the scroll area) */
+.cal-weekdays {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	flex: 0 0 auto;
+	border: 1px solid var(--vp-border-soft);
+	border-bottom: none;
+	border-top-left-radius: 6px;
+	border-top-right-radius: 6px;
+	background: var(--vp-bg-soft);
+}
+
+.cal-weekday {
+	padding: 6px 8px;
+	font-size: var(--vp-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--vp-muted);
+	text-align: left;
+}
+
+/* Continuous, infinitely-scrolling stack of month blocks */
+.cal-scroll {
+	position: relative;
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-gutter: stable;
+	border: 1px solid var(--vp-border-soft);
+	border-bottom-left-radius: 6px;
+	border-bottom-right-radius: 6px;
+	background: var(--vp-panel);
+}
+
+.cal-month {
+	display: flex;
+	flex-direction: column;
+}
+
+.cal-month-label {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin: 0;
+	padding: 6px 10px;
+	font-size: var(--vp-text-md);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--vp-accent);
+	background: var(--vp-bg-soft);
+	border-bottom: 1px solid var(--vp-border-soft);
+}
+
+/* One week: a 7-column grid. Row 1 is the day numbers, then one row per chip
+   lane (set inline by MonthGrid), then the filler. The day cells span every
+   row as the clickable background; the chips sit on top of them. */
+.cal-week {
+	--cal-num-h: 24px;
+	--cal-lane-h: 20px;
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	row-gap: 2px;
+	min-height: 104px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--vp-border-soft);
+}
+
+.cal-cell {
+	/* Containing block for the day button's full-cell ::after hit area. */
+	position: relative;
+	/* Reach under the week's bottom padding so the grid lines meet. */
+	margin-bottom: -4px;
+	border-right: 1px solid var(--vp-border-soft);
+	background: transparent;
+	cursor: pointer;
+}
+
+.cal-cell:hover {
+	background: var(--vp-bg-soft);
+}
+
+/* Days outside the rendered month — blank, non-interactive padding. */
+.cal-cell.is-empty {
+	background: color-mix(in srgb, var(--vp-shadow-color) 18%, transparent);
+	cursor: default;
+}
+
+.cal-cell.is-empty:hover {
+	background: color-mix(in srgb, var(--vp-shadow-color) 18%, transparent);
+}
+
+/* Today — a faint accent wash + ring so the current day reads apart from the
+   other cells (the day-number badge alone is easy to miss). */
+.cal-cell.is-today {
+	background: color-mix(in srgb, var(--vp-accent) 7%, transparent);
+	box-shadow: inset 0 0 0 1px
+		color-mix(in srgb, var(--vp-accent) 22%, transparent);
+}
+
+.cal-cell.is-today:hover {
+	background: color-mix(in srgb, var(--vp-accent) 12%, transparent);
+}
+
+/* The day number is the cell's "add event" button (strip native chrome); its
+   ::after stretches over the whole cell so clicking empty space opens the day.
+   Chips are positioned above it, so they stay separately clickable. */
+.cal-daynum {
+	appearance: none;
+	background: none;
+	border: none;
+	margin: 5px 0 0 6px;
+	padding: 0 4px;
+	font: inherit;
+	font-size: var(--vp-text-sm);
+	line-height: 16px;
+	color: var(--vp-muted);
+	cursor: pointer;
+}
+
+.cal-daynum::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.cal-cell.is-today .cal-daynum {
+	background: var(--vp-accent);
+	color: var(--vp-on-accent);
+	font-weight: 700;
+}
+
+/* Chips — one per event / task, spanning its columns of the week grid. */
+.cal-chip {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	margin: 0 3px;
+	padding: 0 6px;
+	border: none;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-xs);
+	line-height: 1;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.cal-chip:hover {
+	filter: brightness(1.2);
+}
+
+/* All-day and multi-day events: a filled bar in the event's colour, flush to
+   the cell edge where it carries on into the next / previous week. */
+.cal-chip--bar {
+	color: var(--vp-on-accent);
+	font-weight: 700;
+}
+
+.cal-chip--bar.cont-before {
+	margin-left: 0;
+}
+
+.cal-chip--bar.cont-after {
+	margin-right: 0;
+}
+
+.cal-chip--timed:hover,
+.cal-chip--task:hover {
+	filter: none;
+	background: var(--vp-panel);
+}
+
+.cal-chip-mark {
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+}
+
+.cal-chip-time {
+	flex: 0 0 auto;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+}
+
+.cal-chip-label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Tasks: an outlined chip with its checkbox — warning when due, danger when
+   overdue, success for a recurring task's occurrence. */
+.cal-chip--task {
+	--cal-task: var(--vp-warning);
+	padding-left: 4px;
+	box-shadow: inset 0 0 0 1px var(--cal-task);
+	color: var(--cal-task);
+	cursor: default;
+}
+
+.cal-chip--task.is-overdue {
+	--cal-task: var(--vp-danger);
+}
+
+.cal-chip--task.is-recurring {
+	--cal-task: var(--vp-success);
+}
+
+.cal-chip--task.is-done {
+	opacity: 0.55;
+}
+
+.cal-chip--task.is-done .cal-chip-label {
+	text-decoration: line-through;
+}
+
+/* Task pills are a <div> holding two sibling buttons (check + open). The open
+   button's ::after covers the whole pill so clicking anywhere but the check
+   opens the task, as when the pill itself was the button. */
+.cal-pill-open {
+	display: flex;
+	align-items: center;
+	flex: 1 1 auto;
+	min-width: 0;
+	appearance: none;
+	background: none;
+	border: none;
+	padding: 0;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.cal-pill-open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.cal-check {
+	/* Above the open button's full-pill ::after. */
+	position: relative;
+	z-index: 1;
+	color: var(--cal-task);
+	flex: 0 0 auto;
+	/* Rendered as a <button> so only the checkbox toggles done (the rest of the
+	   pill opens the editor); strip the native button chrome. */
+	appearance: none;
+	background: none;
+	border: none;
+	padding: 0;
+	margin: 0;
+	font: inherit;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.cal-check:hover {
+	color: var(--vp-accent);
+}
+
+/* Event modal — wider than the default modal so the date/time pickers, color
+   and notes have room to breathe on desktop. Compound selector beats the base
+   .pv-modal max-width regardless of stylesheet order. */
+.pv-modal.cal-event-modal {
+	/* `width` (not just max-width) — the form fields have no intrinsic width, so
+	   the modal would otherwise collapse to its min-width and max-width alone
+	   does nothing. */
+	width: min(94vw, 640px);
+	max-width: 94vw;
+	/* Take a definite, near-full-screen height so the notes field has real
+	   leftover space to stretch into — `flex: 1` can't grow without it. Capped at
+	   the viewport; the body scrolls if the form is taller than the screen. */
+	height: 92vh;
+	max-height: 92vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* The flexible middle region: take all height left over from the (fixed)
+   titlebar + actions, and scroll if the form still overflows on short screens. */
+.cal-event-modal .pv-modal-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+/* Notes — grow to consume all remaining vertical space in the modal. */
+.cal-field--notes {
+	flex: 1;
+	min-height: 0;
+}
+
+.cal-field--notes .vp-textarea {
+	flex: 1;
+}
+
+/* Event modal form — rendered through a portal (outside .cal-page). */
+.cal-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	/* Fill the (flex) modal body so the notes field can claim leftover space. */
+	min-height: 100%;
+}
+
+.cal-form .vp-field {
+	margin-bottom: 0;
+}
+
+/* Native colour swatch (no kit equivalent) — sized like a short field. */
+.cal-color {
+	width: 56px;
+	height: 32px;
+	padding: 2px;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	cursor: pointer;
+}
+
+.cal-error {
+	color: var(--vp-danger);
+	font-size: var(--vp-text-md);
+	margin: 0;
+}
+
+@media (max-width: 640px) {
+	.cal-week {
+		min-height: 72px;
+	}
+	.cal-chip-time {
+		display: none;
+	}
+}

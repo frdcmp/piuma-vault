@@ -1,0 +1,92 @@
+/* Shared right-side chat dock (Storage + Tasks). Colours come from the global
+   --vp-* tokens, so the dock renders the same inside or outside any page scope. */
+
+/* Shared layout shell (WorkspaceShell.jsx): a [page content | chat] flex row
+   used by Notes, Storage, Tasks and Calendar. The dark background
+   means the 6px resizer's transparent track shows the dark layout color instead
+   of the ambient (white) page. */
+/* Mobile WebView embed (WorkspaceLayout): bare full-viewport flex column. */
+.workspace-embedded {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	min-height: 100vh;
+}
+
+.workspace-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	width: 100%;
+	overflow: hidden;
+	background: var(--vp-bg);
+}
+
+/* Inner row: page content + chat dock side-by-side under the topbar. The
+   page's own content wrapper fills the space left of the chat column;
+   min-width:0 lets it shrink instead of overflowing the row. */
+.workspace-shell-row {
+	display: flex;
+	flex: 1 1 0%;
+	min-height: 0;
+}
+.workspace-shell-row > :first-child {
+	flex: 1 1 0%;
+	min-width: 0;
+}
+
+.chat-dock-col {
+	width: 360px;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--vp-panel);
+	border-left: 1px solid var(--vp-border-soft);
+}
+
+/* Single-column tier: too narrow for [content | chat], so the chat takes the
+   screen (see chatDockMode in utils/workspaceLayout.js). Also the phone case. */
+.chat-dock-col.overlay {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	z-index: 1000;
+	border-left: none;
+}
+
+/* Column resizer — mirrors .notes-sidebar-resizer from the Notes layout. */
+.chat-dock-resizer {
+	flex: 0 0 6px;
+	cursor: col-resize;
+	position: relative;
+	background: transparent;
+	user-select: none;
+	touch-action: none;
+}
+
+.chat-dock-resizer::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 2px;
+	width: 2px;
+	background: var(--vp-border);
+	transition: background 80ms steps(2, end);
+}
+
+.chat-dock-resizer:hover::before,
+.chat-dock-resizer:focus-visible::before,
+.chat-dock-resizer.active::before {
+	background: var(--vp-accent);
+	box-shadow: 0 0 0 1px var(--vp-accent);
+}
+
+.chat-dock-resizer:focus-visible {
+	outline: none;
+}
+
+.chat-dock-resizer.active {
+	background: color-mix(in srgb, var(--vp-accent) 5%, transparent);
+}

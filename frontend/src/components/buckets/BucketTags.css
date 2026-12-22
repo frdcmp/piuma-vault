@@ -1,0 +1,361 @@
+/* Shared styles for the bucket→tag filter (BucketTagFilter) and the
+   manage-buckets modal (ManageBucketsModal). The filter base classes are scoped
+   under .btf so it renders self-contained on any page (Tasks loads Tasks.css,
+   Calendar does not). */
+
+.btf .btf-search {
+	margin-bottom: 8px;
+}
+
+.btf .tag-nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.btf .tag-nav-btn {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+	cursor: pointer;
+}
+
+.btf .tag-nav-btn:hover {
+	background: var(--vp-bg-soft);
+}
+
+.btf .tag-nav-btn.is-active {
+	background: var(--vp-bg-soft);
+	border-color: var(--vp-success);
+	color: var(--vp-success);
+}
+
+.btf .tag-nav-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	/* Room for descenders (g, p, y) — `overflow: hidden` would otherwise clip
+	   them; a little bottom padding extends the clip box below the text. */
+	padding-bottom: 2px;
+}
+
+.btf .tag-nav-count {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+}
+
+.btf .tag-nav-btn.is-active .tag-nav-count {
+	color: var(--vp-success);
+}
+
+/* Bucket grouping */
+.btf-group {
+	margin-top: 6px;
+}
+
+.btf-section-label {
+	margin: 6px 0 2px;
+	padding: 0 8px;
+	font-size: var(--vp-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--vp-muted);
+}
+
+/* Name + (optional) swatch share the row's left side; count stays right. */
+.btf .tag-nav-main {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+/* Bucket marker — a filled square in the bucket's colour (vs. tags, which are
+   `#name` coloured text). Hollow square = "no bucket". */
+.btf .btf-swatch {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+	flex: none;
+	background: transparent;
+	border: 1px solid var(--vp-muted);
+}
+
+/* Buckets read as headings: bolder, uppercase, neutral text (colour is in the
+   swatch). Tags stay lighter weight with their coloured `#name`. */
+.btf .btf-bucket .tag-nav-name {
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: var(--vp-text-sm);
+}
+
+.btf .btf-inbox-name .tag-nav-name {
+	color: var(--vp-muted);
+}
+
+.btf .btf-tags {
+	margin-left: 10px;
+	border-left: 1px solid var(--vp-border-soft);
+	padding-left: 4px;
+}
+
+.btf-empty {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	padding: 8px 4px;
+}
+
+/* ── Manage buckets & tags modal ── */
+
+.mbm-body {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	min-width: 340px;
+	max-width: 460px;
+}
+
+.mbm-title {
+	margin: 0 0 8px;
+	font-size: var(--vp-text-md);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--vp-muted);
+}
+
+.mbm-add {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.mbm-add .vp-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.mbm-search {
+	margin-bottom: 8px;
+}
+
+.mbm-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 230px;
+	overflow-y: auto;
+}
+
+.mbm-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mbm-row .mbm-name {
+	flex: 1;
+	min-width: 0;
+}
+
+.mbm-color {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
+}
+
+.mbm-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	flex: none;
+}
+
+/* Delete-confirm popup: spinner on the Delete button + while a row deletes. */
+.mbm-confirm-text {
+	margin: 0;
+	font-size: var(--vp-text-lg);
+	line-height: 1.5;
+}
+.mbm-confirm-busy {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.mbm-spin {
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	border: 2px solid var(--vp-border);
+	border-top-color: var(--vp-danger);
+	border-radius: 50%;
+	animation: mbm-spin 0.7s linear infinite;
+	vertical-align: -1px;
+}
+@keyframes mbm-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.mbm-empty {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	padding: 4px;
+}
+
+.mbm-hint {
+	margin: 8px 0 0;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	line-height: 1.4;
+}
+
+/* ── Tag picker (task/event editors) ── */
+
+.tagpicker-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 6px;
+}
+
+/* Tag picker autocomplete dropdown — colour-coded registry suggestions. */
+.tagpicker {
+	position: relative;
+}
+
+.tagpicker-menu,
+.bucket-select-menu {
+	position: absolute;
+	z-index: 20;
+	left: 0;
+	right: 0;
+	margin: 4px 0 0;
+	padding: 4px;
+	list-style: none;
+	max-height: 220px;
+	overflow-y: auto;
+	background: var(--vp-panel);
+	border: 1px solid var(--vp-border);
+	border-radius: 4px;
+	box-shadow: 3px 3px 0 0
+		color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+}
+
+.tagpicker-opt,
+.bucket-select-opt {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+	text-align: left;
+	cursor: pointer;
+}
+
+.tagpicker-opt:hover,
+.bucket-select-opt:hover {
+	background: var(--vp-bg-soft);
+}
+
+.bucket-select-opt.is-active {
+	border-color: var(--vp-success);
+	color: var(--vp-success);
+}
+
+.tagpicker-create {
+	color: var(--vp-accent);
+}
+
+.tagpicker-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex: none;
+}
+
+/* ── Bucket select (custom, colour-aware) ── */
+
+.bucket-select {
+	position: relative;
+}
+
+.bucket-select-trigger {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 8px;
+	background: var(--vp-bg);
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 4px;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-md);
+	cursor: pointer;
+}
+
+.bucket-select.is-open .bucket-select-trigger,
+.bucket-select-trigger:focus {
+	outline: none;
+	border-color: var(--vp-accent);
+}
+
+.bucket-select-value {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bucket-select-placeholder {
+	color: var(--vp-muted);
+}
+
+.bucket-select-arrow {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	flex: none;
+}
+
+.bucket-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex: none;
+}
+
+.bucket-dot--none {
+	background: none;
+	border: 1px solid var(--vp-muted);
+}

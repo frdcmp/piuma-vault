@@ -1,0 +1,201 @@
+/* Pixel command palette (Ctrl/Cmd+K) — matches vault-pixel.css tokens. */
+
+.vp-search-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	padding: 12vh 16px 16px;
+	background: color-mix(in srgb, var(--vp-shadow-color) 55%, transparent);
+	backdrop-filter: blur(3px);
+}
+
+.vp-search {
+	width: 100%;
+	max-width: 680px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow-lg);
+	font-family: var(--vp-font);
+	color: var(--vp-text);
+	display: flex;
+	flex-direction: column;
+	max-height: 70vh;
+}
+
+/* ---- Head (search input) ---- */
+.vp-search-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 14px;
+	border-bottom: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+}
+.vp-search-icon {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-lg);
+}
+/* PvInput, drawn bare inside the palette head. */
+.vp-search-head .vp-search-input {
+	flex: 1;
+	padding: 0;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	font-size: var(--vp-text-lg);
+}
+.vp-search-esc {
+	border: 2px solid var(--vp-border);
+	background: var(--vp-panel);
+	color: var(--vp-muted);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	padding: 3px 7px;
+	cursor: pointer;
+}
+.vp-search-esc:hover {
+	border-color: var(--vp-accent);
+	color: var(--vp-accent);
+}
+
+/* ---- Results ---- */
+.vp-search-results {
+	overflow-y: auto;
+	overflow-x: hidden;
+	flex: 1;
+}
+.vp-search-group {
+	padding: 8px 14px 4px;
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--vp-faint);
+}
+.vp-search-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 9px 14px;
+	background: transparent;
+	border: none;
+	border-left: 3px solid transparent;
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	text-align: left;
+	cursor: pointer;
+}
+.vp-search-item--active {
+	background: var(--vp-bg-soft);
+	border-left-color: var(--vp-accent);
+}
+.vp-search-item-icon {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-lg);
+	display: inline-flex;
+}
+.vp-search-item--active .vp-search-item-icon {
+	color: var(--vp-accent);
+}
+.vp-search-item-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.vp-search-item-section {
+	color: var(--vp-muted);
+	font-weight: 400;
+}
+.vp-search-item-snippet {
+	overflow: hidden;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vp-search-item-snippet b {
+	color: var(--vp-accent);
+}
+.vp-search-item-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--vp-text-md);
+	font-weight: 700;
+	letter-spacing: 0.3px;
+}
+.vp-search-item-path {
+	flex: none;
+	max-width: 30%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-faint);
+}
+/* ---- An answer from the notes ---- */
+.vp-ask {
+	flex: 1;
+	padding: 14px;
+	overflow-y: auto;
+}
+.vp-ask--wait {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+.vp-ask-answer {
+	margin-bottom: 8px;
+	font-family: var(--vp-font-sans);
+	font-size: var(--vp-text-lg);
+	line-height: 1.6;
+}
+.vp-ask-answer > :first-child {
+	margin-top: 0;
+}
+.vp-ask-n {
+	flex: none;
+	min-width: 20px;
+	color: var(--vp-accent);
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	text-align: center;
+}
+
+/* ---- Footer (key hints) ---- */
+.vp-search-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	padding: 9px 14px;
+	border-top: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}
+.vp-search-footer span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.vp-search-footer kbd {
+	min-width: 18px;
+	padding: 1px 5px;
+	text-align: center;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+}

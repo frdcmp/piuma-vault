@@ -1,0 +1,34 @@
+# =============================================================================
+# Piuma Vault — frontend gitignore (React 19 + Vite)
+# =============================================================================
+
+# ---- Dependencies / build output ----
+node_modules
+dist
+dist-ssr
+
+# ---- Logs ----
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ---- Local env ----
+*.local
+
+# ---- OS / editor ----
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ---- pdf.js runtime assets (copied by `bun run prepare:pdfjs`, never committed) ----
+public/pdfjs/

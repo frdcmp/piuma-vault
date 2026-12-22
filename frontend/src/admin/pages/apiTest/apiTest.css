@@ -1,0 +1,103 @@
+/* apiTest — vault pixel API testing page. Tokens come from vault-pixel.css. */
+
+.vp-test-response-panel {
+	margin-bottom: 32px;
+}
+.vp-test-panel-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* ---- Loading --------------------------------------------------------------- */
+.vp-test-loading {
+	text-align: center;
+	padding: 40px 0;
+}
+.vp-test-loading-text {
+	margin: 16px 0 0;
+	font-size: var(--vp-text-sm);
+}
+
+/* ---- Descriptions list ----------------------------------------------------- */
+.vp-test-descriptions {
+	margin: 0;
+	border: 2px solid var(--vp-border);
+}
+.vp-test-desc-row {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+}
+.vp-test-desc-row:not(:last-child) {
+	border-bottom: 1px solid var(--vp-border-soft);
+}
+.vp-test-desc-row dt {
+	background: var(--vp-bg-soft);
+	border-right: 2px solid var(--vp-border);
+	padding: 10px 12px;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.vp-test-desc-row dd {
+	margin: 0;
+	padding: 10px 12px;
+	font-size: var(--vp-text-md);
+	color: var(--vp-text);
+	display: flex;
+	align-items: center;
+}
+@media (max-width: 520px) {
+	.vp-test-desc-row {
+		grid-template-columns: 1fr;
+	}
+	.vp-test-desc-row dt {
+		border-right: none;
+		border-bottom: 1px solid var(--vp-border-soft);
+	}
+}
+
+.vp-test-code {
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-sm);
+	color: var(--vp-info);
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	padding: 1px 6px;
+	word-break: break-all;
+}
+
+/* ---- Endpoints grid -------------------------------------------------------- */
+.vp-test-section-head {
+	margin: 0 0 16px;
+}
+.vp-test-card-head {
+	margin-bottom: 12px;
+}
+.vp-test-card-endpoint {
+	display: inline-block;
+	margin: 0 0 10px;
+}
+
+/* ---- Info panel ------------------------------------------------------------ */
+.vp-test-info-panel {
+	margin-top: 32px;
+}
+.vp-test-info {
+	text-align: center;
+	padding: 24px 16px;
+}
+.vp-test-info-icon {
+	font-size: 40px;
+	color: var(--vp-accent);
+	margin-bottom: 12px;
+}
+.vp-test-info-text {
+	max-width: 600px;
+	margin: 0 auto;
+	font-size: var(--vp-text-md);
+	line-height: 1.8;
+	color: var(--vp-muted);
+}

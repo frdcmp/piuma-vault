@@ -1,0 +1,346 @@
+services:
+  nginx:
+    container_name: ${COMPOSE_NAME}-nginx
+    image: nginx:alpine
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    ports:
+      # Loopback-only on purpose. The Cloudflare Tunnel connector runs with
+      # network_mode: host and reaches nginx over localhost, so binding to
+      # 0.0.0.0 published the origin to the LAN (and, on a host with a routable
+      # IPv6, potentially the internet) as plain HTTP with no WAF — and let a
+      # caller set CF-Connecting-IP by hand, which defeats the per-IP rate
+      # limiter. Publish on a LAN address deliberately if you need device
+      # testing; don't widen this back to 0.0.0.0.
+      - "127.0.0.1:${NGINX_PORT}:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template
+    environment:
+      - BASE_URL=${BASE_URL}
+      - SERVER_NAME=${SERVER_NAME}
+      - COMPOSE_NAME=${COMPOSE_NAME}
+    networks:
+      - network
+
+  db:
+    container_name: ${COMPOSE_NAME}-db
+    image: pgvector/pgvector:pg15
+    restart: unless-stopped
+    profiles: ["db-stack"]
+    ports:
+      # Bind to loopback only — the app reaches Postgres over the internal
+      # compose network (DB_HOST=db), so the host publish is just for local
+      # psql. Binding 0.0.0.0 would expose the DB to the whole network/ZeroTier.
+      - "127.0.0.1:${DB_PORT_EXTERNAL}:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    networks:
+      - network
+
+  rust:
+    container_name: ${COMPOSE_NAME}-rust
+    build: ./rust
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin backend"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - ./rust:/app
+    environment:
+      - BASE_URL=${BASE_URL}
+      # CORS — comma-separated exact origins; CORS_ALLOW_LOCAL keeps localhost/LAN
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
+      - CORS_ALLOW_LOCAL=${CORS_ALLOW_LOCAL:-true}
+      # DEBUG
+      - RUST_LOG=${RUST_LOG}
+      # Database
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      # boot-time schema-drift verifier (db_init stays as-is).
+      - DB_VERIFY_SCHEMA=${DB_VERIFY_SCHEMA:-0}
+      # A vault per person (rust/src/tenancy): the registry's database, and the secret each
+      # tenant role's password is made from (never stored)
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - PIGEON_KEY=${PIGEON_KEY:-}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+      # Embeddings (apps::embeddings): the server's own key on the AI gateway
+      - AI_URL=${AI_URL:-}
+      - AI_KEY=${AI_KEY:-}
+      - VAULT_EMBED_MONTHLY_TOKENS=${VAULT_EMBED_MONTHLY_TOKENS:-}
+      # Signing in with frdcmp (rust/src/apps/auth/frdcmp.rs)
+      - FRDCMP_ADMIN_ORIGIN=${FRDCMP_ADMIN_ORIGIN:-}
+      - FRDCMP_ADMIN_URL=${FRDCMP_ADMIN_URL:-}
+      - FRDCMP_SERVICE_KEY=${FRDCMP_SERVICE_KEY:-}
+      - FRDCMP_SESSION_COOKIE=${FRDCMP_SESSION_COOKIE:-}
+      - VAULT_PUBLIC_URL=${VAULT_PUBLIC_URL:-}
+      # the instance's owner: serves the phone apps' public updates
+      - VAULT_OWNER_TENANT=${VAULT_OWNER_TENANT:-}
+      # Canonical site URL (also used as the OTP / 2FA issuer label)
+      - SITE_URL=${SITE_URL}
+      # Telemetry → external ingest gateway. Empty = disabled (no-op, no deps).
+      - TELEMETRY_INGEST_URL=${TELEMETRY_INGEST_URL:-}
+      - TELEMETRY_API_KEY=${TELEMETRY_API_KEY:-}
+      # Web Push (VAPID) key material lives in rust/src/keys/ (file-based), not env.
+      # S3 object storage config lives in the DB (Services dashboard), not here.
+      # MCP bridge — the mcp-worker owns all MCP connections; the backend only
+      # proxies tool schemas/calls to it over the compose network.
+      - MCP_WORKER_URL=http://mcp-worker:8090
+      # Pigeon (the Inbox): see .env.example
+      - PIGEON_GOOGLE_CLIENT_ID=${PIGEON_GOOGLE_CLIENT_ID:-}
+      - PIGEON_GOOGLE_CLIENT_SECRET=${PIGEON_GOOGLE_CLIENT_SECRET:-}
+      - PIGEON_INSTAGRAM_APP_ID=${PIGEON_INSTAGRAM_APP_ID:-}
+      - PIGEON_INSTAGRAM_APP_SECRET=${PIGEON_INSTAGRAM_APP_SECRET:-}
+      - PIGEON_INSTAGRAM_CONFIG_ID=${PIGEON_INSTAGRAM_CONFIG_ID:-}
+      - PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN=${PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
+      - PIGEON_WHATSAPP_BRIDGE_URL=${PIGEON_WHATSAPP_BRIDGE_URL:-}
+      - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
+      - PIGEON_LINE_BRIDGE_URL=${PIGEON_LINE_BRIDGE_URL:-}
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
+      - PIGEON_CONSOLE=${PIGEON_CONSOLE:-0}
+      - PIGEON_TRIAGE_DEBOUNCE_SECS=${PIGEON_TRIAGE_DEBOUNCE_SECS:-20}
+      - PIGEON_GMAIL_POLL_SECS=${PIGEON_GMAIL_POLL_SECS:-60}
+    networks:
+      - network
+
+  notification-worker:
+    container_name: ${COMPOSE_NAME}-notification-worker
+    build: ./rust
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin notification-worker"]
+    volumes:
+      - ./rust:/app
+    environment:
+      - RUST_LOG=${RUST_LOG}
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+      # Web Push (VAPID) key material lives in rust/src/keys/ (file-based), not env.
+    networks:
+      - network
+
+  cron-worker:
+    container_name: ${COMPOSE_NAME}-cron-worker
+    build: ./rust
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin cron-worker"]
+    # Reach host-run local LLM providers (Ollama / LM Studio) the same way the
+    # backend does — the provider adapter rewrites localhost → host gateway.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./rust:/app
+    environment:
+      - RUST_LOG=${RUST_LOG}
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+      # Embeddings (apps::embeddings): the server's own key on the AI gateway
+      - AI_URL=${AI_URL:-}
+      - AI_KEY=${AI_KEY:-}
+      - VAULT_EMBED_MONTHLY_TOKENS=${VAULT_EMBED_MONTHLY_TOKENS:-}
+      # the person's own frdcmp bucket, where a vault with no storage set keeps its files
+      - FRDCMP_ADMIN_ORIGIN=${FRDCMP_ADMIN_ORIGIN:-}
+      - FRDCMP_ADMIN_URL=${FRDCMP_ADMIN_URL:-}
+      - FRDCMP_SERVICE_KEY=${FRDCMP_SERVICE_KEY:-}
+      - VAULT_PUBLIC_URL=${VAULT_PUBLIC_URL:-}
+      # Email (send_email tool) now lives in the DB — Services → Email.
+      # Web Push (VAPID) key material lives in rust/src/keys/ (file-based), not env.
+    networks:
+      - network
+
+  # Single owner of all outbound MCP connections (see rust/src/bin/mcp-worker.rs).
+  # Serves an internal HTTP API (tools/call/refresh/health) on 8090 — compose
+  # network only, never published. extra_hosts so `localhost` MCP server URLs
+  # reach host-run servers, same as the LLM providers.
+  mcp-worker:
+    container_name: ${COMPOSE_NAME}-mcp-worker
+    # Own dev image: base + node/uv so stdio MCP servers (npx/uvx) can spawn.
+    build:
+      context: ./rust
+      dockerfile: Dockerfile.mcp
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin mcp-worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./rust:/app
+    environment:
+      - RUST_LOG=${RUST_LOG}
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+    networks:
+      - network
+
+  # The Inbox's background work (rust/src/apps/pigeon/worker.rs): triage, Gmail's
+  # polling, the pushes, the sweeps, the morning summary, the health checks.
+  pigeon-worker:
+    container_name: ${COMPOSE_NAME}-pigeon-worker
+    build: ./rust
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin pigeon-worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./rust:/app
+    environment:
+      - RUST_LOG=${RUST_LOG}
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+      # Embeddings (apps::embeddings): the server's own key on the AI gateway
+      - AI_URL=${AI_URL:-}
+      - AI_KEY=${AI_KEY:-}
+      - VAULT_EMBED_MONTHLY_TOKENS=${VAULT_EMBED_MONTHLY_TOKENS:-}
+      # the person's own frdcmp bucket, where a vault with no storage set keeps its files
+      - FRDCMP_ADMIN_ORIGIN=${FRDCMP_ADMIN_ORIGIN:-}
+      - FRDCMP_ADMIN_URL=${FRDCMP_ADMIN_URL:-}
+      - FRDCMP_SERVICE_KEY=${FRDCMP_SERVICE_KEY:-}
+      - VAULT_PUBLIC_URL=${VAULT_PUBLIC_URL:-}
+      - SITE_URL=${SITE_URL}
+      # Pigeon (the Inbox): see .env.example
+      - PIGEON_GOOGLE_CLIENT_ID=${PIGEON_GOOGLE_CLIENT_ID:-}
+      - PIGEON_GOOGLE_CLIENT_SECRET=${PIGEON_GOOGLE_CLIENT_SECRET:-}
+      - PIGEON_INSTAGRAM_APP_ID=${PIGEON_INSTAGRAM_APP_ID:-}
+      - PIGEON_INSTAGRAM_APP_SECRET=${PIGEON_INSTAGRAM_APP_SECRET:-}
+      - PIGEON_INSTAGRAM_CONFIG_ID=${PIGEON_INSTAGRAM_CONFIG_ID:-}
+      - PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN=${PIGEON_INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
+      - PIGEON_WHATSAPP_BRIDGE_URL=${PIGEON_WHATSAPP_BRIDGE_URL:-}
+      - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
+      - PIGEON_LINE_BRIDGE_URL=${PIGEON_LINE_BRIDGE_URL:-}
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
+      - PIGEON_CONSOLE=${PIGEON_CONSOLE:-0}
+      - PIGEON_TRIAGE_DEBOUNCE_SECS=${PIGEON_TRIAGE_DEBOUNCE_SECS:-20}
+      - PIGEON_GMAIL_POLL_SECS=${PIGEON_GMAIL_POLL_SECS:-60}
+    networks:
+      - network
+
+  # WhatsApp for Pigeon: one linked device per user (whatsapp-bridge/). Its
+  # sessions are in a named volume (nothing in the checkout); compose network only.
+  whatsapp-bridge:
+    container_name: ${COMPOSE_NAME}-whatsapp-bridge
+    build: ./whatsapp-bridge
+    restart: unless-stopped
+    profiles: ["whatsapp"]
+    volumes:
+      - whatsapp_data:/data
+    environment:
+      - PIGEON_WHATSAPP_BRIDGE_SECRET=${PIGEON_WHATSAPP_BRIDGE_SECRET:-}
+      - PIGEON_WEBHOOK_URL=http://rust:8080/pigeon/webhooks/whatsapp
+    networks:
+      - network
+
+  # LINE for Pigeon: one LINE Chrome extension session per user (line-bridge/). Its
+  # sessions are in a named volume (nothing in the checkout); compose network only.
+  line-bridge:
+    container_name: ${COMPOSE_NAME}-line-bridge
+    build: ./line-bridge
+    restart: unless-stopped
+    profiles: ["line"]
+    volumes:
+      - line_data:/data
+    environment:
+      - PIGEON_LINE_BRIDGE_SECRET=${PIGEON_LINE_BRIDGE_SECRET:-}
+      - PIGEON_WEBHOOK_URL=http://rust:8080/pigeon/webhooks/line
+    networks:
+      - network
+
+  embedding-worker:
+    container_name: ${COMPOSE_NAME}-embedding-worker
+    build: ./rust
+    restart: unless-stopped
+    profiles: ["server-stack"]
+    command: ["cargo", "watch", "-x", "run --bin embedding-worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./rust:/app
+    environment:
+      - RUST_LOG=${RUST_LOG}
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=${DB_PORT}
+      - VAULT_TENANT_SECRET=${VAULT_TENANT_SECRET}
+      - VAULT_REGISTRY_DB=${VAULT_REGISTRY_DB:-vault_registry}
+      # Embeddings (apps::embeddings): the server's own key on the AI gateway
+      - AI_URL=${AI_URL:-}
+      - AI_KEY=${AI_KEY:-}
+      - VAULT_EMBED_MONTHLY_TOKENS=${VAULT_EMBED_MONTHLY_TOKENS:-}
+    networks:
+      - network
+
+  # Single, health-gated connector (copied from the bodhistreams stack). The
+  # image (see ./cloudflared) is just the cloudflared binary on Alpine plus an
+  # in-process supervisor: it polls the full public chain (nginx -> rust) and,
+  # on sustained failure, drains cloudflared so it deregisters from the
+  # Cloudflare edge — then reconnects on recovery. No Docker socket, single
+  # process tree. Outbound-only (no inbound ports). This is the ONLY public
+  # ingress: traffic goes Cloudflare edge -> tunnel -> local nginx directly,
+  # with no external reverse proxy in between.
+  cloudflared:
+    container_name: ${COMPOSE_NAME}-cloudflared
+    build:
+      context: ./cloudflared
+    image: ${COMPOSE_NAME}-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    # host networking so BOTH the tunnel and its health probe reach nginx the
+    # same way (the Cloudflare-dashboard origin points at this host's nginx port)
+    network_mode: host
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}
+      # Full public chain via the host's published nginx port (matches nginx's
+      # own ${NGINX_PORT}:80 publish). Override in .env if your path differs.
+      - CLOUDFLARED_HEALTH_URL=http://localhost:${NGINX_PORT}/api/v1/health
+      # Asymmetric hysteresis: drop FAST (never keep the tunnel up over a dead
+      # backend), re-add SLOW (only after the server is provably stable, so a
+      # flapping/recovering backend doesn't yo-yo the edge). At POLL=2s this is
+      # ~2s to drain on the first failed probe, ~6s of clean probes to reconnect.
+      - FAIL_THRESHOLD=1
+      - OK_THRESHOLD=3
+      - POLL_INTERVAL=2
+
+networks:
+  network:
+    driver: bridge
+
+volumes:
+  whatsapp_data:
+  line_data:

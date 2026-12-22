@@ -1,0 +1,49 @@
+.pv-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 1px 6px;
+	border: 1px solid currentColor;
+	border-radius: var(--vp-radius);
+	color: var(--vp-muted);
+	font-family: inherit;
+	font-size: var(--vp-text-xs);
+	line-height: var(--vp-leading);
+	white-space: nowrap;
+}
+
+.pv-tag.is-clickable {
+	cursor: pointer;
+}
+
+.pv-tag.is-clickable:hover {
+	background: color-mix(in srgb, var(--vp-highlight) 6%, transparent);
+}
+
+.pv-tag-label {
+	color: inherit;
+	font: inherit;
+	background: none;
+	border: none;
+	padding: 0;
+	line-height: inherit;
+}
+
+.pv-tag.is-clickable .pv-tag-label {
+	cursor: pointer;
+}
+
+.pv-tag-x {
+	background: none;
+	border: none;
+	color: inherit;
+	cursor: pointer;
+	font-size: var(--vp-text-lg);
+	line-height: 1;
+	padding: 0;
+	opacity: 0.8;
+}
+
+.pv-tag-x:hover {
+	opacity: 1;
+}

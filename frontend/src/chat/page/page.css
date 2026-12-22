@@ -1,0 +1,462 @@
+/* Standalone full-screen chat page. Reuses the message-rendering classes from
+   ChatPage.css (.chat-messages, .chat-assistant-body, .chat-composer, …) and
+   adds the page shell + conversation rail on top. */
+.chatx-page {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	background: var(--vp-bg);
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-lg);
+	line-height: 1.5;
+	overflow: hidden;
+}
+
+/* ── Left rail ─────────────────────────────────────────────────────────────── */
+.chatx-rail {
+	flex: 0 0 300px;
+	width: 300px;
+	display: flex;
+	min-height: 0;
+	border-right: 2px solid var(--vp-border);
+	background: var(--vp-panel);
+}
+.chatx-sidebar {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-height: 0;
+	background-image:
+		linear-gradient(
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		);
+	background-size: 8px 8px;
+}
+.chatx-sidebar-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	/* Shared chrome-header height — same as the conversation header. */
+	height: 50px;
+	padding: 0 12px;
+	border-bottom: 2px dashed var(--vp-border);
+}
+.chatx-brand {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--vp-accent);
+	font-weight: 900;
+	font-size: var(--vp-text-lg);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+	text-decoration: none;
+}
+.chatx-brand-dot {
+	width: 9px;
+	height: 9px;
+	background: var(--vp-success);
+}
+/* Search box (a PvInput with a prefix icon): inset from the rail edges. */
+.chatx-sidebar .chatx-search {
+	width: auto;
+	margin: 10px 10px 6px;
+}
+
+.chatx-session-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.chatx-session-more {
+	display: flex;
+	justify-content: center;
+	padding: 12px 0 6px;
+}
+.chatx-session-loading,
+.chatx-session-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 28px 12px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	text-align: center;
+}
+.chatx-session {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	border: 1px solid transparent;
+	border-left: 3px solid transparent;
+}
+.chatx-session:hover {
+	background: color-mix(in srgb, var(--vp-success) 8%, transparent);
+	border-left-color: var(--vp-border);
+}
+.chatx-session.is-active {
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	border-color: var(--vp-success);
+	border-left-width: 3px;
+}
+.chatx-session-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	align-items: flex-start;
+	padding: 8px 10px;
+	background: none;
+	border: 0;
+	color: var(--vp-text);
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.chatx-session-title {
+	width: 100%;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	font-size: var(--vp-text-md);
+	font-weight: 700;
+	line-height: 1.35;
+	word-break: break-word;
+}
+.chatx-session.is-active .chatx-session-title {
+	color: var(--vp-accent);
+}
+.chatx-session-time {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	letter-spacing: 0.3px;
+}
+/* Row delete (a ghost PvIconButton): pinned bottom-right, shown on hover. */
+.chatx-session-del {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	opacity: 0;
+}
+.chatx-session:hover .chatx-session-del,
+.chatx-session.is-active .chatx-session-del,
+.chatx-session-del:focus-visible {
+	opacity: 1;
+}
+
+/* ── Center conversation ───────────────────────────────────────────────────── */
+.chatx-conv {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background-image:
+		linear-gradient(
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		);
+	background-size: 8px 8px;
+}
+.chatx-conv-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	/* Shared chrome-header height — same as the sessions header. */
+	height: 50px;
+	padding: 0 16px;
+	border-bottom: 2px dashed var(--vp-border);
+	background: var(--vp-panel);
+}
+/* Conversations toggle (a PvIconButton) — only shown on narrow screens. */
+.chatx-conv-head .chatx-hamburger {
+	display: none;
+}
+.chatx-conv-titlewrap {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: row;
+	align-items: baseline;
+	gap: 12px;
+}
+.chatx-conv-title {
+	flex: 0 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--vp-text);
+	font-weight: 900;
+	font-size: var(--vp-text-lg);
+}
+/* Created / last-edited timestamps, inline after the title on one row. Short
+   of room it ellipsises, and gives way well before the title does. */
+.chatx-conv-meta {
+	flex: 0 1000 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	white-space: nowrap;
+}
+.chatx-status {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	/* Square, same height as the model-select button beside it. */
+	width: 30px;
+	height: 30px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	flex: none;
+}
+.chatx-status-dot {
+	width: 8px;
+	height: 8px;
+	background: var(--vp-muted);
+}
+.chatx-status.streaming .chatx-status-dot {
+	background: var(--vp-success);
+	animation: chat-blink 1s steps(2, start) infinite;
+}
+
+/* Model picker button + dropdown (header, right side). */
+.chatx-model {
+	position: relative;
+	flex: none;
+}
+/* Model picker trigger (a plain PvButton, ▾ as iconEnd). The name is capped
+   so the button stays ≤ ~220px, and ellipsises. */
+.chatx-model .chatx-model-btn {
+	box-sizing: border-box;
+	height: 30px;
+}
+.chatx-model-name {
+	display: block;
+	max-width: 176px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.chatx-model-caret {
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}
+.chatx-model-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: default;
+}
+.chatx-model-menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 41;
+	min-width: 300px;
+	max-width: min(440px, 90vw);
+	max-height: 60vh;
+	overflow-y: auto;
+	padding: 6px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow:
+		4px 4px 0 0 var(--vp-shadow-color),
+		0 10px 30px color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+}
+/* Keep each model on a single line — crop with an ellipsis instead of wrapping
+   the provider under the name. */
+.chatx-model-menu .picker-item {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* The model currently in use reads as selected — accent-tinted name, a faint
+   wash, and the accent edge — not just bolded. */
+.chatx-model-menu .picker-item.is-current {
+	color: var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 10%, transparent);
+	border-left-color: var(--vp-success);
+}
+.chatx-model-menu .picker-item.is-current .picker-item-meta {
+	color: var(--vp-success);
+	opacity: 0.7;
+}
+
+/* Default model marker — the left diamond, white, shown only when the default
+   isn't the currently-selected model (the selected diamond takes the slot when
+   it is). The selected diamond keeps the inherited success colour. */
+.chatx-model-menu .picker-item-mark.chatx-mark-default {
+	color: var(--vp-highlight);
+}
+
+/* The reused .chat-* viewport/composer fill the conversation column. */
+.chatx-conv .chat-messages-viewport {
+	flex: 1;
+	min-height: 0;
+}
+
+/* ChatGPT-style floating composer: instead of a docked bottom bar, it overlays
+   the bottom of the scroll area and the messages scroll behind it, with a fade
+   so text dissolves into the background rather than getting clipped. Scoped to
+   the standalone page so the chat dock keeps its docked composer. */
+.chatx-conv {
+	position: relative;
+}
+.chatx-conv .chat-composer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 10;
+	border-top: 0;
+	padding: 10px 14px 12px;
+	/* No full-width band — the textured chat background shows through behind the
+	   floating card, all the way to the bottom. Only the centered card is opaque. */
+	background: transparent;
+	pointer-events: none;
+}
+/* The floating card itself — re-enable interaction; the field's frame moves
+   from the input row onto this wrapper (it also holds the attachment chips). */
+.chatx-conv .chat-composer-inner {
+	pointer-events: auto;
+	padding: 3px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow:
+		4px 4px 0 0 var(--vp-shadow-color),
+		0 12px 32px color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+}
+.chatx-conv .chat-composer-inner:focus-within {
+	border-color: var(--vp-success);
+}
+.chatx-conv .chat-composer-row,
+.chatx-conv .chat-composer-row:focus-within {
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
+}
+/* Leave room so the last message clears the floating composer when scrolled, and
+   fade the content out toward the bottom (a gradient mask) so messages dissolve
+   progressively as they slide under the floating composer — the textured
+   background still shows through, only the text fades. */
+.chatx-conv .chat-messages {
+	padding-bottom: 96px;
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		var(--vp-shadow-color) calc(100% - 90px),
+		color-mix(in srgb, var(--vp-shadow-color) 15%, transparent)
+			calc(100% - 30px),
+		transparent calc(100% - 6px)
+	);
+	mask-image: linear-gradient(
+		to bottom,
+		var(--vp-shadow-color) calc(100% - 90px),
+		color-mix(in srgb, var(--vp-shadow-color) 15%, transparent)
+			calc(100% - 30px),
+		transparent calc(100% - 6px)
+	);
+}
+/* Lift the jump-to-latest pill above the floating composer. */
+.chatx-conv .chat-jump {
+	bottom: 72px;
+}
+/* The slash / title dropdowns anchor to .chat-composer-fields, which sits inside
+   the floating card's 3px padding + 2px border. Pull the menu out to the card's
+   outer edges so it matches the card width and lines up with it, and lift it
+   clear of the card's top border. */
+.chatx-conv .slash-menu {
+	left: -5px;
+	right: -5px;
+	bottom: calc(100% + 8px);
+}
+
+/* Per-message chrome (action row, ‹n/n› switcher, edit-fork editor) is shared
+   with the chat dock — its CSS lives in ChatPage.css so both surfaces get it. */
+
+/* Mobile drawer scrim (hidden on desktop). */
+.chatx-scrim {
+	display: none;
+}
+
+/* ── Responsive: collapse the rail into a slide-in drawer ──────────────────── */
+@media (max-width: 760px) {
+	.chatx-rail {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 50;
+		transform: translateX(-100%);
+		transition: transform 0.18s ease;
+		box-shadow: 6px 0 24px
+			color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+	}
+	.chatx-rail.is-open {
+		transform: translateX(0);
+	}
+	.chatx-scrim {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 45;
+		padding: 0;
+		border: 0;
+		background: color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+		cursor: pointer;
+	}
+	.chatx-conv-head .chatx-hamburger {
+		display: inline-flex;
+	}
+	/* Narrow header: title over timestamps, each ellipsised to the room left by
+	   the status square and the model picker. */
+	.chatx-conv-head {
+		gap: 8px;
+		padding: 0 10px;
+	}
+	.chatx-conv-titlewrap {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 1px;
+	}
+	.chatx-conv-title,
+	.chatx-conv-meta {
+		flex: none;
+	}
+	.chatx-conv-title {
+		font-size: var(--vp-text-md);
+	}
+	.chatx-model-name {
+		max-width: 120px;
+	}
+}

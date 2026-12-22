@@ -1,0 +1,116 @@
+/* Floating recording chat (FloatingChat.jsx). */
+.fchat-window,
+.fchat-pill {
+	position: fixed;
+	z-index: 900;
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	line-height: 1.5;
+}
+
+.fchat-window {
+	display: flex;
+	flex-direction: column;
+	width: 400px;
+	height: 560px;
+	min-width: 300px;
+	min-height: 280px;
+	max-width: calc(100vw - 24px);
+	max-height: calc(100vh - 24px);
+	background: var(--vp-bg);
+	border: 2px solid var(--vp-success);
+	box-shadow: 4px 4px 0 var(--vp-shadow-color);
+	/* Drag the bottom-right corner to resize. */
+	resize: both;
+	overflow: hidden;
+}
+
+.fchat-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	background: var(--vp-panel);
+	border-bottom: 2px solid var(--vp-border);
+	cursor: grab;
+	user-select: none;
+	touch-action: none;
+}
+
+.fchat-bar:active {
+	cursor: grabbing;
+}
+
+.fchat-grip {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+.fchat-bar-title {
+	flex: 1;
+	min-width: 0;
+	color: var(--vp-success);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.fchat-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+}
+
+.fchat-status {
+	margin: auto;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+.fchat-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 4px 4px 8px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-success);
+	box-shadow: 3px 3px 0 var(--vp-shadow-color);
+	cursor: grab;
+	user-select: none;
+	touch-action: none;
+}
+
+/* Phones: the window spans the width; it still drags vertically. */
+@media (max-width: 600px) {
+	.fchat-window {
+		width: calc(100vw - 24px);
+		height: 60vh;
+		resize: none;
+	}
+}
+
+/* The floating bar already names the chat: drop the conversation's own title
+   line so the stop + model controls fit the narrow window. */
+.fchat-window .chatx-conv-titlewrap {
+	display: none;
+}
+
+.fchat-window .chatx-status {
+	margin-left: auto;
+}
+
+/* Tighter gutters around the composer and messages in the small window. */
+.fchat-window .chat-composer {
+	padding: 6px 8px 8px;
+}
+
+.fchat-window .chat-messages {
+	padding-left: 12px;
+	padding-right: 12px;
+	padding-bottom: 84px;
+}

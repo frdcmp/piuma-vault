@@ -1,0 +1,60 @@
+/* Slim header for the workspace pages (WorkspaceHeader.jsx). Thinner than the
+   admin .vp-header — a single compact row: brand · nav · actions. */
+
+.ws-header {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: 14px;
+	padding: 5px 16px;
+	background: var(--vp-panel);
+	border-bottom: 2px solid var(--vp-border);
+	flex: 0 0 auto;
+	/* Same query container the admin header declares, so NavMenu compacts by
+	   the header's own width instead of wrapping to a second row. */
+	container: app-header / inline-size;
+}
+
+.ws-header-brand {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 8px;
+	text-decoration: none;
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-weight: 700;
+	letter-spacing: 1px;
+}
+
+.ws-header-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	image-rendering: pixelated;
+}
+
+.ws-header-wordmark {
+	font-size: var(--vp-text-md);
+	color: var(--vp-accent);
+}
+
+/* Nav sits next to the brand on the left. */
+
+.ws-header-actions {
+	display: flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 8px;
+	margin-left: auto;
+}
+
+@media (max-width: 640px) {
+	.ws-header {
+		gap: 8px;
+		padding: 5px 10px;
+	}
+	.ws-header-wordmark {
+		display: none;
+	}
+}

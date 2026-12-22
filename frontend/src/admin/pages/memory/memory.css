@@ -1,0 +1,462 @@
+/* memory — vault pixel memory dashboard. Tokens from vault-pixel.css.
+   Mirrors the apiKeys/projects per-page table-theming pattern. */
+
+.mem-root {
+	font-family: var(--vp-font);
+	color: var(--vp-text);
+}
+
+/* ---- Layer map (stat cards) ----------------------------------------------- */
+.mem-layers {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+.mem-layer {
+	position: relative;
+	text-align: left;
+	font-family: var(--vp-font);
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	border-left: 4px solid var(--mem-accent, var(--vp-accent));
+	box-shadow: var(--vp-shadow);
+	padding: 14px 16px;
+	color: var(--vp-text);
+	cursor: pointer;
+	transition:
+		transform 0.1s ease,
+		box-shadow 0.1s ease,
+		border-color 0.1s ease;
+}
+.mem-layer:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: var(--vp-shadow-lg);
+}
+.mem-layer--active {
+	border-color: var(--mem-accent, var(--vp-accent));
+}
+.mem-layer-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--mem-accent, var(--vp-accent));
+}
+.mem-layer-icon {
+	font-size: var(--vp-text-lg);
+}
+.mem-layer-tag {
+	font-weight: 800;
+	font-size: var(--vp-text-sm);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+.mem-layer-count {
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1;
+	margin-top: 10px;
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+.mem-layer-title {
+	margin-top: 8px;
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.mem-layer-sub {
+	margin-top: 2px;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-faint);
+}
+
+/* ---- Filters + shared cell bits ------------------------------------------- */
+.mem-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.vp-select.mem-filter-select {
+	width: auto;
+	min-width: 150px;
+}
+/* Search boxes submit on Enter (and via the button on the L3 tab). */
+.mem-search {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1 1 200px;
+}
+.mem-search--entries {
+	max-width: 240px;
+}
+.mem-search--conv {
+	max-width: 360px;
+}
+.mem-muted {
+	color: var(--vp-muted);
+}
+.mem-cell-content {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.mem-actions {
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+}
+
+/* ---- Pixel tags (vp-tag style) -------------------------------------------- */
+.mem-tag {
+	display: inline-block;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	padding: 1px 6px;
+	border: 1px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	color: var(--vp-muted);
+	white-space: nowrap;
+}
+.mem-tag--green {
+	border-color: var(--vp-success);
+	color: var(--vp-success);
+}
+.mem-tag--gold {
+	border-color: var(--vp-accent);
+	color: var(--vp-accent);
+}
+.mem-tag--blue {
+	border-color: var(--vp-info);
+	color: var(--vp-info);
+}
+.mem-tag--purple {
+	border-color: var(--vp-violet);
+	color: var(--vp-violet);
+}
+.mem-tag--red {
+	border-color: var(--vp-danger);
+	color: var(--vp-danger);
+}
+
+/* ---- Pixel capacity bar (replaces antd Progress) -------------------------- */
+.mem-bar {
+	flex: 1;
+	min-width: 60px;
+	height: 10px;
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	overflow: hidden;
+}
+.mem-bar-fill {
+	width: var(--mem-pct, 0%);
+	height: 100%;
+	background: var(--vp-success);
+	transition: width 0.2s ease;
+}
+.mem-bar-fill--warn {
+	background: var(--vp-accent);
+}
+.mem-bar-fill--hot {
+	background: var(--vp-danger);
+}
+
+/* ---- L1 gauges ------------------------------------------------------------ */
+.mem-l1 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 16px;
+}
+.mem-gauge {
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	padding: 14px 16px;
+}
+.mem-gauge-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+.mem-gauge-label {
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-text);
+}
+.mem-gauge-num {
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+	white-space: nowrap;
+}
+.mem-l1-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 8px;
+}
+/* ---- Turn inspector ------------------------------------------------------- */
+.mem-retrieved {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 2px;
+}
+.mem-retrieved-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: var(--vp-text-md);
+	color: var(--vp-text);
+}
+.mem-retrieved-sim {
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	color: var(--vp-success);
+	min-width: 42px;
+}
+
+/* ---- Entry detail expander (metrics + all field values) ------------------- */
+.mem-detail {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 4px 2px;
+}
+.mem-detail-head {
+	margin: 0 0 8px;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-success);
+}
+.mem-stats {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+/* Distance number line: 0 (identical) → 0.7 (unrelated). A shaded zone marks
+   "close enough to merge" (0 → threshold); a ◆ pin marks the nearest neighbour.
+   Top margin leaves room for the pin's floating value label. */
+.mem-track {
+	position: relative;
+	height: 12px;
+	background: var(--vp-bg);
+	border: 2px solid var(--vp-border);
+	margin: 22px 0 2px;
+}
+/* Shaded "merge zone" from 0 to the corroboration threshold. */
+.mem-track-zone {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: var(--mem-pos);
+	background: color-mix(in srgb, var(--vp-success) 26%, transparent);
+	border-right: 2px solid var(--vp-success);
+}
+/* Threshold tick line. */
+.mem-track-tick {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	left: var(--mem-pos);
+	width: 2px;
+	background: var(--vp-success);
+	transform: translateX(-1px);
+}
+/* The ◆ pin marking where the nearest neighbour sits, with a value label. */
+.mem-track-pin {
+	position: absolute;
+	top: 50%;
+	left: var(--mem-pos);
+	width: 12px;
+	height: 12px;
+	background: var(--vp-muted);
+	border: 2px solid var(--vp-bg);
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+.mem-track-pin--in {
+	background: var(--vp-success);
+}
+.mem-track-pin-label {
+	position: absolute;
+	bottom: 150%;
+	left: 50%;
+	transform: translateX(-50%) rotate(-45deg);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--vp-text);
+	white-space: nowrap;
+}
+.mem-track-axis {
+	display: flex;
+	justify-content: space-between;
+	font-size: var(--vp-text-xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--vp-muted);
+}
+.mem-track-axis-corr {
+	color: var(--vp-success);
+	font-weight: 700;
+}
+.mem-track-caption {
+	margin: 8px 0 0;
+	font-size: var(--vp-text-sm);
+	line-height: 1.5;
+	color: var(--vp-text);
+}
+
+.mem-kv {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
+	padding: 6px 2px;
+	font-size: var(--vp-text-md);
+}
+.mem-kv-row {
+	display: contents;
+}
+.mem-kv-key {
+	color: var(--vp-muted);
+	font-weight: 700;
+	font-size: var(--vp-text-xs);
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	white-space: nowrap;
+	padding-top: 2px;
+}
+.mem-kv-val {
+	color: var(--vp-text);
+	word-break: break-word;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	align-items: center;
+}
+
+/* ---- Legend (pixel expander) ---------------------------------------------- */
+.mem-legend {
+	border: 2px solid var(--vp-border);
+	border-radius: 0;
+	background: var(--vp-panel);
+	box-shadow: var(--vp-shadow);
+	margin-bottom: 18px;
+	overflow: hidden;
+	image-rendering: pixelated;
+	transition: border-color 0.1s steps(2, end);
+}
+.mem-legend:hover,
+.mem-legend[open] {
+	border-color: var(--vp-accent);
+}
+.mem-legend > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+	padding: 10px 12px;
+	background: var(--vp-bg-soft);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--vp-text);
+	list-style: none;
+	user-select: none;
+}
+.mem-legend > summary::-webkit-details-marker {
+	display: none;
+}
+/* Chunky bordered toggle box: a "+" that loses its vertical bar (→ "−") when
+   open — same pixel language as the table-row .vp-expander toggle. */
+.mem-legend > summary::before {
+	content: "";
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--vp-border);
+	image-rendering: pixelated;
+	background:
+		linear-gradient(var(--vp-text), var(--vp-text)) center / 8px 2px no-repeat,
+		linear-gradient(var(--vp-text), var(--vp-text)) center / 2px 8px no-repeat
+		var(--vp-bg);
+	transition:
+		border-color 0.1s,
+		background-size 0.1s steps(2, end);
+}
+.mem-legend[open] > summary::before {
+	border-color: var(--vp-accent);
+	background:
+		linear-gradient(var(--vp-accent), var(--vp-accent)) center / 8px 2px
+		no-repeat,
+		linear-gradient(var(--vp-accent), var(--vp-accent)) center / 2px 0 no-repeat
+		var(--vp-bg);
+}
+.mem-legend[open] > summary {
+	border-bottom: 2px solid var(--vp-border);
+	color: var(--vp-accent);
+}
+.mem-legend-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 18px;
+	padding: 16px 14px;
+}
+.mem-legend-grid h4 {
+	margin: 0 0 8px;
+	font-size: var(--vp-text-sm);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.mem-legend-row {
+	display: grid;
+	grid-template-columns: 86px 1fr;
+	align-items: start;
+	gap: 8px;
+	margin-bottom: 8px;
+	font-size: var(--vp-text-md);
+	line-height: 1.45;
+	color: var(--vp-text);
+}
+.mem-legend-grid h4.mem-legend-sub {
+	margin-top: 14px;
+}
+.mem-legend-note {
+	margin: 0;
+	font-size: var(--vp-text-md);
+	line-height: 1.5;
+	color: var(--vp-muted);
+}
+
+.mem-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* L3 conversation-search snippets — highlight the matched terms. */
+.mem-snippet {
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+.mem-hl {
+	background: var(--vp-accent);
+	color: var(--vp-bg);
+	padding: 0 2px;
+	border-radius: 2px;
+}

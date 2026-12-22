@@ -1,0 +1,481 @@
+.shared-note-root {
+	min-height: 100vh;
+	background: var(--vp-bg);
+	color: var(--vp-text);
+	padding: 32px 16px;
+	display: flex;
+	justify-content: center;
+	font-family: var(--vp-font-sans);
+}
+
+.shared-note-card {
+	width: 100%;
+	max-width: 960px;
+	background: var(--vp-panel);
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 8px;
+	padding: 32px 40px;
+	box-shadow: 0 4px 16px
+		color-mix(in srgb, var(--vp-shadow-color) 25%, transparent);
+	transition: max-width 0.2s ease;
+}
+
+/* Full-width reading mode (toggle in the header, persisted per browser) */
+.shared-note-card--wide {
+	max-width: none;
+}
+
+.shared-note-header {
+	position: relative;
+	border-bottom: 1px solid var(--vp-border-soft);
+	padding-bottom: 16px;
+	margin-bottom: 20px;
+}
+
+/* Reading-width toggle (a PvButton) in the header's top-right corner. */
+.shared-note-width-toggle {
+	position: absolute;
+	top: 2px;
+	right: 0;
+}
+
+.shared-note-title {
+	margin: 0 0 8px 0;
+	font-size: var(--vp-text-3xl);
+	font-weight: 700;
+	color: var(--vp-text);
+}
+
+/* Keep the title clear of the width toggle in the top-right corner */
+.shared-note-header .shared-note-title {
+	padding-right: 90px;
+}
+
+/* Mobile: drop the card chrome and the width toggle and lay the note out
+   full-bleed, the same way the mobile app does. Every pixel of a phone
+   screen goes to the content instead of margins, borders and buttons. */
+@media (max-width: 640px) {
+	.shared-note-root {
+		padding: 0;
+		display: block;
+	}
+
+	.shared-note-card,
+	.shared-note-card--wide {
+		max-width: none;
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
+		padding: 16px 16px 32px;
+	}
+
+	.shared-note-header .shared-note-width-toggle {
+		display: none;
+	}
+
+	.shared-note-header {
+		padding-bottom: 12px;
+		margin-bottom: 16px;
+	}
+
+	.shared-note-header .shared-note-title {
+		padding-right: 0;
+		font-size: var(--vp-text-2xl);
+		line-height: 1.25;
+		margin-bottom: 6px;
+	}
+
+	.shared-note-meta {
+		gap: 8px;
+		font-size: var(--vp-text-xs);
+	}
+
+	/* The access level is noise on a phone; the folder path and date stay. */
+	.shared-note-access {
+		display: none;
+	}
+
+	.shared-note-tags {
+		margin-top: 8px;
+		gap: 8px;
+	}
+
+	.shared-note-body {
+		font-size: var(--vp-text-lg);
+		line-height: 1.55;
+	}
+
+	.shared-note-body h1 {
+		font-size: var(--vp-text-2xl);
+	}
+
+	.shared-note-body h2 {
+		font-size: var(--vp-text-2xl);
+	}
+
+	.shared-note-body h3 {
+		font-size: var(--vp-text-xl);
+	}
+
+	.shared-note-body h1,
+	.shared-note-body h2,
+	.shared-note-body h3 {
+		margin-top: 20px;
+		margin-bottom: 8px;
+	}
+
+	.shared-note-body ul,
+	.shared-note-body ol {
+		padding-left: 22px;
+	}
+
+	.shared-note-body pre {
+		border-radius: 6px;
+		padding: 26px 12px 12px;
+	}
+
+	.shared-note-body pre code {
+		font-size: var(--vp-text-md);
+	}
+
+	.shared-note-table-wrap {
+		margin: 12px 0;
+	}
+
+	.shared-note-body th,
+	.shared-note-body td {
+		padding: 6px 10px;
+	}
+
+	.shared-note-pdf {
+		height: 420px;
+	}
+}
+
+.shared-note-sub {
+	margin: 0 0 16px 0;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+
+.shared-note-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+}
+
+.shared-note-folder,
+.shared-note-access {
+	background: var(--vp-border-soft);
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-family: var(--vp-font);
+}
+
+.shared-note-tags {
+	margin-top: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.shared-note-tag {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-accent);
+	font-family: var(--vp-font);
+}
+
+.shared-note-body {
+	line-height: 1.6;
+	font-size: var(--vp-text-lg);
+	color: var(--vp-text);
+	overflow-wrap: anywhere;
+}
+
+.shared-note-body h1,
+.shared-note-body h2,
+.shared-note-body h3 {
+	margin-top: 24px;
+	margin-bottom: 12px;
+}
+
+.shared-note-body pre {
+	position: relative;
+	background: var(--vp-bg-soft);
+	border-radius: 8px;
+	border-left: 3px solid var(--vp-accent);
+	padding: 28px 14px 14px 14px;
+	margin: 0.75em 0;
+	overflow-x: auto;
+	white-space: pre;
+	box-shadow:
+		0 1px 0 color-mix(in srgb, var(--vp-shadow-color) 30%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+}
+
+/* macOS-style traffic-light dots top-left, decorative only */
+.shared-note-body pre::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	left: 12px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--vp-danger);
+	box-shadow:
+		14px 0 0 var(--vp-accent),
+		28px 0 0 var(--vp-success);
+	opacity: 0.75;
+	pointer-events: none;
+}
+
+/* Slim horizontal scrollbar that matches the theme */
+.shared-note-body pre::-webkit-scrollbar {
+	height: 6px;
+}
+.shared-note-body pre::-webkit-scrollbar-track {
+	background: transparent;
+}
+.shared-note-body pre::-webkit-scrollbar-thumb {
+	background: var(--vp-border);
+	border-radius: 3px;
+}
+.shared-note-body pre::-webkit-scrollbar-thumb:hover {
+	background: var(--vp-accent);
+}
+
+.shared-note-body :not(pre) > code {
+	background: var(--vp-bg-soft);
+	color: var(--vp-danger);
+	padding: 0.15em 0.4em;
+	border-radius: 4px;
+	font-size: 0.9em;
+	font-family: var(--vp-font);
+}
+
+.shared-note-body pre code {
+	display: block;
+	background: transparent;
+	color: inherit;
+	padding: 0;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	line-height: 1.55;
+	white-space: pre;
+}
+
+.shared-note-body a {
+	color: var(--vp-accent);
+}
+
+.shared-note-body blockquote {
+	border-left: 3px solid var(--vp-border);
+	padding-left: 1em;
+	margin: 0.5em 0;
+	color: var(--vp-muted);
+}
+
+/* Tables: wide ones scroll horizontally inside the wrapper instead of
+   crushing columns until header words break mid-word. */
+.shared-note-table-wrap {
+	margin: 16px 0;
+	overflow-x: auto;
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 8px;
+	background: var(--vp-bg-soft);
+}
+
+.shared-note-body table {
+	border-collapse: collapse;
+	width: 100%;
+	margin: 0;
+	font-size: var(--vp-text-md);
+}
+
+.shared-note-body th,
+.shared-note-body td {
+	border: none;
+	border-bottom: 1px solid var(--vp-border-soft);
+	padding: 8px 14px;
+	text-align: left;
+	vertical-align: top;
+	/* Undo the body-wide `anywhere` so cells wrap at spaces, never mid-word;
+	   overflow goes to the wrapper's horizontal scroll instead. */
+	overflow-wrap: normal;
+	line-height: 1.5;
+}
+
+.shared-note-body th {
+	background: var(--vp-panel);
+	font-weight: 600;
+	color: var(--vp-accent);
+	font-size: var(--vp-text-md);
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+}
+
+.shared-note-body th + th,
+.shared-note-body td + td {
+	border-left: 1px solid var(--vp-border-soft);
+}
+
+.shared-note-body tbody tr:nth-child(even) {
+	background: color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+}
+
+.shared-note-body tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.shared-note-body del {
+	opacity: 0.6;
+}
+
+.shared-note-body ul.contains-task-list {
+	list-style: none;
+	padding-left: 0;
+}
+
+.shared-note-body .task-list-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.shared-note-body .task-list-item input[type="checkbox"] {
+	margin-top: 5px;
+	accent-color: var(--vp-accent);
+}
+
+.shared-note-img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 6px;
+	display: block;
+	margin: 12px 0;
+}
+
+.shared-note-video {
+	max-width: 100%;
+	border-radius: 6px;
+	display: block;
+	margin: 12px 0;
+	background: var(--vp-shadow-color);
+}
+
+.shared-note-audio {
+	width: 100%;
+	margin: 12px 0;
+	display: block;
+}
+
+.shared-note-pdf {
+	width: 100%;
+	height: 600px;
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 6px;
+	margin: 12px 0;
+	background: var(--vp-paper);
+}
+
+/* Scoped under .shared-note-body so its text colour beats the generic
+   `.shared-note-body a` link colour. */
+.shared-note-body .attachment-box {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 10px 0;
+	padding: 10px 14px;
+	background: var(--vp-bg);
+	border: 1px solid var(--vp-border-soft);
+	border-radius: 8px;
+	text-decoration: none;
+	color: var(--vp-text);
+	transition: border-color 0.15s ease;
+}
+
+.attachment-box:hover {
+	border-color: var(--vp-accent);
+}
+
+.attachment-box-icon {
+	font-size: var(--vp-text-2xl);
+	line-height: 1;
+}
+
+.attachment-box-info {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.attachment-box-name {
+	font-weight: 600;
+	font-size: var(--vp-text-md);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.attachment-box-hint {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	text-transform: capitalize;
+}
+
+.shared-note-loading {
+	text-align: center;
+	color: var(--vp-muted);
+	padding: 40px 0;
+}
+
+.shared-note-error {
+	color: var(--vp-danger);
+	margin-top: 12px;
+}
+
+.shared-note-pwd-form {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.shared-note-pwd-input {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Mermaid diagram on the share page: rendered diagram by default with a per-block
+   toggle (top-right) to flip to the read-only source. */
+.shared-mermaid {
+	position: relative;
+	margin: 12px 0;
+	padding: 12px;
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border-soft);
+	overflow-x: auto;
+}
+.shared-mermaid-toggle {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 2;
+}
+.shared-mermaid-svg svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+.shared-mermaid-src {
+	margin: 0;
+}
+.shared-mermaid-error {
+	color: var(--vp-danger);
+	font-size: var(--vp-text-sm);
+	white-space: pre-wrap;
+}

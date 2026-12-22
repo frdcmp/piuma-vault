@@ -1,0 +1,1211 @@
+/* Agent chat — terminal/pixel look that matches the resume theme */
+.chat-root {
+	display: flex;
+	flex-direction: column;
+	/* Fill the dock column (.chat-dock-col), which is already sized to the
+	   viewport minus the WorkspaceHeader. Using 100vh here would overflow by the
+	   header's height and crop the composer off the bottom. */
+	height: 100%;
+	min-height: 0;
+	container-type: inline-size;
+	background: var(--vp-bg);
+	background-image:
+		linear-gradient(
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--vp-highlight) 2%, transparent) 1px,
+			transparent 1px
+		);
+	background-size: 8px 8px;
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-lg);
+	line-height: 1.5;
+}
+
+.chat-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
+	border-bottom: 2px dashed var(--vp-border);
+}
+.chat-title {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.chat-eyebrow {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	font-weight: 800;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+}
+.chat-name {
+	color: var(--vp-accent);
+	font-size: var(--vp-text-md);
+	font-weight: 900;
+}
+/* Streaming status box — same square footprint as the PvIconButtons beside it. */
+.chat-status {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	box-sizing: border-box;
+	width: 30px;
+	height: 30px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+}
+.chat-status-dot {
+	width: 8px;
+	height: 8px;
+	background: var(--vp-muted);
+}
+.chat-status.streaming .chat-status-dot {
+	background: var(--vp-success);
+}
+/* Narrow panel: tighten the header so the controls keep fitting on one row. */
+@container (max-width: 460px) {
+	.chat-header {
+		gap: 8px;
+		padding: 10px 12px;
+	}
+	.chat-eyebrow {
+		display: none;
+	}
+	.chat-name {
+		font-size: var(--vp-text-lg);
+	}
+}
+
+/* Wraps the scroll area so the jump-to-latest button can float over it. */
+.chat-messages-viewport {
+	position: relative;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.chat-messages {
+	flex: 1;
+	overflow-y: auto;
+	padding: 24px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+/* Jump-to-latest — subtle, translucent, only shown when scrolled up. */
+/* A PvIconButton: centred with left/calc (not translateX) so the kit's
+   hover/press transforms don't knock it off-centre. */
+.chat-jump {
+	position: absolute;
+	bottom: 14px;
+	left: calc(50% - 15px);
+	opacity: 0.7;
+}
+.chat-jump:hover {
+	opacity: 1;
+}
+.chat-messages-inner {
+	max-width: 880px;
+	width: 100%;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.chat-empty {
+	margin: 64px auto 0;
+	max-width: 480px;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.chat-empty-title {
+	color: var(--vp-accent);
+	font-weight: 900;
+	font-size: var(--vp-text-xl);
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+.chat-empty-sub {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+
+.chat-user-row {
+	display: flex;
+	justify-content: flex-end;
+}
+.chat-user-card {
+	max-width: 82%;
+	padding: 10px 14px;
+	border: 1px solid color-mix(in srgb, var(--vp-accent) 32%, transparent);
+	background: color-mix(in srgb, var(--vp-accent) 8%, transparent);
+	color: var(--vp-text);
+}
+.chat-user-text {
+	white-space: pre-wrap;
+	word-wrap: break-word;
+}
+
+.chat-assistant-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.chat-role {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	font-weight: 800;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+}
+.chat-assistant-body {
+	color: var(--vp-text);
+}
+/* Tool activity — which plugins the agent ran this turn. Persists after the
+   answer streams in, so it doubles as a record of what the agent did. */
+.chat-tools {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 4px;
+	margin-bottom: 10px;
+}
+.chat-tool {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	/* Size to content so chips pack several per row; cap so one long arg (e.g. a
+	   note title) ellipsizes instead of hogging the whole line. */
+	max-width: 100%;
+	min-width: 0;
+	padding: 3px 8px;
+	font-size: var(--vp-text-sm);
+	border: 1px solid var(--vp-border-soft);
+	background: var(--vp-bg-soft);
+}
+/* Collapsed summary toggle (settled turns); expands to the full list above. */
+.chat-tools-wrap {
+	margin-bottom: 10px;
+}
+.chat-tools-wrap .chat-tools {
+	margin-top: 4px;
+	margin-bottom: 0;
+}
+.chat-tools-summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	padding: 3px 8px;
+	font-family: inherit;
+	font-size: var(--vp-text-sm);
+	color: inherit;
+	border: 1px solid var(--vp-border-soft);
+	background: var(--vp-bg-soft);
+	cursor: pointer;
+}
+.chat-tools-summary:hover {
+	border-color: var(--vp-success);
+}
+.chat-tools-caret {
+	flex: none;
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}
+.chat-tools-summary-icon {
+	flex: none;
+	font-size: var(--vp-text-xs);
+}
+.chat-tools-summary-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--vp-muted);
+}
+.chat-tools-summary--error {
+	border-color: color-mix(in srgb, var(--vp-danger) 40%, transparent);
+}
+.chat-tool-icon {
+	flex: none;
+	font-size: var(--vp-text-xs);
+}
+.chat-tool-name {
+	font-weight: 800;
+	letter-spacing: 0.3px;
+}
+.chat-tool-args {
+	color: var(--vp-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.chat-tool--running {
+	border-color: color-mix(in srgb, var(--vp-success) 42%, transparent);
+}
+.chat-tool--running .chat-tool-icon {
+	color: var(--vp-success);
+	animation: chat-blink 1s steps(2, start) infinite;
+}
+.chat-tool--done .chat-tool-icon {
+	color: var(--vp-success);
+}
+.chat-tool--error {
+	border-color: color-mix(in srgb, var(--vp-danger) 40%, transparent);
+}
+.chat-tool--error .chat-tool-icon {
+	color: var(--vp-danger);
+}
+.chat-assistant-body p {
+	margin: 0 0 10px;
+}
+.chat-assistant-body p:last-child {
+	margin-bottom: 0;
+}
+
+/* Lists. The browser defaults pack items tight, which reads as a wall of text
+   in a monospace body where most bullets wrap onto two or three lines — so each
+   item gets some air, and the list keeps the same rhythm as a paragraph. */
+.chat-assistant-body ul,
+.chat-assistant-body ol {
+	/* Set the whole block off from the text above and below it — the lead-in
+	   line ("...here is what to do:") and whatever follows the last bullet.
+	   Margins collapse with the neighbouring paragraph's 10px, so this is the
+	   gap you actually get. Spacing *between* items is on `li` below. */
+	margin: 18px 0 20px;
+}
+.chat-assistant-body li {
+	margin-bottom: 12px;
+}
+.chat-assistant-body li:last-child {
+	margin-bottom: 0;
+}
+/* A "loose" list (blank lines between items) wraps each item in a <p>, which
+   already carries the paragraph margin — don't stack the two gaps. */
+.chat-assistant-body li > p {
+	margin-bottom: 12px;
+}
+.chat-assistant-body li > p:last-child {
+	margin-bottom: 0;
+}
+/* A nested list belongs to the item above it: separate it from that line, but
+   keep it tighter than the gap between top-level items. */
+.chat-assistant-body li > ul,
+.chat-assistant-body li > ol {
+	margin: 8px 0 0;
+}
+.chat-assistant-body code {
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border-soft);
+	padding: 1px 4px;
+	font-size: 0.95em;
+}
+.chat-assistant-body pre {
+	position: relative;
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border-soft);
+	border-left: 3px solid var(--vp-success);
+	border-radius: 2px;
+	padding: 14px;
+	margin: 0.75em 0;
+	overflow-x: auto;
+	white-space: pre;
+}
+/* A fence with no language isn't code — it's prose kept in monospace: an ASCII
+   diagram, a transcript, a sketch of a table — so `pre` above stays plain.
+   remark only sets `language-*` on the <code> when the fence declared one:
+   hang the terminal chrome off that instead of asking the `pre` whether it
+   :has() such a child, which is a selector this page can't afford to
+   re-evaluate on every keystroke. */
+.chat-assistant-body pre > code[class*="language-"] {
+	display: block;
+	padding-top: 14px;
+}
+.chat-assistant-body pre > code[class*="language-"]::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	left: 12px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--vp-danger);
+	box-shadow:
+		14px 0 0 var(--vp-accent),
+		28px 0 0 var(--vp-success);
+	opacity: 0.75;
+	pointer-events: none;
+}
+.chat-assistant-body pre code {
+	display: block;
+	border: 0;
+	padding: 0;
+	background: transparent;
+	white-space: pre;
+}
+.chat-assistant-body pre::-webkit-scrollbar {
+	height: 6px;
+}
+.chat-assistant-body pre::-webkit-scrollbar-track {
+	background: transparent;
+}
+.chat-assistant-body pre::-webkit-scrollbar-thumb {
+	background: var(--vp-border);
+	border-radius: 3px;
+}
+.chat-assistant-body pre::-webkit-scrollbar-thumb:hover {
+	background: var(--vp-success);
+}
+.chat-assistant-body a {
+	color: var(--vp-info);
+}
+/* Horizontal rule (markdown `---`). Without this it falls back to the browser
+   default inset border, which shows as a white line on the dark theme. Match
+   the dashed dividers used elsewhere in the pixel layout. */
+.chat-assistant-body hr {
+	height: 0;
+	margin: 14px 0;
+	border: 0;
+	border-top: 2px dashed var(--vp-border);
+}
+/* GFM tables — bordered grid with a tinted header. Sized to their content
+   (`max-content`) so short tables don't stretch across a wide chat column and
+   leave a big empty area; capped at the column width, with horizontal scroll
+   when a table genuinely is wider than it. */
+.chat-assistant-body table {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	margin: 0.75em 0;
+	font-size: var(--vp-text-md);
+	border: 1px solid var(--vp-border);
+}
+.chat-assistant-body thead {
+	background: var(--vp-bg-soft);
+}
+.chat-assistant-body th,
+.chat-assistant-body td {
+	padding: 6px 10px;
+	border: 1px solid var(--vp-border-soft);
+	text-align: left;
+	vertical-align: top;
+}
+.chat-assistant-body th {
+	color: var(--vp-accent);
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	white-space: nowrap;
+}
+.chat-assistant-body tbody tr:nth-child(even) {
+	background: color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+}
+/* Inline code inside cells shouldn't wrap mid-token (IDs, subnets, hostnames). */
+.chat-assistant-body td code {
+	white-space: nowrap;
+}
+.chat-cursor {
+	display: inline-block;
+	width: 8px;
+	height: 1em;
+	margin-left: 2px;
+	background: var(--vp-success);
+	vertical-align: middle;
+	animation: chat-blink 1s steps(2, start) infinite;
+}
+@keyframes chat-blink {
+	to {
+		visibility: hidden;
+	}
+}
+.chat-thinking {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 220px;
+}
+.chat-thinking-body {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+.chat-thinking-label {
+	color: var(--vp-muted);
+	font-weight: 800;
+	font-size: var(--vp-text-md);
+	letter-spacing: 0.4px;
+}
+.chat-thinking-dots {
+	display: inline-flex;
+	gap: 5px;
+}
+.chat-thinking-dots i {
+	width: 6px;
+	height: 6px;
+	background: var(--vp-success);
+	animation: chat-dot 0.84s ease-in-out infinite;
+}
+.chat-thinking-dots i:nth-child(2) {
+	animation-delay: 0.16s;
+}
+.chat-thinking-dots i:nth-child(3) {
+	animation-delay: 0.32s;
+}
+@keyframes chat-dot {
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
+		opacity: 0.45;
+	}
+	30% {
+		transform: translateY(-4px);
+		opacity: 1;
+	}
+}
+.piuma-run {
+	display: inline-flex;
+	border: 1px solid color-mix(in srgb, var(--vp-success) 42%, transparent);
+	background: color-mix(in srgb, var(--vp-success) 8%, transparent);
+	padding: 5px;
+	animation: piuma-bounce 0.28s ease-in-out infinite alternate;
+}
+@keyframes piuma-bounce {
+	from {
+		transform: translateY(0) rotate(-2deg);
+	}
+	to {
+		transform: translateY(-2px) rotate(2deg);
+	}
+}
+
+.chat-composer {
+	display: flex;
+	padding: 6px 8px 8px;
+	border-top: 2px dashed var(--vp-border);
+	background: var(--vp-panel);
+}
+.chat-composer-inner {
+	max-width: 880px;
+	width: 100%;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+/* One framed field: [+][/] textarea [↑]. The icon buttons are borderless and
+   small so the textarea gets nearly the full width, even in a narrow dock. */
+.chat-composer-row {
+	display: flex;
+	gap: 2px;
+	align-items: flex-end;
+	padding: 3px;
+	background: var(--vp-bg);
+	border: 2px solid var(--vp-border);
+}
+.chat-composer-row:focus-within {
+	border-color: var(--vp-success);
+}
+
+/* Context chips — small pixel tags above the input (note paths the gateway
+   will load in). Click × to drop one before sending. */
+.chat-context-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+/* Same chips, read-only, sitting at the top of a sent user bubble. A dashed
+   divider separates them from the message text below. */
+.chat-context-tags--bubble {
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+	border-bottom: 1px dashed
+		color-mix(in srgb, var(--vp-accent) 32%, transparent);
+}
+.chat-context-tag {
+	display: inline-flex;
+	align-items: center;
+	max-width: 240px;
+	padding: 0 3px 0 0;
+	border: 1px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	color: var(--vp-text);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	line-height: 1;
+}
+/* Locked (pinned) chips are solid + accent-tinted; these are the notes sent
+   as context. Transient chips (derived from open tabs) are dimmed — click to
+   lock them in. */
+.chat-context-tag.locked {
+	border-color: var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+}
+.chat-context-tag.transient {
+	border-style: dashed;
+	opacity: 0.6;
+}
+.chat-context-tag.transient:hover {
+	opacity: 1;
+}
+.chat-context-tag-main {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding: 4px 4px 4px 7px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+button.chat-context-tag-main {
+	cursor: pointer;
+}
+.chat-context-tag-icon {
+	color: var(--vp-success);
+	font-size: var(--vp-text-2xs);
+}
+.chat-context-tag-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Preview-tab chip: italic, mirroring the editor's transient tab. Only applies
+   while the chip is still transient (not yet locked into context). */
+.chat-context-tag.preview .chat-context-tag-label {
+	font-style: italic;
+}
+.chat-context-tag-x {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	padding: 0;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--vp-muted);
+	font-family: inherit;
+	font-size: var(--vp-text-lg);
+	font-weight: 900;
+	line-height: 1;
+	cursor: pointer;
+}
+.chat-context-tag-x:hover {
+	border-color: var(--vp-danger);
+	color: var(--vp-danger);
+}
+.chat-context-tags--bubble .chat-context-tag {
+	border-color: color-mix(in srgb, var(--vp-accent) 40%, transparent);
+	background: color-mix(in srgb, var(--vp-accent) 10%, transparent);
+}
+/* The composer's PvTextarea (variant="bare", autoSize + maxHeight). Compound
+   selectors so these beat the kit's .vp-textarea rules regardless of
+   stylesheet order. */
+.chat-input.vp-textarea {
+	flex: 1;
+	min-width: 0;
+	/* one line + padding; grows up to maxHeight, then scrolls */
+	min-height: 30px;
+	padding: 5px 6px;
+	font-family: inherit;
+	font-size: var(--vp-text-md);
+	line-height: 1.45;
+}
+/* Keep the placeholder on one line — a wrapped placeholder would make the empty
+   box several lines tall. */
+.chat-input.vp-textarea::placeholder {
+	color: var(--vp-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Send / stop — a small filled square at the field's right edge. */
+.chat-send {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	background: var(--vp-success);
+	border: 0;
+	box-shadow: 2px 2px 0 0 var(--vp-shadow-color);
+	color: var(--vp-on-accent);
+	font-family: inherit;
+	font-weight: 900;
+	font-size: var(--vp-text-xl);
+	line-height: 1;
+	cursor: pointer;
+}
+.chat-send:hover:not(:disabled) {
+	transform: translate(-1px, -1px);
+}
+.chat-send:active:not(:disabled) {
+	transform: translate(1px, 1px);
+	box-shadow: none;
+}
+.chat-send:disabled {
+	background: var(--vp-bg-soft);
+	box-shadow: none;
+	color: var(--vp-border);
+	cursor: not-allowed;
+}
+/* STOP variant of the action button. */
+.chat-send.chat-stop {
+	background: var(--vp-danger);
+	font-size: var(--vp-text-md);
+}
+
+/* Pending image chips above the composer — thumbnail + filename + dimensions +
+   remove ×, mirroring the context chips. Dimmed with a spinner while uploading. */
+.chat-image-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.chat-image-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 240px;
+	padding: 3px 6px 3px 3px;
+	border: 1px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	color: var(--vp-text);
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	line-height: 1;
+}
+.chat-image-tag.is-uploading {
+	opacity: 0.6;
+}
+.chat-image-tag.is-error {
+	border-color: var(--vp-danger);
+}
+.chat-image-tag-thumb {
+	width: 28px;
+	height: 28px;
+	object-fit: cover;
+	border: 1px solid var(--vp-border);
+	flex: 0 0 auto;
+}
+.chat-image-tag-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.chat-image-tag-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.chat-image-tag-dim {
+	color: var(--vp-muted);
+	font-weight: 400;
+	font-size: var(--vp-text-xs);
+}
+.chat-image-tag-spin {
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--vp-border);
+	border-top-color: var(--vp-success);
+	border-radius: 50%;
+	animation: chat-image-spin 0.7s linear infinite;
+	flex: 0 0 auto;
+}
+@keyframes chat-image-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Inline spinner on the send button during the create/first-request gap. */
+.chat-send-spinner {
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	border: 2px solid var(--vp-border);
+	border-top-color: var(--vp-success);
+	border-radius: 50%;
+	animation: chat-image-spin 0.7s linear infinite;
+}
+
+/* Sent images inside a user bubble — thumbnail grid, click to open full size. */
+.chat-user-images {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+.chat-user-image {
+	display: inline-flex;
+	border: 1px solid var(--vp-border);
+	max-width: 200px;
+}
+.chat-user-image img {
+	max-width: 200px;
+	max-height: 200px;
+	object-fit: contain;
+	display: block;
+}
+
+/* Images the agent embeds in its reply (e.g. generate_image markdown) must never
+   overflow the chat column — cap to the body width, keep aspect ratio. */
+.chat-assistant-body img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+	display: block;
+}
+
+/* Slash-command menu — keyboard + mouse navigable. Pixel-styled to match the
+   vault design language (sharp corners, 2px border, hard offset shadow). */
+.slash-menu {
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	border-radius: var(--vp-radius);
+	box-shadow: var(--vp-shadow-lg);
+	image-rendering: pixelated;
+	margin-bottom: 8px;
+	max-height: 220px;
+	overflow-y: auto;
+	font-family: var(--vp-font);
+}
+.slash-item {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	width: 100%;
+	text-align: left;
+	background: none;
+	border: 0;
+	border-left: 3px solid transparent;
+	color: var(--vp-text);
+	padding: 7px 12px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: var(--vp-text-md);
+	transition: background 0.08s steps(2, end);
+}
+.slash-item + .slash-item {
+	border-top: 1px solid var(--vp-border-soft);
+}
+.slash-item:hover,
+.slash-item.is-active {
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	border-left-color: var(--vp-success);
+}
+.slash-item:active {
+	background: color-mix(in srgb, var(--vp-success) 20%, transparent);
+}
+.slash-item-name {
+	color: var(--vp-success);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	flex-shrink: 0;
+}
+/* Agent-specific commands use a distinct hue so they read apart from the
+   global/client commands (which stay success green). */
+.slash-item--agent .slash-item-name {
+	color: var(--vp-info);
+}
+.slash-item--agent:hover,
+.slash-item--agent.is-active {
+	border-left-color: var(--vp-info);
+}
+.slash-item-desc {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+
+/* Sessions / models picker rows — keyboard + mouse navigable. Pixel-styled to
+   match the vault design language (sharp corners, accent edge highlight). */
+.picker-item {
+	display: block;
+	width: 100%;
+	text-align: left;
+	background: none;
+	border: 0;
+	border-left: 3px solid transparent;
+	color: var(--vp-text);
+	padding: 8px 10px;
+	border-radius: var(--vp-radius);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: var(--vp-text-md);
+	transition: background 0.08s steps(2, end);
+}
+.picker-item.ellipsis {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.picker-item:hover,
+.picker-item.is-active {
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	border-left-color: var(--vp-success);
+}
+.picker-item:active {
+	background: color-mix(in srgb, var(--vp-success) 20%, transparent);
+}
+.picker-item-meta {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+/* Marks the model actually in use (the conversation's override, or the default
+   when none is set). Fixed-width so model names stay aligned with/without it. */
+.picker-item-mark {
+	display: inline-block;
+	width: 14px;
+	color: var(--vp-success);
+	font-size: var(--vp-text-2xs);
+}
+.picker-item.is-current {
+	font-weight: 700;
+}
+
+/* Session row: title (fills) + a delete button on the right. The row owns the
+   highlight so it covers both children. */
+.picker-row {
+	display: flex;
+	align-items: center;
+	border-left: 3px solid transparent;
+	border-radius: var(--vp-radius);
+	transition: background 0.08s steps(2, end);
+}
+.picker-row:hover,
+.picker-row.is-active {
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	border-left-color: var(--vp-success);
+}
+.picker-row .picker-item {
+	flex: 1 1 auto;
+	min-width: 0;
+	border-left: 0;
+}
+.picker-row .picker-item:hover,
+.picker-row .picker-item:active {
+	background: none;
+	border-left-color: transparent;
+}
+/* Sessions picker search box (a PvInput). */
+.picker-search {
+	margin: 10px 0 0;
+}
+
+/* Picker overlay (sessions/models): header + search stay pinned, list scrolls.
+   Pixel-styled to match the vault panels (sharp corners, 2px frame, title bar
+   with the three "traffic light" dots). */
+.picker-overlay {
+	display: flex;
+	flex-direction: column;
+	max-height: 300px;
+	margin-bottom: 8px;
+	padding: 0 10px 10px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	border-radius: var(--vp-radius);
+	image-rendering: pixelated;
+	font-family: var(--vp-font);
+}
+/* Title bar spans the full panel width — break out of the body's side padding. */
+.picker-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 -10px;
+	padding: 6px 10px 6px 12px;
+	background: var(--vp-bg-soft);
+	border-bottom: 2px solid var(--vp-border);
+}
+.picker-dots {
+	display: inline-flex;
+	gap: 4px;
+	margin-right: 4px;
+}
+.picker-dots span {
+	width: 8px;
+	height: 8px;
+	display: block;
+	background: var(--vp-border);
+}
+.picker-dots span:nth-child(1) {
+	background: var(--vp-danger);
+}
+.picker-dots span:nth-child(2) {
+	background: var(--vp-accent);
+}
+.picker-dots span:nth-child(3) {
+	background: var(--vp-success);
+}
+.picker-title {
+	flex: 1;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--vp-accent);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.picker-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	margin-top: 10px;
+	overflow-y: auto;
+}
+.picker-empty {
+	padding: 10px;
+	color: var(--vp-faint);
+	font-size: var(--vp-text-sm);
+}
+
+/* Mid-turn user injection, rendered inline within the assistant reply at the
+   point it was typed (not hoisted above the whole turn). */
+.chat-inject {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 8px 0;
+	padding: 6px 10px;
+	border-left: 2px solid var(--vp-info);
+	background: var(--vp-bg-soft);
+}
+.chat-inject-label {
+	flex: none;
+	font-size: var(--vp-text-2xs);
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-info);
+}
+.chat-inject-text {
+	color: var(--vp-text);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Inline entity links the agent emits (e.g. [title](/notes/<id>)). Internal
+   ones navigate client-side; external open in a new tab (default <a>). */
+.vault-chat-link {
+	color: var(--vp-accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+.vault-chat-link:hover {
+	color: var(--vp-success);
+}
+
+/* Agent-initiated "Go" action (the `navigate` tool). A click-to-go button —
+   never an automatic redirect. */
+.chat-nav-action {
+	margin: 4px 0;
+}
+
+/* Conversation-loading state — pixel Piuma running while history is fetched
+   (restore on open or a /sessions switch), so the panel never looks "empty"
+   mid-load and then pop the messages in. */
+.chat-loading {
+	margin: 96px auto 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+}
+.chat-loading-label {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	letter-spacing: 0.4px;
+}
+
+/* Floating pickers — the /command menu, the /sessions·/models picker, and the
+   /title menu OVERLAY the messages instead of growing the composer (which used
+   to shove the input down). Anchored to the input-row wrapper so they start just
+   above the text field and extend up over the chat, each scrolling within its
+   own max-height. */
+.chat-composer-fields {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+.slash-menu,
+.picker-overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(100% + 6px);
+	margin: 0;
+	z-index: 30;
+	box-shadow: 0 10px 30px
+		color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+}
+/* Keep the pixel hard-shadow on the floating pickers (layered with the soft lift
+   so they still read as floating above the chat). */
+.slash-menu,
+.picker-overlay {
+	box-shadow:
+		var(--vp-shadow-lg),
+		0 10px 30px color-mix(in srgb, var(--vp-shadow-color) 50%, transparent);
+}
+
+/* Sessions picker loading state — pixel Piuma while the list loads (held ~1s so
+   the open doesn't flash "None" → list), then the content fades in. */
+.picker-loading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 22px 0;
+}
+.picker-loading-label {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+	letter-spacing: 0.4px;
+}
+.picker-list > * {
+	animation: picker-fade-in 0.22s ease;
+}
+@keyframes picker-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* ── Per-message chrome: action row, fork switcher, edit-fork editor ──────────
+   Shared by the standalone /chat page AND the chat dock (both import this file).
+   Tokens resolve from the nearest themed ancestor (.chat-root or .chatx-page). */
+.chatx-msg {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.chatx-msg-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	opacity: 0.35;
+	transition: opacity 0.12s ease;
+}
+.chatx-msg:hover .chatx-msg-actions,
+.chatx-msg-actions:focus-within {
+	opacity: 1;
+}
+.chatx-msg-model {
+	margin-left: 4px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	letter-spacing: 0.3px;
+	white-space: nowrap;
+}
+/* User messages: keep children full-width (so the bubble's own max-width/
+   right-alignment governs wrapping — NOT a shrunk column). The action row
+   right-aligns itself. */
+.chatx-msg--user {
+	align-items: stretch;
+}
+.chatx-msg-actions--user {
+	justify-content: flex-end;
+}
+
+/* ‹ n/n › fork switcher. */
+.chatx-branch {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+}
+.chatx-branch-count {
+	min-width: 26px;
+	text-align: center;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+}
+
+/* Inline editor for forking an old user message. Mirrors the user bubble width. */
+.chatx-edit {
+	width: 100%;
+	max-width: 82%;
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px;
+	background: var(--vp-panel);
+	border: 1px solid var(--vp-border);
+}
+.chatx-edit:focus-within {
+	border-color: var(--vp-success);
+}
+.chatx-edit .vp-textarea {
+	min-height: 60px;
+}
+.chatx-edit-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* Capability glyphs in the model pickers (reasoning / vision / tools). */
+.model-caps {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: 6px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-md);
+}
+
+/* Document chips (PDF / sheet / Word / text) share the image-chip shell but
+   show a type glyph where the thumbnail would be. `is-heavy` flags a document
+   big enough to weigh on every later turn of the conversation. */
+.chat-image-tag-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--vp-border);
+	font-size: var(--vp-text-xl);
+	line-height: 1;
+	flex: 0 0 auto;
+}
+.chat-image-tag.is-heavy {
+	border-color: var(--vp-success);
+}
+.chat-image-tag.is-heavy .chat-image-tag-dim {
+	color: var(--vp-success);
+}
+/* Sent-message chips: no remove button, tighter. */
+.chat-user-files {
+	margin-bottom: 6px;
+}
+.chat-user-files .chat-image-tag {
+	padding-right: 8px;
+}

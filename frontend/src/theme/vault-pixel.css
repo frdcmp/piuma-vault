@@ -1,0 +1,555 @@
+/* =============================================================================
+   vault-pixel.css — the shared pixel utility classes (.vp-page, .vp-panel,
+   .vp-btn, .vp-input, .vp-tag …). Colours, fonts, radii and shadows come only
+   from the --vp-* tokens in tokens.css (generated from tokens.json): never put
+   a literal colour here.
+
+   Usage from a page:
+     <div className="vp-page"> ... </div>
+     <section className="vp-panel"> <header className="vp-panel-bar">…</header> … </section>
+   Prefer the components in @/ui (PvButton, PvPanel, PvInput …) over raw classes.
+   ============================================================================= */
+
+.vault-pixel {
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+}
+
+/* A subtly tiled scanline grid — the signature vault backdrop. */
+.vault-pixel,
+.vp-scanlines {
+	background-color: var(--vp-bg);
+	background-image:
+		linear-gradient(
+			color-mix(in srgb, var(--vp-highlight) 1.2%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--vp-highlight) 1.2%, transparent) 1px,
+			transparent 1px
+		);
+	background-size: 8px 8px;
+}
+
+/* ---- Page scaffold --------------------------------------------------------- */
+/* Width is owned by the layout (`.vp-shell-content-inner` in layout.css). Pages
+   should not set their own max-width — use `.vp-page` only for the page header
+   block + vertical padding. */
+.vp-page {
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	text-align: left;
+}
+
+/* Page header block (title + optional subtitle/actions) */
+.vp-page-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: var(--vp-space-4);
+	padding-bottom: var(--vp-space-3);
+	border-bottom: 2px dashed var(--vp-border);
+}
+
+.vp-page-title {
+	margin: 0;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-2xl);
+	font-weight: 800;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--vp-accent);
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+
+.vp-page-subtitle {
+	margin: 6px 0 0;
+	font-size: var(--vp-text-md);
+	color: var(--vp-muted);
+	letter-spacing: 0.3px;
+}
+
+/* ---- Headings & text ------------------------------------------------------- */
+.vp-h1,
+.vp-h2,
+.vp-h3 {
+	font-family: var(--vp-font);
+	color: var(--vp-text);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	margin: 0 0 12px;
+}
+.vp-h1 {
+	font-size: 32px;
+	font-weight: 800;
+	text-shadow: 3px 3px 0 var(--vp-shadow-color);
+}
+.vp-h2 {
+	font-size: var(--vp-text-xl);
+	font-weight: 800;
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+.vp-h3 {
+	font-size: var(--vp-text-md);
+	font-weight: 700;
+	color: var(--vp-muted);
+}
+
+.vp-text {
+	color: var(--vp-text);
+	font-size: var(--vp-text-md);
+	line-height: var(--vp-leading);
+}
+.vp-muted {
+	color: var(--vp-muted);
+}
+.vp-accent {
+	color: var(--vp-accent);
+}
+
+/* ---- Panel (the workhorse container) --------------------------------------- */
+.vp-panel {
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow-lg);
+	image-rendering: pixelated;
+}
+
+/* Title bar with the three pixel "traffic light" dots, matching PvModal. */
+.vp-panel-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px 6px 12px;
+	background: var(--vp-bg-soft);
+	border-bottom: 2px solid var(--vp-border);
+}
+
+.vp-dots {
+	display: inline-flex;
+	gap: 4px;
+	margin-right: 4px;
+}
+.vp-dots span {
+	width: 8px;
+	height: 8px;
+	display: block;
+	background: var(--vp-border);
+}
+.vp-dots span:nth-child(1) {
+	background: var(--vp-danger);
+}
+.vp-dots span:nth-child(2) {
+	background: var(--vp-accent);
+}
+.vp-dots span:nth-child(3) {
+	background: var(--vp-success);
+}
+
+.vp-panel-title {
+	margin: 0;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	color: var(--vp-accent);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vp-panel-body {
+	padding: var(--vp-space-3);
+}
+
+/* ---- Card (compact, hoverable tile) ---------------------------------------- */
+.vp-card {
+	display: block;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	padding: var(--vp-space-3);
+	color: var(--vp-text);
+	text-decoration: none;
+	transition:
+		transform 0.12s steps(2, end),
+		box-shadow 0.12s steps(2, end),
+		border-color 0.12s;
+}
+.vp-card--link:hover,
+a.vp-card:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: var(--vp-shadow-lg);
+	border-color: var(--vp-accent);
+}
+.vp-card-title {
+	margin: 0 0 6px;
+	font-size: var(--vp-text-md);
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	color: var(--vp-text);
+}
+.vp-card-desc {
+	margin: 0;
+	font-size: var(--vp-text-sm);
+	line-height: 1.6;
+	color: var(--vp-muted);
+}
+
+/* Grid helper for laying out cards */
+.vp-grid {
+	display: grid;
+	gap: var(--vp-space-3);
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* ---- Buttons --------------------------------------------------------------- */
+.vp-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: var(--vp-control-md);
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	color: var(--vp-text);
+	padding: 2px var(--vp-space-3);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	line-height: var(--vp-leading-tight);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		transform 0.1s steps(2, end),
+		box-shadow 0.1s steps(2, end),
+		border-color 0.1s,
+		color 0.1s;
+}
+.vp-btn:hover {
+	border-color: var(--vp-accent);
+	color: var(--vp-accent);
+	transform: translate(-1px, -1px);
+	box-shadow: var(--vp-shadow-lg);
+}
+.vp-btn:active {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 0 var(--vp-shadow-color);
+}
+.vp-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	transform: none;
+	box-shadow: var(--vp-shadow);
+	border-color: var(--vp-border);
+	color: var(--vp-muted);
+}
+.vp-btn--primary {
+	color: var(--vp-success);
+	border-color: var(--vp-success);
+}
+.vp-btn--primary:hover {
+	background: var(--vp-success);
+	color: var(--vp-on-accent);
+	border-color: var(--vp-success);
+}
+.vp-btn--danger {
+	color: var(--vp-danger);
+	border-color: var(--vp-danger);
+}
+.vp-btn--danger:hover {
+	background: var(--vp-danger);
+	color: var(--vp-on-accent);
+	border-color: var(--vp-danger);
+}
+.vp-btn--accent {
+	color: var(--vp-accent);
+	border-color: var(--vp-accent);
+}
+.vp-btn--accent:hover {
+	background: var(--vp-accent);
+	color: var(--vp-on-accent);
+	border-color: var(--vp-accent);
+}
+.vp-btn--ghost {
+	box-shadow: none;
+	background: transparent;
+	border-color: var(--vp-border-soft);
+}
+.vp-btn--text {
+	min-height: 0;
+	padding: 3px 4px;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+	gap: 4px;
+}
+.vp-btn--text:hover {
+	color: var(--vp-success);
+	transform: none;
+	box-shadow: none;
+}
+.vp-btn--text:active {
+	transform: none;
+}
+.vp-btn--text:disabled {
+	border: 0;
+	box-shadow: none;
+}
+.vp-btn--plain {
+	text-transform: none;
+	letter-spacing: normal;
+}
+.vp-btn--block {
+	width: 100%;
+}
+.vp-btn--sm {
+	min-height: var(--vp-control-sm);
+	padding: 1px var(--vp-space-2);
+	font-size: var(--vp-text-2xs);
+}
+.vp-btn--loading {
+	pointer-events: none;
+	opacity: 0.7;
+}
+.vp-btn-spinner {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: vp-spin 0.6s steps(8, end) infinite;
+}
+@keyframes vp-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ---- Inputs ---------------------------------------------------------------- */
+.vp-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-1);
+	margin-bottom: var(--vp-space-3);
+}
+.vp-label {
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.vp-input,
+.vp-textarea,
+.vp-select {
+	width: 100%;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	box-shadow: inset 0 0 0 1px
+		color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+	color: var(--vp-text);
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-sm);
+	line-height: var(--vp-leading);
+	min-height: var(--vp-control-md);
+	padding: 3px var(--vp-space-2);
+	box-sizing: border-box;
+	outline: none;
+	transition: border-color 0.1s;
+}
+.vp-input:focus,
+.vp-textarea:focus,
+.vp-select:focus {
+	border-color: var(--vp-accent);
+}
+.vp-input::placeholder,
+.vp-textarea::placeholder {
+	color: var(--vp-faint);
+}
+.vp-textarea {
+	min-height: 64px;
+	padding-top: 6px;
+	padding-bottom: 6px;
+	resize: vertical;
+}
+.vp-textarea--auto {
+	resize: none;
+	overflow: hidden;
+}
+/* autoSize + maxHeight: grow up to the cap, then scroll (PvTextarea's fit()
+   switches overflow-y to auto once the content is past the cap). */
+.vp-textarea--capped {
+	overflow-y: hidden;
+}
+/* Borderless, backgroundless — the surrounding composer draws the box. */
+.vp-textarea--bare {
+	min-height: 0;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+.vp-input--sm {
+	min-height: var(--vp-control-sm);
+	padding: 1px 6px;
+	font-size: var(--vp-text-xs);
+}
+.vp-input.vp-invalid,
+.vp-textarea.vp-invalid,
+.vp-select.vp-invalid {
+	border-color: var(--vp-danger);
+}
+.vp-field-hint {
+	font-size: var(--vp-text-xs);
+	line-height: var(--vp-leading);
+	color: var(--vp-muted);
+}
+.vp-field-error {
+	font-size: var(--vp-text-xs);
+	color: var(--vp-danger);
+}
+
+/* ---- Tags / chips ---------------------------------------------------------- */
+.vp-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	line-height: var(--vp-leading-tight);
+	padding: 2px 6px;
+	text-transform: uppercase;
+}
+.vp-tag--accent {
+	color: var(--vp-accent);
+	border-color: var(--vp-accent);
+}
+.vp-tag--green {
+	color: var(--vp-success);
+	border-color: var(--vp-success);
+}
+.vp-tag--blue {
+	color: var(--vp-info);
+	border-color: var(--vp-info);
+}
+.vp-tag--red {
+	color: var(--vp-danger);
+	border-color: var(--vp-danger);
+}
+
+/* ---- Misc helpers ---------------------------------------------------------- */
+.vp-divider {
+	height: 0;
+	border: 0;
+	border-top: 2px dashed var(--vp-border);
+	margin: 20px 0;
+}
+.vp-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.vp-row--wrap {
+	flex-wrap: wrap;
+}
+.vp-spread {
+	justify-content: space-between;
+}
+.vp-stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vp-space-3);
+}
+.vp-pixelated {
+	image-rendering: pixelated;
+}
+.vp-link {
+	color: var(--vp-info);
+	text-decoration: none;
+	border-bottom: 1px dotted var(--vp-info);
+	cursor: pointer;
+}
+.vp-link:hover {
+	color: var(--vp-accent);
+	border-bottom-color: var(--vp-accent);
+}
+
+/* Pixel float used by sprites / empty states */
+@keyframes vp-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-6px);
+	}
+}
+
+/* ---- Expander (pixel-art +/− toggle) -------------------------------------- */
+/* Tiny bordered square with a chunky pixel "+" (10×2 horizontal + 2×10 vertical
+   bar) — matching the visual weight of the modal/panel titlebar. Loses its
+   vertical bar (→ "−") when the row is open, same language as a classic
+   "disclose" toggle. */
+.vp-expander {
+	position: relative;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	margin: 0;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	cursor: pointer;
+	vertical-align: middle;
+	font-family: var(--vp-font);
+	image-rendering: pixelated;
+	transition: border-color 0.1s;
+}
+.vp-expander:hover {
+	border-color: var(--vp-accent);
+}
+.vp-expander::before,
+.vp-expander::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	background: var(--vp-text);
+	transform: translate(-50%, -50%);
+}
+.vp-expander::before {
+	width: 10px;
+	height: 2px;
+}
+.vp-expander::after {
+	width: 2px;
+	height: 10px;
+	transition:
+		opacity 0.1s steps(2, end),
+		background 0.1s;
+}
+.vp-expander--open {
+	border-color: var(--vp-accent);
+}
+.vp-expander--open::before,
+.vp-expander--open::after {
+	background: var(--vp-accent);
+}
+.vp-expander--open::after {
+	opacity: 0;
+}

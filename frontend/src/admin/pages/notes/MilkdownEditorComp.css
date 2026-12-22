@@ -1,0 +1,463 @@
+/* ── Milkdown Editor Styles ── */
+.pv-milkdown-wrapper {
+	position: relative;
+	padding-bottom: 0;
+}
+
+.pv-milkdown-wrapper .milkdown {
+	color: var(--vp-text);
+	min-height: 200px;
+	/* a note is read and written: the reading face and size, not the controls' */
+	font-family: var(--vp-font-sans);
+	font-size: var(--vp-text-lg);
+}
+
+.pv-milkdown-wrapper .milkdown .editor {
+	outline: none;
+	min-height: 180px;
+}
+
+.pv-milkdown-wrapper .milkdown .editor p {
+	margin: 0.6em 0;
+	line-height: 1.7;
+}
+
+.pv-milkdown-wrapper .milkdown .editor h1,
+.pv-milkdown-wrapper .milkdown .editor h2,
+.pv-milkdown-wrapper .milkdown .editor h3,
+.pv-milkdown-wrapper .milkdown .editor h4,
+.pv-milkdown-wrapper .milkdown .editor h5,
+.pv-milkdown-wrapper .milkdown .editor h6 {
+	margin-top: 1.2em;
+	margin-bottom: 0.4em;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.pv-milkdown-wrapper .milkdown .editor h1 {
+	font-size: 1.6em;
+}
+.pv-milkdown-wrapper .milkdown .editor h2 {
+	font-size: 1.35em;
+}
+.pv-milkdown-wrapper .milkdown .editor h3 {
+	font-size: 1.15em;
+}
+
+.pv-milkdown-wrapper .milkdown .editor ul,
+.pv-milkdown-wrapper .milkdown .editor ol {
+	padding-left: 1.5em;
+	margin: 0.4em 0;
+}
+
+.pv-milkdown-wrapper .milkdown .editor li {
+	margin: 0.2em 0;
+}
+
+.pv-milkdown-wrapper .milkdown .editor blockquote {
+	border-left: 3px solid var(--vp-border);
+	padding-left: 1em;
+	margin: 0.5em 0;
+	color: var(--vp-muted);
+}
+
+.pv-milkdown-wrapper .milkdown .editor code {
+	background: var(--vp-bg-soft);
+	color: var(--vp-danger);
+	padding: 0.15em 0.4em;
+	border-radius: 4px;
+	font-size: 0.9em;
+	font-family: var(--vp-font);
+}
+
+.pv-milkdown-wrapper .milkdown .editor pre {
+	position: relative;
+	background: var(--vp-bg-soft);
+	border-radius: 8px;
+	border-left: 3px solid var(--vp-accent);
+	padding: 28px 14px 14px 14px;
+	margin: 0.75em 0;
+	overflow-x: auto;
+	white-space: pre;
+	box-shadow:
+		0 1px 0 color-mix(in srgb, var(--vp-shadow-color) 30%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+}
+
+/* macOS-style traffic-light dots top-left, decorative only */
+.pv-milkdown-wrapper .milkdown .editor pre::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	left: 12px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--vp-danger);
+	box-shadow:
+		14px 0 0 var(--vp-accent),
+		28px 0 0 var(--vp-success);
+	opacity: 0.75;
+	pointer-events: none;
+}
+
+.pv-milkdown-wrapper .milkdown .editor pre code {
+	display: block;
+	background: transparent;
+	color: inherit;
+	padding: 0;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	line-height: 1.55;
+	white-space: pre;
+}
+
+/* Slim horizontal scrollbar that matches the theme */
+.pv-milkdown-wrapper .milkdown .editor pre::-webkit-scrollbar {
+	height: 6px;
+}
+.pv-milkdown-wrapper .milkdown .editor pre::-webkit-scrollbar-track {
+	background: transparent;
+}
+.pv-milkdown-wrapper .milkdown .editor pre::-webkit-scrollbar-thumb {
+	background: var(--vp-border);
+	border-radius: 3px;
+}
+.pv-milkdown-wrapper .milkdown .editor pre::-webkit-scrollbar-thumb:hover {
+	background: var(--vp-accent);
+}
+
+.pv-milkdown-wrapper .milkdown .editor hr {
+	border: none;
+	border-top: 1px solid var(--vp-border);
+	margin: 1em 0;
+}
+
+.pv-milkdown-wrapper .milkdown .editor a {
+	color: var(--vp-accent);
+	text-decoration: none;
+}
+
+.pv-milkdown-wrapper .milkdown .editor a:hover {
+	text-decoration: underline;
+}
+
+.pv-milkdown-wrapper .milkdown .editor img {
+	max-width: 100%;
+	border-radius: 4px;
+}
+
+/* Resizable image node view: wrapper holds the image + a corner drag handle. */
+.pv-milkdown-wrapper .milkdown .editor .pv-img-wrap {
+	position: relative;
+	display: inline-block;
+	line-height: 0;
+	max-width: 100%;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-img-wrap .pv-img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+	display: block;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-img-wrap.selected .pv-img {
+	outline: 2px solid var(--vp-accent);
+	outline-offset: 2px;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-img-handle {
+	position: absolute;
+	right: -5px;
+	bottom: -5px;
+	width: 14px;
+	height: 14px;
+	box-sizing: border-box;
+	border: 2px solid var(--vp-accent);
+	background: var(--vp-panel);
+	border-radius: 3px;
+	cursor: nwse-resize;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+	touch-action: none;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-img-wrap:hover .pv-img-handle,
+.pv-milkdown-wrapper .milkdown .editor .pv-img-wrap.selected .pv-img-handle {
+	opacity: 1;
+}
+
+/* Inline attachment viewers (rendered via widget decorations next to the
+   attachment link — the link itself stays as the markdown source). */
+.pv-milkdown-wrapper .milkdown .editor .pv-att-view {
+	display: block;
+	margin: 8px 0;
+	max-width: 100%;
+	user-select: none;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-att-pdf {
+	width: 100%;
+	height: 480px;
+	border: 1px solid var(--vp-border);
+	border-radius: 6px;
+	background: var(--vp-paper);
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-att-video {
+	max-width: 100%;
+	border-radius: 6px;
+	background: var(--vp-shadow-color);
+}
+
+.pv-milkdown-wrapper .milkdown .editor .pv-att-audio {
+	width: 100%;
+}
+
+.pv-milkdown-wrapper .milkdown .editor table {
+	border-collapse: collapse;
+	width: 100%;
+	margin: 0.25em 0;
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.pv-milkdown-wrapper .milkdown .editor th,
+.pv-milkdown-wrapper .milkdown .editor td {
+	border: 1px solid var(--vp-border);
+	padding: 0.4em 0.8em;
+	text-align: left;
+}
+
+.pv-milkdown-wrapper .milkdown .editor th {
+	background: var(--vp-bg-soft);
+	font-weight: 600;
+}
+
+/* Zebra striping — same alternating row colors as the public share view */
+.pv-milkdown-wrapper .milkdown .editor tr:nth-child(even) td {
+	background: color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+}
+
+/* Prosemirror focus ring */
+.pv-milkdown-wrapper .milkdown .ProseMirror:focus {
+	outline: none;
+}
+
+.pv-milkdown-wrapper .milkdown .ProseMirror {
+	min-height: 180px;
+}
+
+/* Inline `#tag` / `[tag]` pills — colour/border/background come from the
+   decoration's inline style, this only carries the shape. */
+.pv-milkdown-wrapper .milkdown .editor .inline-tag-deco {
+	padding: 0 7px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	white-space: nowrap;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+/* `[[Title]]` links between notes (decorations, see MilkdownEditorComp). */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco {
+	color: var(--vp-accent);
+	cursor: pointer;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco:hover {
+	text-decoration: underline;
+}
+
+/* No note has that title: muted, dashed, and a press just edits the text. */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-deco--missing {
+	color: var(--vp-muted);
+	cursor: text;
+	text-decoration: underline dashed;
+	text-underline-offset: 3px;
+}
+
+/* The brackets (and `Title|` before a label) while the caret is elsewhere. */
+.pv-milkdown-wrapper .milkdown .editor .wikilink-syntax {
+	display: none;
+}
+
+/* Search highlight */
+.pv-milkdown-wrapper .milkdown .editor .search-highlight {
+	background-color: color-mix(in srgb, var(--vp-accent) 40%, transparent);
+	color: var(--vp-text);
+	border-radius: 3px;
+	padding: 0 2px;
+	box-shadow: 0 0 0 1px
+		color-mix(in srgb, var(--vp-shadow-color) 20%, transparent);
+}
+
+/* Copy-cell button floated over the hovered table cell; the position comes
+   from the cell's rect as --copy-top / --copy-left. */
+.pv-cell-copy-btn {
+	position: absolute;
+	top: var(--copy-top);
+	left: var(--copy-left);
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	background: transparent;
+	border: none;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+	cursor: pointer;
+}
+.pv-cell-copy-btn:hover {
+	color: var(--vp-accent);
+}
+.pv-cell-copy-btn.is-copied {
+	color: var(--vp-success);
+	cursor: default;
+}
+
+.pv-milkdown-wrapper .milkdown .editor .search-highlight.active {
+	background-color: var(--vp-accent);
+	color: var(--vp-on-accent);
+	outline: 2px solid var(--vp-accent);
+	z-index: 1;
+	position: relative;
+}
+
+/* Mermaid code-block: a per-block toggle (top-right) switches between the
+   rendered diagram (view) and the editable source (edit) — never both at once. */
+.pv-codeblock {
+	position: relative;
+}
+.pv-mermaid-toggle {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 2;
+	padding: 2px 10px;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--vp-muted);
+	background: var(--vp-panel);
+	border: 1px solid var(--vp-border);
+	cursor: pointer;
+}
+.pv-mermaid-toggle:hover {
+	color: var(--vp-on-accent);
+	background: var(--vp-accent);
+	border-color: var(--vp-accent);
+}
+.pv-codeblock--mermaid .pv-mermaid {
+	padding: 12px;
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	overflow-x: auto;
+}
+.pv-codeblock--mermaid .pv-mermaid svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+.pv-mermaid-error {
+	color: var(--vp-accent);
+	font-size: var(--vp-text-sm);
+	white-space: pre-wrap;
+	font-family: var(--vp-font);
+}
+
+/* ── Tasks: `- [ ]`, ticked with a press on the box ── */
+.pv-milkdown-wrapper .milkdown .editor li[data-item-type="task"] {
+	position: relative;
+	list-style: none;
+}
+.pv-milkdown-wrapper .milkdown .editor li[data-item-type="task"]::before {
+	content: "";
+	position: absolute;
+	top: 0.4em;
+	left: -1.4em;
+	box-sizing: border-box;
+	width: 1em;
+	height: 1em;
+	border: 2px solid var(--vp-muted);
+	color: var(--vp-on-accent);
+	font: 700 0.75em / 1 var(--vp-font);
+	text-align: center;
+	cursor: pointer;
+}
+.pv-milkdown-wrapper
+	.milkdown
+	.editor
+	li[data-item-type="task"][data-checked="true"]::before {
+	content: "✓";
+	border-color: var(--vp-success);
+	background: var(--vp-success);
+}
+.pv-milkdown-wrapper
+	.milkdown
+	.editor
+	li[data-item-type="task"][data-checked="true"]
+	> p {
+	color: var(--vp-muted);
+	text-decoration: line-through;
+}
+
+/* ── Callouts: `> [!note]` ── */
+.pv-milkdown-wrapper .milkdown .editor .callout {
+	--tone: var(--vp-info);
+	padding: 0.5em 1em;
+	border-left-color: var(--tone);
+	background: color-mix(in srgb, var(--tone) 9%, transparent);
+	color: var(--vp-text);
+}
+.pv-milkdown-wrapper .milkdown .editor .callout::before {
+	content: attr(data-callout);
+	color: var(--tone);
+	font: 700 var(--vp-text-xs) / 1.6 var(--vp-font);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+.pv-milkdown-wrapper .milkdown .editor .callout > p {
+	margin: 0.2em 0;
+}
+.pv-milkdown-wrapper .milkdown .editor .callout--tip {
+	--tone: var(--vp-success);
+}
+.pv-milkdown-wrapper .milkdown .editor .callout--important {
+	--tone: var(--vp-violet);
+}
+.pv-milkdown-wrapper .milkdown .editor .callout--warning {
+	--tone: var(--vp-warning);
+}
+.pv-milkdown-wrapper .milkdown .editor .callout--caution {
+	--tone: var(--vp-danger);
+}
+.pv-milkdown-wrapper .milkdown .editor .callout-marker {
+	display: none;
+}
+
+/* Lists and tables: a paragraph in them is a line, not a block of its own */
+.pv-milkdown-wrapper .milkdown .editor li > p {
+	margin: 0.2em 0;
+}
+.pv-milkdown-wrapper .milkdown .editor :is(th, td) > p {
+	margin: 0;
+}
+
+/* An empty note says how to start */
+.pv-milkdown-wrapper .milkdown
+	.editor
+	> p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
+	content: "Write, or press / for blocks and [[ for a note";
+	float: left;
+	height: 0;
+	color: var(--vp-faint);
+	pointer-events: none;
+}

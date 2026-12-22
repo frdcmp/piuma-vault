@@ -1,0 +1,125 @@
+# Deployment note:
+#   TLS is terminated at Cloudflare. The origin only serves HTTP on :80; the
+#   browser ↔ Cloudflare hop is always HTTPS, so HSTS is safe to emit from here
+#   and any "https" decisions should honor what Cloudflare put in
+#   X-Forwarded-Proto, not the local $scheme.
+
+# This file is rendered into /etc/nginx/conf.d/, which nginx.conf includes from
+# INSIDE the `http` block — so directives before `server {}` here are http-level.
+#
+# nginx's stock mime.types has no `.mjs` entry, so an ES-module asset falls back
+# to `default_type application/octet-stream`. Combined with the `nosniff` header
+# below, the browser then refuses to execute it and a dynamic `import()` fails
+# with "Failed to fetch dynamically imported module". Vite emits the pdf.js
+# worker as `.mjs`, so this is load-bearing for document attachments in chat.
+# Additive: a second `types` block in the same context extends the map that
+# `include mime.types` already built (`.wasm` is already covered there).
+types {
+    text/javascript mjs;
+}
+
+server {
+    listen 80;
+    server_name localhost;
+
+    # Increase maximum upload size to 10MB
+    client_max_body_size 600M;
+
+    # Add timeout settings to prevent 504 errors
+    proxy_connect_timeout 300s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 300s;
+    send_timeout 300s;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Don't advertise the nginx version in the Server header / error pages.
+    server_tokens off;
+
+    # ── H4: baseline security headers ──
+    # HSTS is safe because the public edge (Cloudflare) is always HTTPS.
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # Permissive CSP — relaxes 'unsafe-inline' for now because the SPA build
+    # ships inline bootstrap CSS/JS. Tighten with a nonce strategy in a follow-up.
+    # 'wasm-unsafe-eval': WebAssembly only (the voice page's wake word, onnxruntime-web), not eval().
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
+
+    # Inject debug banner into all HTML responses
+    # sub_filter '<body>' '<body><div style="position:fixed;top:0;left:0;width:100%;background:#c00;color:#fff;font-family:monospace;font-size:14px;padding:6px 12px;z-index:99999;text-align:center;">SERVER: ${SERVER_NAME}</div><div style="height:32px;"></div>';
+    sub_filter_once on;
+
+    # App Links / Universal Links association files (/.well-known/assetlinks.json
+    # for Android, apple-app-site-association for iOS later). Served as JSON with
+    # no redirects; unknown paths 404 instead of falling back to the SPA HTML
+    # (which would be silently wrong: the fetchers reject text/html).
+    location ^~ /.well-known/ {
+        root /usr/share/nginx/html;
+        default_type application/json;
+        add_header Cache-Control "public, max-age=300";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # Static Files for main frontend
+    location ${BASE_URL} {
+        alias /usr/share/nginx/html/;
+        try_files $uri $uri/ ${BASE_URL}index.html;
+    }
+
+    # Recorder streaming relay — a real WebSocket upgrade (browser ↔ rust). Must
+    # come before the generic /api/v1/ block and carry the Upgrade/Connection
+    # headers + a long read timeout so a recording isn't cut off. The REST
+    # recorder endpoints also match here; a stray Connection header on those is
+    # harmless. proxy_pass keeps the /recorder/... path the backend registers.
+    location ${BASE_URL}api/v1/recorder/ {
+        proxy_pass http://${COMPOSE_NAME}-rust:8080/recorder/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+        proxy_set_header X-Real-IP $http_cf_connecting_ip;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        client_max_body_size 600M;
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 3600s;
+        proxy_read_timeout 3600s;
+    }
+
+    # What the suite's servers ask of the backend: never from outside
+    location ${BASE_URL}api/v1/internal/ {
+        return 404;
+    }
+
+    # Rust API Backend API Proxy
+    location ${BASE_URL}api/v1/ {
+        add_header x-backend-server "${SERVER_NAME}" always;
+        # Re-assert security headers at this location since `add_header`
+        # inherits only when no `add_header` is defined here.
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        proxy_pass http://${COMPOSE_NAME}-rust:8080/;
+        proxy_set_header Host $host;
+        # Cloudflare puts the real client IP in CF-Connecting-IP. Forward it
+        # along with the standard X-Forwarded-For / X-Real-IP that downstream
+        # code (rate limiter, audit logs) already reads.
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+        proxy_set_header X-Real-IP $http_cf_connecting_ip;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Honor the scheme Cloudflare saw at its edge, not nginx's $scheme
+        # (which is always "http" here since TLS terminates at CF).
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        # Also set client_max_body_size here to ensure it applies to this location
+        client_max_body_size 600M;
+        # Add timeout settings to this location
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+}

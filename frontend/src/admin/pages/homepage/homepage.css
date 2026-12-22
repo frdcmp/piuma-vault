@@ -1,0 +1,116 @@
+/* homepage — vault pixel landing page. Tokens come from vault-pixel.css. */
+
+.vp-home-hero {
+	text-align: center;
+	padding: 48px 0 8px;
+}
+.vp-home-hero-title {
+	margin: 0 0 16px;
+	font-family: var(--vp-font);
+	font-size: 46px;
+	font-weight: 800;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--vp-accent);
+	text-shadow: 4px 4px 0 var(--vp-shadow-color);
+	line-height: 1.1;
+}
+.vp-home-hero-sub {
+	max-width: 680px;
+	margin: 0 auto 24px;
+	font-size: var(--vp-text-md);
+	line-height: 1.8;
+	color: var(--vp-muted);
+}
+.vp-home-cta {
+	display: flex;
+	gap: 12px;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+
+.vp-home-stack-label {
+	text-align: center;
+	margin: 36px 0 12px;
+	font-size: var(--vp-text-xs);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--vp-faint);
+}
+.vp-home-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: center;
+}
+
+.vp-home-section-head {
+	text-align: center;
+	margin: 48px 0 24px;
+}
+
+/* Features grid — keep rows evenly filled (6 cards) so there are no empty
+   cells: 3 columns on wide, 2 on medium, 1 on mobile. */
+.vp-home-features {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(3, 1fr);
+	align-items: stretch;
+}
+.vp-home-features .vp-card {
+	display: flex;
+	flex-direction: column;
+}
+/* Tag hugs its content instead of stretching the full card width. */
+.vp-home-features .vp-tag {
+	align-self: flex-start;
+}
+.vp-home-feature-tag {
+	margin-bottom: 10px;
+}
+.vp-home-feature-desc {
+	margin-top: 10px;
+}
+@media (max-width: 920px) {
+	.vp-home-features {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (max-width: 560px) {
+	.vp-home-features {
+		grid-template-columns: 1fr;
+	}
+}
+.vp-home-feature-icon {
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 12px;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	color: var(--vp-accent);
+	font-size: var(--vp-text-2xl);
+}
+
+.vp-home-closing-panel {
+	margin-top: 48px;
+}
+.vp-home-closing {
+	text-align: center;
+	padding: 40px 24px;
+}
+.vp-home-closing-icon {
+	font-size: 40px;
+	color: var(--vp-accent);
+	margin-bottom: 12px;
+}
+.vp-home-closing-text {
+	max-width: 560px;
+	margin: 0 auto 20px;
+	font-size: var(--vp-text-md);
+	line-height: 1.8;
+	color: var(--vp-muted);
+}

@@ -1,0 +1,4 @@
+/* Shared styling for the Security / Screen-lock settings panels (ss-*). */
+.ss-actions {
+	gap: 8px;
+}

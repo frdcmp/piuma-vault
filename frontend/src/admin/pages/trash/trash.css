@@ -1,0 +1,21 @@
+/* Trash page — leans on the shared .vp-* pixel language + PvTable. */
+
+.vp-trash-table-panel {
+	margin-top: 12px;
+}
+
+.vp-trash-title {
+	font-weight: 600;
+}
+
+.vp-trash-folder {
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+}
+
+.vp-trash-actions {
+	display: inline-flex;
+	gap: 8px;
+	justify-content: flex-end;
+}

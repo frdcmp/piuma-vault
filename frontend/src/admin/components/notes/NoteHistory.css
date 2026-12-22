@@ -1,0 +1,136 @@
+.note-history {
+	display: grid;
+	grid-template-columns: 210px minmax(0, 1fr);
+	height: 65vh;
+	text-align: left;
+}
+.note-history-list {
+	overflow-y: auto;
+	border-right: 1px solid var(--vp-border-soft);
+}
+.note-history-item {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	padding: 8px 12px;
+	border: 0;
+	border-left: 3px solid transparent;
+	background: none;
+	color: var(--vp-text);
+	font: inherit;
+	font-size: var(--vp-text-sm);
+	text-align: left;
+	cursor: pointer;
+}
+.note-history-item:hover {
+	background: var(--vp-bg-soft);
+}
+.note-history-item.is-active {
+	border-left-color: var(--vp-accent);
+	background: var(--vp-bg-soft);
+}
+.note-history-who {
+	font-weight: 700;
+}
+.note-history-who.src-agent,
+.note-history-who.src-pigeon {
+	color: var(--vp-violet);
+}
+.note-history-who.src-user {
+	color: var(--vp-success);
+}
+.note-history-who.src-share {
+	color: var(--vp-warning);
+}
+.note-history-when {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+}
+.note-history-change {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.note-history-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 0 0 10px 14px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-sm);
+}
+.note-history-none {
+	color: var(--vp-muted);
+}
+
+.note-diff {
+	flex: 1;
+	min-height: 0;
+	padding-left: 14px;
+	overflow-y: auto;
+	font-size: var(--vp-text-sm);
+	line-height: 1.6;
+}
+.note-diff-field {
+	margin-bottom: 8px;
+	color: var(--vp-muted);
+}
+.note-diff-field del {
+	color: var(--vp-danger);
+}
+.note-diff-field ins {
+	color: var(--vp-success);
+	text-decoration: none;
+}
+.note-diff-line {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	min-height: 1.6em;
+	padding: 0 6px;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+.note-diff-line.is-same {
+	color: var(--vp-muted);
+}
+.note-diff-line.is-add {
+	--tone: var(--vp-success);
+}
+.note-diff-line.is-del {
+	--tone: var(--vp-danger);
+}
+.note-diff-line.is-add,
+.note-diff-line.is-del {
+	background: color-mix(in srgb, var(--tone) 10%, transparent);
+}
+.note-diff-line mark {
+	background: color-mix(in srgb, var(--tone) 32%, transparent);
+	color: inherit;
+}
+.note-diff-sign {
+	color: var(--tone, var(--vp-faint));
+	user-select: none;
+}
+.note-diff-skip {
+	padding: 6px;
+	color: var(--vp-faint);
+}
+
+@media (max-width: 700px) {
+	.note-history {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 130px minmax(0, 1fr);
+	}
+	.note-history-list {
+		margin-bottom: 10px;
+		border-right: 0;
+		border-bottom: 1px solid var(--vp-border-soft);
+	}
+	.note-history-bar,
+	.note-diff {
+		padding-left: 0;
+	}
+}

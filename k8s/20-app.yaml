@@ -1,0 +1,238 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rust
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: rust}}
+  template:
+    metadata: {labels: {app: rust}}
+    spec:
+      priorityClassName: public-site
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: rust
+          image: __REGISTRY__/piuma-vault-rust:60a2a0d5112c
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["backend"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources: {requests: {cpu: 10m, memory: 192Mi}, limits: {memory: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust
+  namespace: piuma-vault
+spec:
+  selector: {app: rust}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-worker
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: notification-worker}}
+  template:
+    metadata: {labels: {app: notification-worker}}
+    spec:
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: notification-worker
+          image: __REGISTRY__/piuma-vault-rust:60a2a0d5112c
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["notification-worker"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cron-worker
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: cron-worker}}
+  template:
+    metadata: {labels: {app: cron-worker}}
+    spec:
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: cron-worker
+          image: __REGISTRY__/piuma-vault-rust:60a2a0d5112c
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["cron-worker"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embedding-worker
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: embedding-worker}}
+  template:
+    metadata: {labels: {app: embedding-worker}}
+    spec:
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: embedding-worker
+          image: __REGISTRY__/piuma-vault-rust:60a2a0d5112c
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["embedding-worker"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pigeon-worker
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pigeon-worker}}
+  template:
+    metadata: {labels: {app: pigeon-worker}}
+    spec:
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: pigeon-worker
+          image: __REGISTRY__/piuma-vault-rust:60a2a0d5112c
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["pigeon-worker"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-worker
+  namespace: piuma-vault
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mcp-worker}}
+  template:
+    metadata: {labels: {app: mcp-worker}}
+    spec:
+      # Leave a dead home node after 60 s rather than the cluster's 3600 s: the other home
+      # node holds a replica of every volume, so the pod restarts there.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 60}
+      containers:
+        - name: mcp-worker
+          image: __REGISTRY__/piuma-vault-rust-prod-mcp:3d28df50d1f6
+          imagePullPolicy: IfNotPresent      # built locally, imported into containerd
+          args: ["mcp-worker"]
+          envFrom:
+            - configMapRef: {name: pv-config}
+            - secretRef: {name: pv-secret}
+          # Host attribution for telemetry. The node is injected per-pod, but the
+          # "-piuma" suffix is kept: telemetry hardcodes source="backend" and both
+          # this app and keeperproxy ship to the SAME ingest, so `server` is the
+          # only field distinguishing them. A bare node name would merge them.
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - name: SERVER_NAME
+              value: "$(NODE_NAME)-piuma"
+          ports: [{containerPort: 8090}]
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 512Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-worker
+  namespace: piuma-vault
+spec:
+  selector: {app: mcp-worker}
+  ports: [{port: 8090, targetPort: 8090}]

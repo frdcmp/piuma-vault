@@ -1,0 +1,247 @@
+/* Services page — small extras on top of the shared vault-pixel classes. */
+
+/* Tab label: status dot + service name (inside a PvTabs tab). */
+.vp-svc-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.vp-svc-tab-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+.vp-svc-tab-dot.is-on {
+	background: var(--vp-success);
+}
+.vp-svc-tab-dot.is-off {
+	background: var(--vp-border);
+}
+
+.vp-svc-chip {
+	margin-left: 6px;
+	padding: 0 6px;
+	vertical-align: middle;
+}
+
+.vp-svc-test {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 2px dashed var(--vp-border);
+}
+
+/* "Fetch models" row under a model field. */
+.vp-svc-fetch {
+	margin-bottom: 14px;
+}
+
+.vp-svc-result {
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vp-svc-result.is-ok {
+	color: var(--vp-success);
+}
+.vp-svc-result.is-err {
+	color: var(--vp-danger);
+}
+
+.vp-card-desc.vp-svc-desc {
+	margin-bottom: 16px;
+}
+.vp-svc-error {
+	color: var(--vp-danger);
+}
+.vp-field.vp-svc-field--last {
+	margin-bottom: 0;
+}
+.vp-field.vp-svc-field--tight {
+	margin-bottom: 6px;
+}
+
+/* Voice pricing: four number fields in an auto-fit grid. */
+.vp-field.vp-svc-pricing {
+	margin-top: 16px;
+	margin-bottom: 0;
+}
+.vp-svc-prices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+	gap: 8px;
+}
+.vp-field.vp-svc-price {
+	gap: 4px;
+	margin-bottom: 0;
+}
+
+.vp-svc-preview {
+	margin-top: 12px;
+}
+.vp-svc-preview img {
+	max-width: 100%;
+	max-height: 320px;
+	border-radius: 8px;
+	border: 1px solid var(--vp-border);
+}
+
+.vp-svc-actions {
+	justify-content: flex-end;
+}
+
+/* Multi-field rows in the email / MCP cards: columns wrap, each with its own basis. */
+.vp-row.vp-svc-fields {
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.vp-row.vp-svc-opts {
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.vp-field.vp-svc-col {
+	flex: 1 1 200px;
+	margin-bottom: 0;
+}
+.vp-field.vp-svc-col--wide {
+	flex: 1 1 240px;
+}
+.vp-field.vp-svc-col--host {
+	flex: 2 1 220px;
+}
+.vp-field.vp-svc-col--port {
+	flex: 0 1 100px;
+}
+.vp-field.vp-svc-col--sec {
+	flex: 1 1 160px;
+}
+.vp-field.vp-svc-col--half {
+	flex: 1 1 220px;
+}
+.vp-field.vp-svc-col--timeout {
+	flex: 0 1 140px;
+}
+.vp-svc-add {
+	margin-top: 16px;
+}
+.vp-svc-note {
+	font-size: var(--vp-text-sm);
+	margin-bottom: 16px;
+}
+.vp-svc-warn {
+	margin: 0;
+	font-size: var(--vp-text-sm);
+	color: var(--vp-danger);
+}
+.vp-svc-banner {
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	color: var(--vp-danger);
+	border: 2px dashed var(--vp-danger);
+	padding: 8px 12px;
+	margin-bottom: 16px;
+}
+
+/* Email accounts — one bordered card per mailbox. */
+.vp-email-card {
+	border: 2px solid var(--vp-border);
+	border-radius: 6px;
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.vp-email-section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 12px;
+	border-left: 2px dashed var(--vp-border);
+	margin-left: 4px;
+}
+
+.vp-row.vp-email-actions {
+	gap: 8px;
+	margin-top: 12px;
+}
+
+/* MCP servers — one bordered card per server (row or add/edit form). */
+.vp-mcp-card {
+	border: 2px solid var(--vp-border);
+	border-radius: 6px;
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* Connection-status dot from last_status: ok / error / never checked. */
+.vp-mcp-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+.vp-mcp-dot.is-ok {
+	background: var(--vp-success);
+}
+.vp-mcp-dot.is-err {
+	background: var(--vp-danger);
+}
+.vp-mcp-dot.is-none {
+	background: var(--vp-border);
+}
+
+.vp-mcp-name {
+	font-weight: 700;
+	letter-spacing: 0.5px;
+}
+
+.vp-mcp-target {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 1 1 160px;
+	min-width: 0;
+}
+
+/* Expanded list of discovered tool names. */
+.vp-mcp-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding-top: 10px;
+	border-top: 2px dashed var(--vp-border);
+}
+.vp-mcp-tool {
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	padding: 2px 6px;
+}
+
+.vp-row.vp-mcp-env-row {
+	gap: 8px;
+	margin-bottom: 8px;
+}
+.vp-mcp-env-key {
+	flex: 1 1 140px;
+}
+.vp-mcp-env-val {
+	flex: 2 1 200px;
+}
+.vp-row.vp-mcp-actions {
+	gap: 8px;
+	margin-top: 4px;
+}

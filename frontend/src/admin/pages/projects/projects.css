@@ -1,0 +1,143 @@
+/* projects — vault pixel admin page. Tokens come from vault-pixel.css. */
+
+.vp-projects {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.vp-page-meta {
+	font-size: var(--vp-text-xs);
+	letter-spacing: 0.3px;
+	color: var(--vp-muted);
+}
+
+/* ---- Stat cards ------------------------------------------------------------ */
+.vp-stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 14px;
+}
+
+.vp-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	padding: 14px 16px;
+	image-rendering: pixelated;
+}
+
+.vp-stat-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.vp-stat-label {
+	display: block;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+	margin-bottom: 4px;
+}
+
+.vp-stat-value {
+	display: block;
+	font-size: var(--vp-text-2xl);
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	color: var(--vp-text);
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+
+.vp-stat-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	box-shadow: var(--vp-shadow);
+	font-size: var(--vp-text-xl);
+	color: var(--vp-accent);
+}
+
+.vp-stat-sub {
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	color: var(--vp-muted);
+}
+
+/* Accent variants tint the icon + value glow */
+.vp-stat[data-accent="green"] .vp-stat-icon {
+	color: var(--vp-success);
+	border-color: var(--vp-success);
+}
+.vp-stat[data-accent="red"] .vp-stat-icon {
+	color: var(--vp-danger);
+	border-color: var(--vp-danger);
+}
+.vp-stat[data-accent="blue"] .vp-stat-icon {
+	color: var(--vp-info);
+	border-color: var(--vp-info);
+}
+.vp-stat[data-accent="accent"] .vp-stat-icon {
+	color: var(--vp-accent);
+	border-color: var(--vp-accent);
+}
+
+/* ---- Panel extras ---------------------------------------------------------- */
+.vp-panel-count {
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+
+/* ---- Table cells ----------------------------------------------------------- */
+.vp-cell-strong {
+	font-size: var(--vp-text-md);
+	font-weight: 700;
+	color: var(--vp-text);
+}
+.vp-cell-sub {
+	font-size: var(--vp-text-xs);
+	color: var(--vp-muted);
+}
+.vp-cell-center {
+	align-items: center;
+}
+.vp-cell-green {
+	color: var(--vp-success);
+}
+.vp-cell-accent {
+	color: var(--vp-accent);
+}
+.vp-cell-blue {
+	color: var(--vp-info);
+}
+
+.vp-cell-stack {
+	gap: 2px;
+}
+.vp-cell-tags {
+	gap: 4px;
+}
+
+/* Linguist avatars: overlapping row, like a stacked avatar group. */
+.vp-linguists {
+	display: inline-flex;
+	align-items: center;
+}
+.vp-linguists > * + * {
+	margin-left: -8px;
+}

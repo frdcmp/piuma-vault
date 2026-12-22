@@ -1,0 +1,197 @@
+/* files — vault pixel skin for the file storage browser.
+   Tokens come from vault-pixel.css; controls are the @/ui kit. */
+
+/* ---- Stats ----------------------------------------------------------------- */
+.vp-files-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 14px;
+}
+.vp-files-stat {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: var(--vp-shadow);
+	padding: 12px 14px;
+}
+.vp-files-stat-label {
+	display: block;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.vp-files-stat-value {
+	margin-top: 4px;
+	font-size: var(--vp-text-xl);
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	color: var(--vp-text);
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+.vp-files-stat-icon {
+	display: inline-flex;
+}
+.vp-files-stat-glyph {
+	font-size: var(--vp-text-2xl);
+	color: var(--vp-info);
+}
+.vp-files-stat-glyph--green {
+	color: var(--vp-success);
+}
+.vp-files-stat-glyph--accent {
+	color: var(--vp-accent);
+}
+
+/* ---- Upload drop zone (PvUpload drag) ------------------------------------- */
+.vp-files-upload-icon {
+	font-size: 32px;
+	color: var(--vp-accent);
+}
+.vp-files-upload-text {
+	color: var(--vp-text);
+	font-size: var(--vp-text-md);
+}
+.vp-files-upload-hint {
+	color: var(--vp-muted);
+}
+
+/* ---- Breadcrumb ------------------------------------------------------------ */
+.vp-files-crumbs {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+.vp-files-crumb-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.vp-files-crumb {
+	background: none;
+	border: none;
+	padding: 2px 4px;
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-sm);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+	cursor: pointer;
+}
+.vp-files-crumb:hover {
+	color: var(--vp-accent);
+}
+.vp-files-crumb-sep {
+	color: var(--vp-faint);
+}
+
+/* ---- Bulk toolbar ---------------------------------------------------------- */
+.vp-files-bulkbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 12px;
+	padding: 8px 12px;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+}
+
+/* ---- Select-all ------------------------------------------------------------ */
+.vp-files-selectall {
+	padding: 4px 0 8px;
+	margin-bottom: 4px;
+	border-bottom: 1px solid var(--vp-border-soft);
+}
+
+/* ---- List items ------------------------------------------------------------ */
+.vp-files-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.vp-files-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	border-bottom: 1px solid var(--vp-border-soft);
+	padding: 12px 8px;
+}
+.vp-files-item--folder:hover {
+	background: var(--vp-panel-alt);
+}
+.vp-files-item-main {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	flex: 1;
+	min-width: 0;
+}
+/* Folder rows: the main area is a native button that opens the folder. */
+button.vp-files-item-main {
+	padding: 0;
+	background: none;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.vp-files-item-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.vp-files-item-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.vp-files-avatar {
+	font-size: var(--vp-text-2xl);
+	color: var(--vp-info);
+}
+.vp-files-avatar--folder {
+	color: var(--vp-accent);
+}
+.vp-files-title {
+	gap: 8px;
+}
+.vp-files-name {
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	color: var(--vp-text);
+}
+.vp-files-meta {
+	font-size: var(--vp-text-sm);
+	color: var(--vp-muted);
+	word-break: break-all;
+}
+
+/* ---- Share modal ----------------------------------------------------------- */
+.vp-files-sharekey {
+	margin-top: 4px;
+	word-break: break-all;
+}
+.vp-files-shareurl {
+	gap: 8px;
+}
+.vp-files-shareurl .vp-input {
+	flex: 1;
+}
+.vp-files-shareexpiry {
+	display: block;
+	margin-top: 8px;
+	font-size: var(--vp-text-sm);
+}

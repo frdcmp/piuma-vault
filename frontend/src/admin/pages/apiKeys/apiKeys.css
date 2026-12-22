@@ -1,0 +1,119 @@
+/* apiKeys — vault pixel API keys page. Tokens come from vault-pixel.css. */
+
+/* ---- Stats ----------------------------------------------------------------- */
+.vp-keys-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+	margin-bottom: 24px;
+}
+@media (max-width: 640px) {
+	.vp-keys-stats {
+		grid-template-columns: 1fr;
+	}
+}
+.vp-keys-stat-label {
+	margin: 0 0 8px;
+	font-size: var(--vp-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: var(--vp-muted);
+}
+.vp-keys-stat-value {
+	margin: 0;
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1;
+	text-shadow: 2px 2px 0 var(--vp-shadow-color);
+}
+.vp-keys-stat-value--accent {
+	color: var(--vp-accent);
+}
+.vp-keys-stat-value--green {
+	color: var(--vp-success);
+}
+.vp-keys-stat-value--red {
+	color: var(--vp-danger);
+}
+
+/* ---- Table cells ----------------------------------------------------------- */
+.vp-keys-name {
+	font-weight: 800;
+	white-space: nowrap;
+	color: var(--vp-text);
+}
+.vp-keys-code {
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	color: var(--vp-accent);
+	background: var(--vp-bg-soft);
+	border: 1px solid var(--vp-border);
+	padding: 1px 6px;
+	white-space: nowrap;
+}
+.vp-keys-nowrap {
+	white-space: nowrap;
+}
+.vp-keys-scope-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.vp-keys-table-panel {
+	margin-bottom: 24px;
+}
+.vp-keys-actions {
+	gap: 4px;
+}
+
+/* ---- Create / edit dialogs ------------------------------------------------- */
+.vp-keys-scopes {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* ---- Raw key reveal modal -------------------------------------------------- */
+.vp-keys-warning {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-accent);
+	box-shadow: var(--vp-shadow);
+	padding: 12px 14px;
+	margin-bottom: 16px;
+}
+.vp-keys-warning-title {
+	color: var(--vp-accent);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	font-size: var(--vp-text-sm);
+}
+.vp-keys-rawkey {
+	position: relative;
+	background: var(--vp-bg-soft);
+	border: 2px solid var(--vp-border);
+	box-shadow: inset 0 0 0 1px
+		color-mix(in srgb, var(--vp-highlight) 2%, transparent);
+	padding: 16px 44px 16px 16px;
+	word-break: break-all;
+}
+.vp-keys-rawkey-code {
+	font-family: var(--vp-font);
+	font-size: var(--vp-text-md);
+	color: var(--vp-success);
+}
+.vp-keys-rawkey-copy {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+}
+.vp-keys-rawkey-meta {
+	margin-top: 12px;
+}
+.vp-keys-rawkey-scopes {
+	margin-top: 8px;
+}

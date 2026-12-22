@@ -1,0 +1,535 @@
+/*
+ * Pixel-art storage explorer. Reuses the Notes vault primitives (--vp-* tokens,
+ * .ftree-* tree rows, .notes-pixel-* layout) which are imported alongside this
+ * file from ../notes/NotesSidebar.css; buttons and fields come from the @/ui kit.
+ * Only explorer-specific bits (breadcrumb, toolbar, drop-zone, tile grid,
+ * preview) live here.
+ */
+
+/* ── Tasks-style page chrome (StorageExplorer) ─────────────────── */
+/* Storage reuses the Tasks page header/sidebar/panel framing (.tasks-page,
+   .tasks-header, .tasks-sidebar, .tasks-panel) but keeps a full-height,
+   internally-scrolling body the way a file browser should. */
+.storage-page {
+	/* The tree + grid manage their own scroll; the page itself doesn't scroll. */
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.storage-cols {
+	flex: 1;
+	min-height: 0;
+	grid-template-columns: 280px 1fr;
+	align-items: stretch;
+}
+
+@media (max-width: 720px) {
+	.storage-cols {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Framed tree sidebar: the head stays put, the tree scrolls within it. */
+.storage-tree-sidebar {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.storage-tree-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	margin-top: 8px;
+}
+
+/* Neutralize the notes sidebar's own height/scroll/background so the tree flows
+   inside the framed panel instead. */
+.storage-tree-scroll .notes-sidebar-container,
+.storage-tree-scroll .notes-sidebar-tree {
+	height: auto;
+	overflow: visible;
+	background: none;
+}
+
+/* The contents panel holds StorageGrid, which owns its padding + scroll. */
+.storage-panel {
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.storage-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+/* ── Top bar: breadcrumb + actions ─────────────────────────────── */
+.storage-topbar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	padding: 10px 14px;
+	background: var(--vp-panel);
+	border-bottom: 2px dashed var(--vp-border);
+}
+
+.storage-breadcrumb {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 2px;
+	font-size: var(--vp-text-lg);
+}
+
+.storage-crumb {
+	border: 0;
+	background: transparent;
+	color: var(--vp-info);
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+	padding: 2px 4px;
+}
+
+.storage-crumb:hover {
+	color: var(--vp-accent);
+	text-decoration: underline;
+}
+
+.storage-crumb.current {
+	color: var(--vp-accent);
+	font-weight: 700;
+	cursor: default;
+	text-decoration: none;
+}
+
+.storage-crumb-sep {
+	color: var(--vp-muted);
+	opacity: 0.7;
+}
+
+.storage-crumb-group {
+	display: inline-flex;
+}
+
+/* Tree banner ("~/storage") highlighted while the root folder is open. */
+.ftree-banner-text.is-current {
+	color: var(--vp-accent);
+}
+
+/* Header row of the (non-embedded) tree: back button + title. */
+.storage-tree-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.storage-topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+}
+
+/* ── Scrollable body ───────────────────────────────────────────── */
+.storage-body {
+	flex: 1;
+	overflow: auto;
+	padding: 12px 14px 24px;
+	position: relative;
+}
+
+/* While sweeping a marquee, suppress text selection across the panel. */
+.storage-body.marqueeing {
+	user-select: none;
+}
+
+/* Rubber-band selection rectangle (fixed to the viewport; box set inline). */
+.storage-marquee {
+	position: fixed;
+	border: 1px solid var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 12%, transparent);
+	pointer-events: none;
+	z-index: 50;
+}
+
+/* ── Drag-and-drop upload ──────────────────────────────────────── */
+/* Dropping files on the body uploads to the current prefix; dropping on a
+   folder tile uploads into that folder. Both highlight while dragging over. */
+.storage-body.drag-over {
+	outline: 2px dashed var(--vp-accent);
+	outline-offset: -6px;
+	background: color-mix(in srgb, var(--vp-accent) 5%, transparent);
+}
+
+.storage-tile.folder.drag-over {
+	border-color: var(--vp-accent);
+	background: color-mix(in srgb, var(--vp-accent) 10%, transparent);
+	box-shadow: 2px 2px 0 0 var(--vp-accent);
+}
+
+/* ── File rows in the left tree ────────────────────────────────── */
+.ftree-file-glyph {
+	flex: none;
+	margin-left: 6px;
+}
+
+.ftree-file-name {
+	flex: 1;
+	color: var(--vp-info);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-left: 6px;
+}
+
+/* ── Section headings (Folders / Files) ────────────────────────── */
+.storage-section-label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--vp-success);
+	font-size: var(--vp-text-2xs);
+	font-weight: 900;
+	letter-spacing: 1.4px;
+	text-transform: uppercase;
+	padding: 10px 2px 6px;
+	border-bottom: 1px dashed var(--vp-border-soft);
+	margin-bottom: 8px;
+}
+
+/* ── Tile grid ─────────────────────────────────────────────────── */
+.storage-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+	gap: 10px;
+	margin-bottom: 18px;
+}
+
+.storage-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 12px 10px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	box-shadow: 2px 2px 0 0 var(--vp-shadow-color);
+	cursor: pointer;
+	min-width: 0;
+	/* Double-click selects/opens — never let it highlight the tile's text. */
+	user-select: none;
+}
+
+.storage-tile:hover {
+	border-color: var(--vp-accent);
+}
+
+.storage-tile.selected {
+	border-color: var(--vp-success);
+	background: color-mix(in srgb, var(--vp-success) 8%, transparent);
+}
+
+.storage-tile-top {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.storage-tile-glyph {
+	font-size: var(--vp-text-3xl);
+	line-height: 1;
+	flex: none;
+}
+
+.storage-tile.folder .storage-tile-glyph {
+	color: var(--vp-accent);
+}
+
+.storage-tile.file .storage-tile-glyph {
+	color: var(--vp-info);
+	/* A small type icon inline with the size/date meta row. */
+	font-size: var(--vp-text-md);
+	line-height: 1;
+}
+
+.storage-tile-thumb {
+	width: 32px;
+	height: 32px;
+	flex: none;
+	object-fit: cover;
+	border: 1px solid var(--vp-border-soft);
+	image-rendering: pixelated;
+}
+
+.storage-tile-name {
+	flex: 1;
+	min-width: 0;
+	color: var(--vp-text);
+	font-size: var(--vp-text-md);
+	font-weight: 700;
+	word-break: break-word;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.storage-tile-meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+}
+
+.storage-tile-size {
+	color: var(--vp-success);
+}
+
+/* ── Preview modal image ───────────────────────────────────────── */
+.storage-preview-img {
+	max-width: 100%;
+	max-height: 60vh;
+	display: block;
+	margin: 0 auto;
+	image-rendering: auto;
+	border: 1px solid var(--vp-border-soft);
+}
+
+/* Share-file modal (StorageGrid + StorageTree). */
+.storage-share-key {
+	margin-bottom: 10px;
+	word-break: break-all;
+}
+
+.storage-share-url {
+	display: flex;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.storage-share-url .vp-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.storage-confirm-body {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+/* Blocking loading overlay (downloads / zips) */
+.storage-busy-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1200;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: color-mix(in srgb, var(--vp-shadow-color) 55%, transparent);
+}
+
+.storage-busy-card {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 22px;
+	background: var(--vp-panel);
+	border: 2px solid var(--vp-border);
+	box-shadow: 4px 4px 0 0 var(--vp-shadow-color);
+	color: var(--vp-text);
+	font-size: var(--vp-text-lg);
+	font-weight: 700;
+}
+
+/* Refresh-button glyph spins while a list query is fetching. */
+.storage-spin {
+	display: inline-block;
+	animation: storage-spin 0.8s linear infinite;
+}
+
+@keyframes storage-spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Header brand block in the sidebar (mirrors notes header) */
+.storage-sidebar-sub {
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+	letter-spacing: 0.4px;
+	margin-top: 2px;
+}
+
+/* ── Folder-share dialog + badges ──────────────────────────────── */
+.fshare-form {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 14px;
+}
+
+.fshare-form .vp-field {
+	margin-bottom: 6px;
+}
+
+.fshare-hint {
+	color: var(--vp-faint);
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.fshare-section-label {
+	font-size: var(--vp-text-2xs);
+	font-weight: 900;
+	letter-spacing: 1.4px;
+	text-transform: uppercase;
+	color: var(--vp-success);
+	padding: 8px 0 6px;
+	border-bottom: 2px dashed var(--vp-border);
+	margin-bottom: 8px;
+}
+
+.fshare-status {
+	padding: 12px 8px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-xs);
+	text-align: center;
+}
+
+.fshare-status-empty {
+	color: var(--vp-faint);
+}
+
+.fshare-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-height: 240px;
+	overflow: auto;
+}
+
+.fshare-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 10px 8px;
+	border: 2px solid var(--vp-border);
+	background: var(--vp-bg-soft);
+	box-shadow: 2px 2px 0 0 var(--vp-shadow-color);
+}
+
+.fshare-row--inactive {
+	opacity: 0.5;
+}
+
+.fshare-row-main {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.fshare-url {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: transparent;
+	border: 0;
+	color: var(--vp-info);
+	font: inherit;
+	font-size: var(--vp-text-sm);
+	text-align: left;
+	cursor: pointer;
+}
+
+.fshare-url:hover {
+	color: var(--vp-accent);
+}
+
+.fshare-row-meta {
+	display: flex;
+	gap: 10px;
+	color: var(--vp-muted);
+	font-size: var(--vp-text-2xs);
+}
+
+.fshare-off {
+	color: var(--vp-danger);
+}
+
+.fshare-row-actions {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+	margin-top: 4px;
+	padding-top: 6px;
+	border-top: 1px dashed var(--vp-border);
+}
+
+.fshare-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 6px;
+	border: 2px solid var(--vp-border);
+	font-size: var(--vp-text-2xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: var(--vp-muted);
+	flex: none;
+}
+
+.fshare-badge--edit {
+	color: var(--vp-accent);
+	border-color: var(--vp-accent);
+}
+
+.fshare-badge--view {
+	color: var(--vp-success);
+	border-color: var(--vp-success);
+}
+
+.fshare-badge--pwd {
+	border-color: var(--vp-info);
+}
+
+/* ── Compact storage tree header ───────────────────────────────── */
+/* The shared notes header reserves room below its row for a search box; the
+   storage tree has none, so tighten the padding and drop that gap. */
+.storage-tree-header {
+	padding: 8px 12px;
+}
+
+.storage-tree-header .notes-sidebar-header-row {
+	margin-bottom: 0;
+}
+
+.storage-tree-header .notes-sidebar-title {
+	font-size: var(--vp-text-lg);
+}
+
+.storage-tree-header .storage-sidebar-sub {
+	margin-top: 0;
+}
